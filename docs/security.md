@@ -1,0 +1,33 @@
+# Security and privacy
+
+## Increment 1 threat model
+
+Conwaze is a single-user, stateless, local application. The browser holds landscape data in memory and sends import candidates only to the local validation API. The web gateway is the sole host-exposed service and binds to `127.0.0.1`; the API is reachable only on the private Compose network. There is no authentication because remote or multi-user exposure is outside the approved architecture.
+
+Landscape names, descriptions, ownership, and dependency details may be commercially sensitive. Treat exported JSON as confidential architecture information. Conwaze does not persist it, transmit it to external services, or include request bodies in application logs.
+
+## Controls
+
+- Production containers run as non-root users with read-only filesystems, all Linux capabilities dropped, and `no-new-privileges` enabled.
+- Host exposure is loopback-only. Base images and package dependencies are version/digest locked.
+- The gateway limits request bodies to 1 MiB, applies a short body timeout, hides its version, and sends CSP, content-type, referrer, framing, and browser-permission restrictions.
+- JSON is parsed and then checked against a closed versioned schema and domain invariants before replacing browser state.
+- React escapes rendered names and descriptions. No raw HTML, dynamic code execution, cookies, browser persistence, telemetry, analytics, or remote logging is used.
+- Example and test data are fictional. Secrets and production data must not be committed in source, fixtures, exported test artifacts, or logs.
+
+## Increment 1 security gate
+
+Completed 2026-07-20:
+
+- Secret-pattern review: no credentials or private keys detected; documentation-only uses of the words “secret” and “security” were reviewed as false positives.
+- Frontend and Playwright dependency audit: zero known npm vulnerabilities reported.
+- Python environment consistency: `pip check` passed. A dedicated Python CVE scanner and container-image CVE scanner were not available locally; digest locking and minimal runtime images reduce but do not eliminate this residual supply-chain risk.
+- Browser injection review: no raw HTML insertion, dynamic evaluation, cookies, or browser storage found.
+- Deployment review: loopback binding, private API network, non-root users, read-only filesystems, bounded temporary storage, dropped capabilities, and security headers verified.
+
+## Residual risks and future gates
+
+- Local malware or another process running as the same user can potentially access browser memory or exported files; this is outside the web application trust boundary.
+- Exported JSON protection is the user’s responsibility after download.
+- A hosted or multi-user deployment requires a new threat model covering TLS, authentication, authorization, tenant isolation, CSRF, rate limiting, persistent data, secret management, audit logging, monitoring, and incident response.
+- Add automated Python and container-image CVE scanning when CI is introduced. Blocking severity and exception/expiry policy must be agreed before hosted deployment.

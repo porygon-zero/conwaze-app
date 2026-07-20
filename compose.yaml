@@ -1,0 +1,74 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: base
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=64m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [conwaze]
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: runtime
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=32m,uid=101,gid=101
+      - /var/cache/nginx:size=16m
+      - /var/run:size=4m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [conwaze]
+
+  backend-test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m
+
+  frontend-test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: test
+
+  e2e-test:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      CONWAZE_BASE_URL: http://web:8080
+    networks: [conwaze]
+
+networks:
+  conwaze:
+    driver: bridge

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "landscape": {
+    "teams": [
+      { "name": "Customer Experience" },
+      { "name": "Commerce" },
+      { "name": "Fulfilment" },
+      { "name": "Platform" }
+    ],
+    "applications": [
+      { "name": "Web Store", "description": "Customer-facing storefront." },
+      { "name": "Customer API", "description": "Customer profiles and preferences." },
+      { "name": "Identity Service", "description": "Authentication and session identity." },
+      { "name": "Catalog API", "description": "Products, categories and prices." },
+      { "name": "Order API", "description": "Order capture and lifecycle." },
+      { "name": "Payment Service", "description": "Payment authorization and capture." },
+      { "name": "Inventory Service", "description": "Available-to-promise inventory." },
+      { "name": "Warehouse Service", "description": "Warehouse picking and packing." },
+      { "name": "Shipping Service", "description": "Carrier selection and shipment tracking." },
+      { "name": "Notification Service", "description": "Transactional email notifications." },
+      { "name": "Event Stream", "description": "Shared business-event backbone." },
+      { "name": "Reporting Store", "description": "Read-optimized reporting database." }
+    ],
+    "dependencies": [
+      { "id": "d01", "name": "Load profile", "source": "Web Store", "target": "Customer API", "protocol": "GraphQL/HTTP", "frequency": { "value": 120, "unit": "minute" } },
+      { "id": "d02", "name": "Authenticate", "source": "Web Store", "target": "Identity Service", "protocol": "HTTP/REST", "frequency": { "value": 80, "unit": "minute" } },
+      { "id": "d03", "name": "Browse products", "source": "Web Store", "target": "Catalog API", "protocol": "GraphQL/HTTP", "frequency": { "value": 900, "unit": "minute" } },
+      { "id": "d04", "name": "Submit order", "source": "Web Store", "target": "Order API", "protocol": "HTTP/REST", "frequency": { "value": 35, "unit": "minute" } },
+      { "id": "d05", "name": "Reserve stock", "source": "Order API", "target": "Inventory Service", "protocol": "gRPC", "frequency": { "value": 35, "unit": "minute" } },
+      { "id": "d06", "name": "Authorize payment", "source": "Order API", "target": "Payment Service", "protocol": "HTTP/REST", "frequency": { "value": 35, "unit": "minute" } },
+      { "id": "d07", "name": "Order events", "source": "Order API", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d08", "name": "Payment events", "source": "Payment Service", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d09", "name": "Inventory events", "source": "Inventory Service", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d10", "name": "Request fulfilment", "source": "Warehouse Service", "target": "Inventory Service", "protocol": "AMQP", "description": "Stock allocation messages consumed from a durable queue." },
+      { "id": "d11", "name": "Create shipment", "source": "Warehouse Service", "target": "Shipping Service", "protocol": "HTTP/REST" },
+      { "id": "d12", "name": "Shipment events", "source": "Shipping Service", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d13", "name": "Send order mail", "source": "Notification Service", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d14", "name": "Deliver email", "source": "Notification Service", "target": "Customer API", "protocol": "SMTP/email" },
+      { "id": "d15", "name": "Reporting feed", "source": "Reporting Store", "target": "Event Stream", "protocol": "Kafka" },
+      { "id": "d16", "name": "Catalog stock", "source": "Catalog API", "target": "Inventory Service", "protocol": "HTTP/REST" },
+      { "id": "d17", "name": "Customer lookup", "source": "Order API", "target": "Customer API", "protocol": "HTTP/REST" },
+      { "id": "d18", "name": "Customer lookup fallback", "source": "Order API", "target": "Customer API", "protocol": "HTTP/REST", "description": "Separate endpoint retained to demonstrate parallel dependencies." }
+    ]
+  },
+  "asIs": {
+    "assignments": [
+      { "application": "Web Store", "team": "Customer Experience" },
+      { "application": "Customer API", "team": "Customer Experience" },
+      { "application": "Identity Service", "team": "Platform" },
+      { "application": "Catalog API", "team": "Commerce" },
+      { "application": "Order API", "team": "Commerce" },
+      { "application": "Payment Service", "team": "Commerce" },
+      { "application": "Inventory Service", "team": "Fulfilment" },
+      { "application": "Warehouse Service", "team": "Fulfilment" },
+      { "application": "Shipping Service", "team": "Fulfilment" },
+      { "application": "Notification Service", "team": "Platform" },
+      { "application": "Event Stream", "team": "Platform" },
+      { "application": "Reporting Store", "team": "Platform" }
+    ]
+  },
+  "toBe": null,
+  "optimization": null
+}
