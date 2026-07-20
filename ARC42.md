@@ -672,7 +672,7 @@ Clean code is an implementation acceptance concern, not an aesthetic afterthough
 - Comments explain non-obvious intent, constraints, or trade-offs; they do not restate readable code.
 - Review size and complexity thresholds are guardrails, not targets. Any justified exception is recorded near the code or in the increment notes.
 - Follow the official and broadly accepted conventions of each language and framework: strict TypeScript and React conventions, Python typing and PEP 8-compatible style, framework lifecycle/error-handling practices, secure defaults, pinned dependencies, and repository-local tool configuration. Deviations require a recorded reason.
-- Keep the root README task-oriented and current: purpose, prerequisites, quick start, test commands, architecture/documentation links, and known limitations. Keep user and contributor guides synchronized with behavior and automation.
+- Keep the root README task-oriented and current: purpose, prerequisites, quick start, test commands, architecture/documentation links, and known limitations. Keep user and maintainer development guides synchronized with behavior and automation.
 
 ### 8.13 Domain-first project structure and hexagonal boundaries
 
