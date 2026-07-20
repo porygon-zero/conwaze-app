@@ -11,39 +11,134 @@ beforeEach(() => {
 });
 
 describe('Conwaze app', () => {
-  it('guides an empty user and blocks application creation before teams', () => {
+  it('opens an empty session on Home with product and stateless guidance', () => {
     render(<App />);
     expect(
-      screen.getByRole('heading', { name: /describe the system/i }),
+      screen.getByRole('heading', {
+        name: /see how your software landscape communicates/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/conwaze is stateless/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(
+      screen.queryByText(/safe to close|not exported/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('starts manual creation from Home and blocks applications before teams', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(
+      screen.getByRole('button', { name: 'Create a landscape' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: /build your landscape/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /export json/i })).toBeDisabled();
+    expect(screen.getByRole('tab', { name: /teams.*0/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(
+      screen.queryByRole('region', { name: 'Applications' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('keeps the empty graph available with actionable guidance', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Graph' }));
+    expect(
+      screen.getByRole('heading', { name: /graph needs applications/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/teams that own applications/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/directed dependencies/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Create landscape' }));
+    expect(
+      screen.getByRole('heading', { name: /build your landscape/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /teams.*0/i })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+
+  it('moves freely through focused Data steps while preserving overview actions', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    await user.click(screen.getByRole('tab', { name: /applications.*0/i }));
+    expect(
+      screen.getByRole('region', { name: 'Applications' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/create a team before adding applications/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /export json/i })).toBeDisabled();
-  });
-
-  it('creates a team and application and marks the document dirty', async () => {
-    const user = userEvent.setup();
-    render(<App />);
+    await user.click(screen.getByRole('tab', { name: /teams.*0/i }));
     await user.type(screen.getByLabelText('Team name'), 'Orders');
     await user.click(screen.getByRole('button', { name: 'Add team' }));
+    expect(screen.getByRole('tab', { name: /teams.*1/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument();
+  });
+
+  it('provides keyboard-focusable contextual help without decorative jargon', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    expect(
+      screen.getByRole('button', { name: 'About team ownership' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Landscape modelling')).not.toBeInTheDocument();
+  });
+
+  it('keeps Home, Data, and Graph available', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('button', { name: 'Data' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Graph' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Landscape' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('creates a team and application without claiming export state', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    await user.type(screen.getByLabelText('Team name'), 'Orders');
+    await user.click(screen.getByRole('button', { name: 'Add team' }));
+    await user.click(screen.getByRole('tab', { name: /applications.*0/i }));
     await user.type(screen.getByLabelText('Application name'), 'Order API');
     await user.selectOptions(screen.getByLabelText('Owning team'), 'Orders');
     await user.click(screen.getByRole('button', { name: 'Add application' }));
     expect(screen.getAllByText('Order API').length).toBeGreaterThan(0);
-    expect(screen.getByLabelText('Document is unsaved')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/safe to close|not exported/i),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /export json/i })).toBeEnabled();
   });
 
   it('shows a blocked-delete domain message', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Data' }));
     await user.type(screen.getByLabelText('Team name'), 'Orders');
     await user.click(screen.getByRole('button', { name: 'Add team' }));
+    await user.click(screen.getByRole('tab', { name: /applications.*0/i }));
     await user.type(screen.getByLabelText('Application name'), 'Order API');
     await user.selectOptions(screen.getByLabelText('Owning team'), 'Orders');
     await user.click(screen.getByRole('button', { name: 'Add application' }));
-    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0]);
+    await user.click(screen.getByRole('tab', { name: /teams.*1/i }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
     expect(screen.getByRole('status')).toHaveTextContent(
       /still owns applications/i,
     );

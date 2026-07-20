@@ -1,13 +1,15 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 0.9
+**Version:** 1.5
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
 **Initial user and acceptance authority:** Solution Architect (project sponsor)
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
+
+**Current increment:** Increment 2 — approved AS-IS application graph foundation; see [INCREMENT-02.md](INCREMENT-02.md).
 
 ## 1. Business Goals
 
@@ -107,6 +109,8 @@ Backlog priorities use **Must**, **Should**, and **Future**. All Must items belo
 | E-09 | Structurizr and external-tool adapters | Future |
 | E-10 | Multi-user hosted product | Future |
 | E-11 | Richer optimization inputs | Future |
+| E-12 | Large-landscape Data search, sorting, and scalable table navigation | Future |
+| E-13 | Persistent and nonvisual graph inspection for keyboard and assistive-technology users | Future |
 
 ### 4.2 User stories and acceptance criteria
 
@@ -119,6 +123,8 @@ Acceptance criteria:
 - Team names are unique and non-empty.
 - A team initially contains only its name and owned applications.
 - A team that owns applications cannot be deleted until its applications are reassigned or deleted.
+- Manual creation is presented as a freely navigable Teams → Applications → Dependencies workflow; the current step retains the complete overview table and edit/delete actions.
+- The Teams step explains that teams own applications without redundant decorative terminology.
 
 #### US-02 — Manage applications
 
@@ -131,6 +137,7 @@ Acceptance criteria:
 - Every application belongs to exactly one team at all times.
 - Renaming an application updates every reference consistently.
 - Deletion requires confirmation and removes all incoming and outgoing dependencies.
+- The Applications step explains ownership, shows prerequisite guidance when no team exists, and clearly distinguishes add from edit mode.
 
 #### US-03 — Manage dependencies
 
@@ -145,6 +152,8 @@ Acceptance criteria:
 - Protocol is selected from the fixed catalogue in section 8.
 - Frequency is optional. If present, it contains a positive decimal value and one of: per second, minute, hour, day, week, or month.
 - Normalization uses seven days per week and 30 days per month.
+- The Dependencies step explains source-to-target direction, shows prerequisite guidance until two applications exist, and clearly distinguishes add from edit mode.
+- Contextual help for ownership, direction, protocol, and frequency is available by pointer hover and keyboard focus.
 
 #### US-04 — Import a landscape
 
@@ -156,6 +165,7 @@ Acceptance criteria:
 - Import validates the complete file before changing current state.
 - If any validation fails, the entire import is rejected, the existing state is preserved, and all detectable validation errors are listed clearly.
 - A valid file restores applications, teams, dependencies, AS-IS, TO-BE, clustering parameters, and optimization status.
+- A successful import notification disappears automatically after five seconds; import errors remain until dismissed or corrected.
 
 #### US-05 — Export a landscape
 
@@ -165,15 +175,18 @@ Acceptance criteria:
 
 - One human-readable JSON file contains the complete, unfiltered landscape, both arrangements, clustering parameters, and optimization status.
 - Presentation filters never remove data from export.
-- A successful import/export establishes the baseline for detecting subsequent unsaved changes.
+- Export reports only that the browser download started and does not claim that the file was saved.
+- The export notification disappears automatically after five seconds.
 
-#### US-06 — Avoid accidental data loss
+#### US-06 — Understand stateless data handling
 
-As a user of a stateless application, I want warnings before losing unexported work.
+As a user of a stateless application, I want clear and truthful data-handling guidance so that I can decide when to export.
 
 Acceptance criteria:
 
-- The application warns before refresh, close/navigation, replacement import, or another destructive action would discard changes since the last import or export.
+- Home states that landscape data exists only in the current browser session and that JSON export is required to revisit it later.
+- Conwaze does not track whether the current document has been exported, show clean/dirty status, or install a close/refresh warning.
+- Conwaze does not claim to know whether a browser download was saved.
 
 #### US-07 — Explore the application graph
 
@@ -185,11 +198,26 @@ Acceptance criteria:
 - Layout is automatic and deterministic; unchanged data and settings produce the same layout.
 - Users do not manually position nodes.
 - Application nodes are colored by the selected AS-IS or TO-BE team and have a visible legend.
+- Application nodes are equal-size circles. Long labels use an ellipsis and the complete name remains available on hover.
 - Directed edges have arrowheads.
+- Dependency routes avoid unrelated application nodes whenever possible; the supplied example must have no such intersection and dense landscapes use deterministic best effort.
+- Hovering a dependency emphasizes it and fades all other dependency edges until hover ends.
+- Hovering an application emphasizes it, its directly connected applications, and all of its inbound and outbound dependencies while dimming the rest of the graph until hover ends.
 - For `A -> B`, an edge uses B's team color near A and A's team color near B (a reversed endpoint-color gradient).
 - Protocol is shown through filters and hover details, not edge color.
 - Application hover shows name, selected-arrangement team, description, inbound count, and outbound count.
 - Dependency hover shows name, source, target, protocol, description, and frequency.
+- Home, Data, and Graph are separate top-level views; all remain directly accessible.
+- A new empty session opens Home. A valid imported session opens Graph automatically.
+- Home explains Conwaze's purpose and the Describe → Visualize → Restructure journey.
+- Home offers equally prominent **Create a landscape** and **Import JSON** actions. When the current session already contains a landscape, the create action becomes **Open current Graph**.
+- Home does not duplicate its import/export actions in the header.
+- Empty Graph explains that teams, applications, and directed dependencies create the visualization, offers **Create landscape** to open Data at Teams, and offers **Import JSON**.
+- Successful import opens Graph automatically, while manual modelling does not force a view change.
+- The graph initially fits its contents and maximizes available viewport space.
+- Empty-canvas drag and mouse-wheel scrolling pan; pinch or `Cmd/Ctrl + wheel` zooms.
+- `Cmd/Ctrl +`, `Cmd/Ctrl -`, and `Cmd/Ctrl 0` zoom in, zoom out, and fit while Graph is active.
+- Overlay controls and the team legend can be hidden explicitly and restored through a small visible control.
 
 #### US-08 — Explore the aggregated team graph
 
@@ -552,6 +580,8 @@ Their work ethic is characterized by:
 
 Every increment follows this mandatory agile delivery sequence:
 
+Each increment begins with a documentation impact map covering req42/backlog, arc42/ADRs, increment evidence, README, user/contributor/API/schema/example guidance, security/privacy records, and deployment/runbooks. Every artifact must be updated with the behavior it describes or explicitly reviewed unchanged with a reason. Documentation drift or unverified critical instructions fails the Definition of Done.
+
 1. Product Owner proposes a small Sprint Goal and increment from the ordered Product Backlog; the sponsor approves its value, scope, acceptance criteria, automated-test expectations, and user-test scenarios.
 2. UX designer explores the increment with the sponsor using one question at a time and, where useful, mock-ups or prototypes; the Product Owner incorporates approved findings into the increment criteria.
 3. Solution architect reviews affected domain and architectural concerns; the Security & Privacy Engineer reviews affected threats, data, secrets, dependencies, and deployment exposure. Their approved criteria join the increment Definition of Done.
@@ -628,3 +658,9 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 0.7 | Sponsor | Approved | 2026-07-20 | Made req42 a Product Owner-owned living document after initial Requirements Engineer handoff and placed all ongoing roles, including security/privacy, in every increment loop. |
 | 0.8 | Sponsor | Approved | 2026-07-20 | Established Scrum product ownership with a Product Goal, one ordered backlog, small Sprint Goals, frequent customer feedback, Sprint Review-style acceptance, and retrospectives. |
 | 0.9 | Product Owner / sponsor | Accepted increment reconciliation | 2026-07-20 | Recorded Increment 1 acceptance and made the implemented local-security controls and security gate explicit as QR-14. |
+| 1.0 | Product Owner / sponsor | Approved increment | 2026-07-20 | Approved Increment 2 AS-IS graph scope and one-question-at-a-time UX decisions. |
+| 1.1 | Product Owner / sponsor | Approved design revisions | 2026-07-20 | Approved Dagre after ELK failed, then approved the deterministic dense fallback after Dagre failed the two-second gate. |
+| 1.2 | Product Owner / sponsor | Approved UAT correction | 2026-07-20 | Required equal circular application nodes, Data/Graph naming, obstacle-aware routes, and edge-hover focus; accepted bounded best effort for dense landscapes. |
+| 1.3 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added guided Data creation, explicit empty-Graph onboarding, contextual help, visible edit mode, and useful empty states; deferred large-table and persistent/nonvisual graph exploration. |
+| 1.4 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added permanent Home onboarding and explicit stateless guidance; removed unverifiable export-state tracking and made success notifications transient. |
+| 1.5 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added application-neighborhood hover focus covering inbound and outbound dependencies and connected applications. |

@@ -1,33 +1,39 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DomainError } from '../domain/commands';
-import {
-  emptyLandscape,
-  semanticFingerprint,
-  type LandscapeDocument,
-} from '../domain/model';
+import { emptyLandscape, type LandscapeDocument } from '../domain/model';
 
 type Command = (document: LandscapeDocument) => LandscapeDocument;
 
 export function useLandscapeSession() {
   const [document, setDocument] = useState<LandscapeDocument>(emptyLandscape);
-  const [baseline, setBaseline] = useState(() =>
-    semanticFingerprint(emptyLandscape()),
-  );
   const [message, setMessage] = useState<string | null>(null);
+  const messageTimer = useRef<number | null>(null);
 
-  const dirty = useMemo(
-    () => semanticFingerprint(document) !== baseline,
-    [document, baseline],
+  useEffect(
+    () => () => {
+      if (messageTimer.current !== null)
+        window.clearTimeout(messageTimer.current);
+    },
+    [],
   );
 
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (!dirty) return;
-      event.preventDefault();
-    };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  const showTransientMessage = useCallback((next: string) => {
+    if (messageTimer.current !== null)
+      window.clearTimeout(messageTimer.current);
+    setMessage(next);
+    messageTimer.current = window.setTimeout(() => {
+      setMessage(null);
+      messageTimer.current = null;
+    }, 5000);
+  }, []);
+
+  const showPersistentMessage = useCallback((next: string) => {
+    if (messageTimer.current !== null) {
+      window.clearTimeout(messageTimer.current);
+      messageTimer.current = null;
+    }
+    setMessage(next);
+  }, []);
 
   const execute = useCallback(
     (command: Command): boolean => {
@@ -37,7 +43,7 @@ export function useLandscapeSession() {
         setMessage(null);
         return true;
       } catch (error) {
-        setMessage(
+        showPersistentMessage(
           error instanceof DomainError
             ? error.message
             : 'The operation could not be completed.',
@@ -45,27 +51,21 @@ export function useLandscapeSession() {
         return false;
       }
     },
-    [document],
+    [document, showPersistentMessage],
   );
 
   const replaceFromImport = useCallback((next: LandscapeDocument) => {
     setDocument(next);
-    setBaseline(semanticFingerprint(next));
     setMessage(null);
   }, []);
 
-  const markExported = useCallback(() => {
-    setBaseline(semanticFingerprint(document));
-    setMessage('Landscape exported.');
-  }, [document]);
-
   return {
     document,
-    dirty,
     message,
     setMessage,
+    showTransientMessage,
+    showPersistentMessage,
     execute,
     replaceFromImport,
-    markExported,
   };
 }

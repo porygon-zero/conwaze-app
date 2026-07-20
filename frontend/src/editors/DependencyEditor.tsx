@@ -9,6 +9,7 @@ import {
   type LandscapeDocument,
   type Protocol,
 } from '../domain/model';
+import { HelpTip } from '../ui/HelpTip';
 
 interface Props {
   document: LandscapeDocument;
@@ -67,11 +68,27 @@ export function DependencyEditor({ document, execute }: Props) {
     <section className="panel full" aria-labelledby="dependencies-heading">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Directed communication</p>
           <h2 id="dependencies-heading">Dependencies</h2>
+          <p>Record which application knows about or calls another.</p>
         </div>
-        <span className="count">{document.landscape.dependencies.length}</span>
+        <div className="heading-actions">
+          <HelpTip label="About dependency direction">
+            The source application depends on or knows about the target. The
+            graph arrow points from source to target.
+          </HelpTip>
+          <HelpTip label="About dependency protocol">
+            Choose the communication mechanism used by this dependency.
+          </HelpTip>
+          <HelpTip label="About dependency frequency">
+            Frequency is optional and records numeric requests or messages per
+            selected time unit.
+          </HelpTip>
+          <span className="count">
+            {document.landscape.dependencies.length}
+          </span>
+        </div>
       </div>
+      {editing && <p className="edit-mode">Editing dependency: {name}</p>}
       {!ready ? (
         <p className="empty-hint">
           Create at least two applications before adding dependencies.
@@ -113,6 +130,7 @@ export function DependencyEditor({ document, execute }: Props) {
           <label>
             Protocol
             <select
+              aria-label="Protocol"
               value={protocol}
               onChange={(event) => setProtocol(event.target.value as Protocol)}
             >
@@ -176,6 +194,11 @@ export function DependencyEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
+            {document.landscape.dependencies.length === 0 && (
+              <tr className="empty-row">
+                <td colSpan={6}>No dependencies yet.</td>
+              </tr>
+            )}
             {document.landscape.dependencies.map((dependency) => (
               <tr key={dependency.id}>
                 <td>{dependency.name}</td>

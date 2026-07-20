@@ -1,0 +1,13 @@
+.git
+.gitignore
+frontend/node_modules
+frontend/dist
+frontend/coverage
+backend/.pytest_cache
+backend/.mypy_cache
+backend/.ruff_cache
+e2e/node_modules
+e2e/test-results
+e2e/playwright-report
+**/__pycache__
+*.pyc

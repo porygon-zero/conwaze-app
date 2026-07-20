@@ -1,12 +1,14 @@
 # Conwaze — arc42 Solution Design
 
 **Status:** Approved baseline
-**Version:** 0.9
+**Version:** 1.5
 **Date:** 2026-07-20
-**Requirements baseline:** [REQ42.md](REQ42.md), version 0.9
+**Requirements baseline:** [REQ42.md](REQ42.md), version 1.5
 **Architecture owner:** Solution Architect
 
 This document follows the twelve-section arc42 structure. It proposes a design; it does not authorize implementation until the stakeholder approves it.
+
+**Current implementation scope:** The sponsor approved Increment 2's AS-IS application graph. The graph spike validated Cytoscape rendering and a deterministic hybrid worker layout after ELK and unbounded Dagre both failed the two-second dense benchmark; see ADR-003 and AR-05.
 
 ## 1. Introduction and Goals
 
@@ -133,9 +135,10 @@ All request and response bodies use versioned JSON. API errors use a stable stru
 | Concern | Proposed solution | Rationale |
 |---|---|---|
 | Browser application | React + TypeScript, built with Vite | Component model and typed state suit a rich interactive SPA; Vite supplies a small modern build pipeline. |
-| Browser state | A single typed store with immutable update actions and derived selectors | Makes AS-IS canonical, TO-BE read-only, dirty state explicit, and graph projections testable. |
-| Graph renderer | Cytoscape.js | Supports directed/parallel edges, zoom/pan, selection, hover interaction, arrowheads, and line gradients. |
-| Deterministic layout | ELK.js layered layout in a Web Worker; positions passed to Cytoscape via `preset` layout | Keeps layout off the UI thread; sorted inputs, fixed options, and `elk.randomSeed` support repeatability. |
+| Browser state | A single typed store with immutable update actions and derived selectors | Makes AS-IS canonical, TO-BE read-only, and graph projections testable without implying persistence. |
+| Graph renderer | Cytoscape.js | Supports directed/parallel edges, zoom/pan, neighborhood and route hover focus, arrowheads, and line gradients. |
+| Deterministic layout | Dagre for ordinary graphs plus a linear-time SCC/layer/grid fallback above 500 edges, both in a Web Worker; positions passed through Cytoscape `preset` layout | Preserves directed layout quality for normal landscapes while meeting the two-second dense benchmark deterministically. |
+| Edge routing | Deterministic geometric route planner after layout; Cytoscape segment control points; full collision scans through 500 edges | Keeps ordinary routes outside unrelated equal-size circular application nodes where a candidate route exists; dense graphs retain deterministic parallel offsets without violating the two-second gate. |
 | Backend API | Python + FastAPI | Typed JSON endpoints and native SSE support with a compact codebase. |
 | Validation | Checked-in JSON Schema plus domain invariants | One explicit exchange contract, usable by browser, API, tests, examples, and future adapters. |
 | Preliminary optimizer | Custom constructive balanced partition plus randomized bounded local improvement | Always creates a feasible starting assignment after arithmetic feasibility checks and can honor a strict five-second budget. |
@@ -191,16 +194,21 @@ If cancelled during any phase, the most recent feasible incumbent is retained as
 
 - The browser derives visible application/team nodes and edges from canonical landscape state, selected arrangement, and filters.
 - All node and edge IDs are sorted before projection and layout.
-- ELK layered layout runs in a dedicated Web Worker with fixed options, fixed random seed, no animation, and stable node dimensions.
+- A dedicated Web Worker receives sorted nodes and edges. Dagre lays out graphs with at most 500 edges; denser graphs use Conwaze's deterministic linear-time SCC condensation, dependency layering, and stable cyclic-component grid.
 - Cytoscape receives fixed coordinates through its preset layout, avoiding a second random layout pass.
 - Application node color is selected-arrangement team color.
+- Application nodes use one shared circular geometry constant so rendering, layout, and collision clearance cannot drift.
 - Team colors are derived deterministically from the team identifier using a stable palette/hash; legends always show the mapping.
 - Edge fill uses a two-stop linear gradient: target team color at the source end, source team color at the target/arrowhead end.
 - Arrowhead geometry—not color—communicates direction.
-- Parallel application edges use deterministic curve offsets based on sorted dependency IDs.
+- A pure post-layout route planner scans deterministic perpendicular lanes, rejects polylines intersecting unrelated node-clearance circles, and separates parallel dependencies by sorted dependency ID. Above 500 edges it skips quadratic collision scans and retains deterministic parallel offsets as best effort.
+- Hovering an application edge raises its visual emphasis and fades the remaining edges without changing projection state.
 - Aggregated edges remain distinct per direction; width is a clamped monotonic scale of visible underlying dependency count.
 - Protocol filters recalculate the aggregated graph; team filters remove nodes and incident edges.
 - Search changes viewport/highlight only and never changes the graph projection.
+- Manual Data navigation is ephemeral presentation state: Teams, Applications, and Dependencies are freely selectable steps over the same canonical Landscape aggregate. Switching steps never mutates or filters domain data.
+- Dense projections receive deterministic parallel-route controls before Cytoscape initialization; post-layout obstacle mutation is limited to ordinary graphs to avoid thousands of unnecessary renderer lookups.
+- The two-second browser fitness function runs in isolation on the recorded reference host; concurrent builds or CPU-intensive containers invalidate the measurement.
 
 ### 4.4 Domain-driven design strategy
 
@@ -227,7 +235,7 @@ flowchart LR
 - **Landscape Modelling** owns identity and consistency rules: unique application/team names, exactly-one ownership, valid dependency endpoints, no self-dependency, and TO-BE invalidation.
 - **Team Optimization** does not mutate the landscape. It consumes an immutable snapshot and returns a proposal tied to its fingerprint.
 - **Landscape Visualization** is a read model. Filters and layouts never change domain facts.
-- JSON, HTTP, Cytoscape, ELK, and OR-Tools are adapters or infrastructure concerns and do not define the domain model.
+- JSON, HTTP, Cytoscape, Dagre, dense layout, and OR-Tools are adapters or infrastructure concerns and do not define the domain model.
 - External formats enter through anti-corruption adapters that translate their terminology into Conwaze's ubiquitous language.
 - Terms in REQ42 section 8 and ARC42 section 12 are the initial ubiquitous language. New concepts must update those glossaries before or with implementation.
 - Aggregates remain small: Landscape is the consistency boundary for an atomic browser command/import, while optimizer jobs operate on immutable value snapshots rather than holding a live Landscape aggregate.
@@ -244,7 +252,7 @@ flowchart TB
       State["Landscape state and commands"]
       Projection["Graph projection and metrics"]
       Graph["Graph renderer"]
-      Layout["ELK layout Web Worker"]
+      Layout["Hybrid layout Web Worker"]
       Exchange["JSON import/export adapter"]
       Jobs["Optimization job client"]
     end
@@ -272,7 +280,7 @@ flowchart TB
 
 | Building block | Responsibility | Interfaces |
 |---|---|---|
-| Browser application | Own session state, editing, import/export, graph interaction, proposal display, and dirty warnings. | DOM/file APIs; REST/SSE API |
+| Browser application | Own ephemeral session state, Home/Data/Graph navigation, editing, import/export, graph interaction, and proposal display. | DOM/file APIs; REST/SSE API |
 | Optimization API | Validate snapshots, coordinate one ephemeral job, stream status, and cancel/clean up. | `/api/v1` JSON and SSE |
 | Optimization worker | Compute preliminary and exact assignments without blocking the API. | Validated job payload; multiprocessing event/control queues |
 | Gateway | Serve bundled SPA and route same-origin API traffic. | Loopback HTTP port 8080 |
@@ -282,14 +290,15 @@ flowchart TB
 | Module | Responsibility | Important rules |
 |---|---|---|
 | `domain` | TypeScript domain types, protocol catalogue, invariants, cost/aggregation utilities. | No React or transport dependencies. |
-| `state` | Canonical AS-IS, optional TO-BE, filters, view state, job state, and dirty baseline. | TO-BE changes only from validated import or optimizer events. Domain edits atomically invalidate TO-BE. |
+| `state` | Canonical AS-IS, optional TO-BE, filters, view state, notifications, and job state. | TO-BE changes only from validated import or optimizer events. Domain edits atomically invalidate TO-BE. |
 | `editors` | Table/form CRUD for teams, applications, and dependencies. | Prevent invalid transient commits; confirmations for cascades. |
 | `exchange` | File selection, local validation pre-check, API validation, atomic store replacement, pretty export. | Never partially import. Export ignores presentation filters. |
 | `graphs/projection` | Produce application or aggregated graph from arrangement and filters; calculate hover summaries/metrics. | Pure deterministic functions. |
-| `graphs/layout-worker` | Convert sorted projected graph to ELK input and return positions. | Fixed seed/options; cancel superseded layouts. |
+| `graphs/layout-worker` | Convert a sorted projection to Dagre or dense SCC/layer/grid positions. | Fixed 500-edge threshold/options; cancel superseded layouts. |
+| `graphs/edge-routing` | Convert final positions and sorted dependencies to deterministic segment controls. | Shared node radius; avoid unrelated nodes where possible; bounded best effort. |
 | `graphs/view` | Cytoscape lifecycle, styling, zoom/pan, hover, highlighting, and centering. | No domain mutation. |
 | `optimization-client` | Start, observe, reconnect/poll, cancel, and clean up a job. | Apply only events matching current job and landscape fingerprint. |
-| `ui-shell` | Navigation, independent AS-IS/TO-BE and Applications/Teams switches, banners, errors, and warnings. | TO-BE controls disabled when absent. |
+| `ui-shell` | Home/Data/Graph navigation, onboarding, guided Data-step state, contextual help, independent AS-IS/TO-BE and Applications/Teams switches, and notifications. | Data steps preserve one canonical document; TO-BE controls disabled when absent. |
 
 ### 5.3 Level 2 — Optimization API and worker
 
@@ -368,13 +377,13 @@ Local pre-check gives immediate feedback; API validation is authoritative and sh
 sequenceDiagram
     participant Store as Browser store
     participant Projector as Pure graph projector
-    participant Worker as ELK Web Worker
+    participant Worker as Hybrid layout Web Worker
     participant Graph as Cytoscape view
 
     Store->>Projector: arrangement + level + filters
     Projector-->>Store: sorted nodes, edges, summaries
     Store->>Worker: projection + fixed layout settings
-    Worker->>Worker: deterministic ELK layout
+    Worker->>Worker: deterministic Dagre or dense SCC/layer/grid layout
     Worker-->>Graph: positions keyed by node ID
     Graph->>Graph: preset layout and deterministic styles
 ```
@@ -446,11 +455,11 @@ Cancellation is idempotent. A preliminary or last reported feasible incumbent su
 
 ### 6.5 Domain edit after TO-BE
 
-One transactional browser-store action applies the valid AS-IS edit, removes TO-BE and its optimization metadata, marks the landscape dirty, cancels any superseded layout, and recomputes visible projections. Editing is unavailable during exact work, so no solver race is possible.
+One transactional browser-store action applies the valid AS-IS edit, removes TO-BE and its optimization metadata, cancels any superseded layout, and recomputes visible projections. Editing is unavailable during exact work, so no solver race is possible.
 
-### 6.6 Export and loss warning
+### 6.6 Export and notifications
 
-Export serializes canonical unfiltered state, validates it, pretty-prints it, triggers a browser download, and records the exported content fingerprint as the clean baseline. Browser `beforeunload` protection covers refresh/close where supported; in-app destructive actions use explicit confirmation dialogs.
+Export serializes canonical unfiltered state, validates it, pretty-prints it, and triggers a browser download. The browser application deliberately keeps no export baseline: it cannot prove that a browser saved a download. Import and export success events use five-second notifications; errors remain dismissible and persistent. Home communicates that all landscape state is ephemeral and that users must export JSON to revisit it.
 
 ## 7. Deployment View
 
@@ -537,7 +546,7 @@ Determinism is enforced at boundaries:
 - Normalize Unicode strings and define case-sensitive uniqueness explicitly in the schema documentation.
 - Sort applications, teams, dependencies, and adjacency lists before hashing, layout, aggregation, and exact model creation.
 - Use SHA-256 over canonical JSON for landscape fingerprints.
-- Fix ELK algorithm/options/seed and run it against stable dimensions.
+- Fix Dagre options and the dense-layout threshold/algorithm and run them against stable dimensions.
 - Canonicalize proposed-team labels from the lexicographic assignment.
 - Use one CP-SAT search worker, fixed solver seed/settings, and explicit phase-by-phase tie resolution.
 - Snapshot-test positions with a documented tolerance only where the layout engine emits floating-point coordinates.
@@ -585,13 +594,13 @@ Determinism is enforced at boundaries:
 
 | Layer | Tools | Focus |
 |---|---|---|
-| Frontend unit | Vitest + Testing Library | State transitions, TO-BE invalidation, filtering, aggregation, metrics, reversed gradients, dirty tracking |
+| Frontend unit | Vitest + Testing Library | State transitions, TO-BE invalidation, filtering, aggregation, metrics, reversed gradients, Home navigation, notification lifetimes |
 | Layout worker | Vitest/browser worker harness | Stable sorted projection, fixed positions across repeated runs, cancellation of stale layout requests |
 | Backend unit | Pytest | Domain validation, feasibility, scoring, balance, canonical labels, job state machine |
 | Property tests | Hypothesis | Random valid landscapes, assignment invariants, aggregation/cost equivalence, import round trips |
 | Exact oracle tests | Pytest + exhaustive enumeration on small graphs | CP-SAT result equals brute-force optimum for cut, balance, and lexical tie-break |
 | API integration | Pytest HTTP client | Contract errors, atomic validation, SSE sequence, cancel/cleanup, one-job limit |
-| Browser E2E | Playwright Firefox | Manual CRUD, JSON import/export, four views, filtering/search, preliminary/exact status, cancellation, dirty warning |
+| Browser E2E | Playwright Firefox | Home and manual CRUD, JSON import/export, graph views, filtering/search, preliminary/exact status, cancellation, notification behavior |
 | Performance | Generated benchmark fixture | Two-second graph target and five-second preliminary target on documented hardware |
 
 Tests run in containers. Randomized tests record their seed on failure. Exact long-running tests use small bounded instances; a separate opt-in benchmark exercises larger cases without pretending a proof will finish quickly.
@@ -600,10 +609,12 @@ Tests run in containers. Randomized tests record their seed on failure. Exact lo
 
 - JavaScript and Python dependencies are locked and reproducibly installed in images.
 - Production images contain only runtime artifacts.
-- License notices for Cytoscape.js, ELK.js, OR-Tools, and other dependencies are generated and shipped.
+- License notices for Cytoscape.js, Dagre, OR-Tools, and other dependencies are generated and shipped.
 - Architecture tests prevent frontend imports from backend internals and keep adapter dependencies pointing inward toward domain/application logic.
 
 ### 8.11 Increment governance and architecture feedback
+
+Every increment maintains a documentation impact map. Architecture decisions and runtime discoveries are updated in arc42/ADRs when they occur; related req42, increment, README, user/contributor, contract/example, security, and deployment artifacts are reconciled by their owners. Broken links/examples, inaccurate commands, missing decisions, or unexplained documentation omissions fail the Definition of Done.
 
 Delivery uses a repeating, sponsor-controlled increment loop:
 
@@ -650,7 +661,7 @@ Clean code is an implementation acceptance concern, not an aesthetic afterthough
 
 - Use names from the ubiquitous language and prefer intention-revealing names over abbreviations or technical shorthand.
 - Keep functions, components, classes, and modules focused on one coherent responsibility; split code when multiple reasons to change emerge.
-- Keep domain logic free of React, FastAPI, Cytoscape, ELK, OR-Tools, filesystem, and HTTP details unless it belongs to a named adapter.
+- Keep domain logic free of React, FastAPI, Cytoscape, Dagre, OR-Tools, filesystem, and HTTP details unless it belongs to a named adapter.
 - Make dependencies explicit through parameters, constructors, or ports; avoid hidden global mutable state.
 - Prefer immutable values and pure functions for scoring, aggregation, filtering, validation, and projections.
 - Remove meaningful duplication, but do not introduce abstractions before a stable concept is visible.
@@ -684,7 +695,7 @@ Automated gates include formatting, linting, strict TypeScript checking, Python 
 
 **Rationale:** Meets stateless requirements, minimizes server complexity, keeps editing responsive, and preserves a path to future persistence without forcing it now.
 
-**Consequences:** Refresh loses state unless exported; warnings are essential. Optimization job recovery across backend restart is not provided.
+**Consequences:** Refresh loses state unless exported; Home makes this limitation explicit, while the application avoids unverifiable saved/dirty claims. Optimization job recovery across backend restart is not provided.
 
 ### ADR-002 — Separate SPA and Python optimization API
 
@@ -694,11 +705,13 @@ Automated gates include formatting, linting, strict TypeScript checking, Python 
 
 **Consequences:** Two language toolchains and duplicated domain representations exist, mitigated by the canonical JSON Schema and cross-language contract fixtures.
 
-### ADR-003 — Cytoscape.js with off-thread ELK layout
+### ADR-003 — Cytoscape.js with off-thread hybrid deterministic layout
 
-**Decision:** Render with Cytoscape.js and calculate ELK positions in a Web Worker.
+**Decision:** Render with Cytoscape.js. In a dedicated Web Worker use pinned Dagre for projections containing at most 500 dependency records and a Conwaze-owned linear-time SCC/layer/grid layout for denser projections. Feed fixed coordinates to Cytoscape's preset layout.
 
-**Rationale:** Cytoscape supports the required graph interaction and gradient edge styling, while ELK provides configurable directed layout and a randomization seed. Off-thread execution protects responsiveness.
+**Rationale:** Cytoscape supports the required interaction and gradient styling. The Firefox spike showed ELK did not finish the 200/2,000 benchmark within 15 seconds and Dagre took about 7.5 seconds on that dense input. The approved hybrid completed under the unchanged two-second assertion while retaining Dagre's higher-quality directed layout for ordinary landscapes. Sorted input, fixed options, deterministic SCC traversal, and preset rendering preserve reproducibility; off-thread execution protects responsiveness.
+
+**Consequences:** The 500-edge threshold is an architectural constant and must be benchmarked before change. Dense layouts prioritize timely, stable exploration over crossing minimization. Both layout paths require deterministic regression coverage.
 
 **Consequences:** A short implementation spike must verify reversed gradients, parallel-edge routing, Firefox rendering, and two-second layout performance before broad UI work.
 
@@ -845,10 +858,10 @@ mindmap
 | AR-02 | Deterministic single-worker CP-SAT is slower than parallel search. | High | Medium | Accept trade-off for exact reproducibility; benchmark and document it. A later optional fast-exact nondeterministic mode would require a requirements change. |
 | AR-03 | Sequential alphabetical tie resolution may require many additional solves after the main optimum. | Medium | Medium | Reuse fixed model constraints/hints, canonical symmetry, measure separately, and show a `finalizing deterministic result` phase. |
 | AR-04 | Cytoscape gradient behavior with arrowheads and parallel curves may not exactly match the reversed-color concept. | Medium | High | Build a focused rendering spike and stakeholder screenshot review before full graph implementation. |
-| AR-05 | ELK layout may exceed two seconds or change across dependency upgrades. | Medium | High | Worker benchmark, pinned version, deterministic fixtures, stable options, and a fallback deterministic layout decision if the spike fails. |
+| AR-05 | Directed layout engines exceed two seconds on dense realistic landscapes. Spike-confirmed and mitigated in Increment 2. | Medium | High | Pinned Dagre for ordinary graphs; approved linear-time dense fallback above 500 edges; deterministic 200/2,000 Firefox gate on every relevant change. |
 | AR-06 | Dense graphs remain unreadable even if technically rendered. | High | Medium | Filters, aggregation, search, exact hover counts, clamped width/size scales, and explicit theoretical-case exclusion from performance target. |
 | AR-07 | Browser/server validation implementations drift. | Medium | High | Canonical schema, shared valid/invalid fixture corpus, generated schema tests, and backend authority. |
-| AR-08 | Browser `beforeunload` behavior is constrained by Firefox and cannot guarantee a custom message. | High | Low | Use standard browser prompt plus in-app confirmations and prominent dirty/export state. |
+| AR-08 | Users may close a stateless session without exporting it. | High | Low | Explain the limitation prominently on permanent Home; do not imply that Conwaze can verify browser file saving. |
 | AR-09 | Multiprocessing behavior and forced cancellation vary by host OS/container runtime. | Medium | Medium | Linux containers standardize runtime; integration-test cooperative and forced paths. |
 | AR-10 | No persistence means backend restart loses the exact job and browser refresh loses the landscape. | Accepted | Medium | This is intentional first-iteration debt; export and warnings are required. |
 | AR-11 | No authentication is unsafe if loopback binding is changed casually. | Medium | High | Default and document loopback-only exposure; hosted deployment requires a new security architecture. |
@@ -858,7 +871,7 @@ mindmap
 
 ### 11.1 Mandatory architecture spikes before feature implementation
 
-1. **Graph spike:** Firefox rendering of 200 nodes/2,000 parallel-capable directed edges, reversed gradients, arrowheads, ELK worker layout, deterministic rerun, filtering, and hover.
+1. **Graph spike:** Firefox rendering of 200 nodes/2,000 parallel-capable directed edges, reversed gradients, arrowheads, worker layout, deterministic rerun, and interaction. Increment 2 rejected ELK and dense Dagre timing, then validated the sponsor-approved hybrid fallback under the two-second assertion.
 2. **Solver spike:** Representative and adversarial graphs for heuristic timing, exact model size, incumbent callbacks, cancellation, deterministic rerun, and lexicographic phase behavior.
 3. **Contract spike:** JSON Schema validation in TypeScript and Python using one fixture corpus, including accumulated domain errors.
 
@@ -884,7 +897,8 @@ If a spike invalidates a major decision, update this document and return it for 
 | SSE | Server-Sent Events, the one-way HTTP event stream used for optimization progress. |
 | SPA | Single-page browser application. |
 | CP-SAT | OR-Tools constraint-programming solver over integer/Boolean models. |
-| ELK | Eclipse Layout Kernel used to calculate deterministic directed graph positions. |
+| Dagre | Directed graph layout engine used for ordinary application graphs. |
+| Dense layout | Deterministic SCC condensation, dependency layering, and stable grid fallback used above 500 visible dependency records. |
 
 ## Review Record
 
@@ -899,13 +913,18 @@ If a spike invalidates a major decision, update this document and return it for 
 | 0.7 | Sponsor | Approved | 2026-07-20 | Established Product Owner ownership of living req42 after initial handoff and continuous participation by all ongoing roles, including security/privacy. |
 | 0.8 | Sponsor | Approved | 2026-07-20 | Established Scrum product ownership, small Sprint Goals, sponsor-facing Sprint Reviews, empirical backlog adaptation, and retrospectives. |
 | 0.9 | Solution architect | Accepted implementation reconciliation | 2026-07-20 | Recorded Increment 1 gateway/container/image hardening and the completed security/privacy gate; no material change to the approved topology or product behavior. |
+| 1.0 | Sponsor | Approved increment architecture | 2026-07-20 | Authorized Increment 2's Cytoscape application graph and mandatory layout/rendering spike. |
+| 1.1 | Sponsor / solution architect | Approved evidence-driven revision | 2026-07-20 | Replaced ELK after its dense spike exceeded 15 seconds; retained Dagre for ordinary graphs and added the approved deterministic dense fallback after Dagre measured about 7.5 seconds. |
+| 1.2 | Sponsor / solution architect | Approved UAT correction | 2026-07-20 | Added shared circular geometry and post-layout obstacle routing; bounded full collision scans at 500 edges after the first correction measured 3.2 seconds on the dense gate. |
+| 1.3 | Product Owner / solution architect | Reconciled UX correction | 2026-07-20 | Added ephemeral guided Data-step state and accessible help; moved dense route controls into projection after repeated renderer mutation caused benchmark flakiness. |
+| 1.4 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added permanent onboarding and event-based notifications; removed export baselines and unload interception because browser download completion is unverifiable. |
+| 1.5 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added renderer-local application-neighborhood focus classes without changing the graph projection or domain model. |
 
 ## Reference Documentation
 
 - [arc42 template overview](https://arc42.org/overview)
 - [Cytoscape.js documentation](https://js.cytoscape.org/)
-- [Cytoscape.js ELK adapter](https://github.com/cytoscape/cytoscape.js-elk)
-- [Eclipse ELK layout options](https://eclipse.dev/elk/reference/options.html)
+- [Dagre project documentation](https://github.com/dagrejs/dagre)
 - [Google OR-Tools CP-SAT documentation](https://developers.google.com/optimization/cp/cp_solver)
 - [FastAPI Server-Sent Events documentation](https://fastapi.tiangolo.com/tutorial/server-sent-events/)
 - [Vite documentation](https://vite.dev/guide/)

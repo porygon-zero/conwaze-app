@@ -1,4 +1,4 @@
-# Conwaze user guide — Increment 1
+# Conwaze user guide — Increment 2
 
 ## Start
 
@@ -8,21 +8,44 @@ docker compose up --build
 
 Open `http://127.0.0.1:8080` in the latest desktop Firefox.
 
-Conwaze is stateless. Export before closing when the header says **Not exported**.
+Conwaze opens on **Home** for a new empty session. Home explains the product and offers equally prominent **Create a landscape** and **Import JSON** actions. It remains available in the primary navigation. A successful import opens Graph automatically.
+
+Conwaze is stateless: data remains only in the current browser session. Export JSON if you want to revisit it later. The application confirms that a download started but does not track export state or claim that the browser saved the file.
 
 ## Model a landscape
 
-1. Create teams.
-2. Create applications and choose exactly one owning team for each.
-3. Create directed dependencies. The source knows about or depends on the target.
-4. Add optional descriptions and numeric communication frequency where known.
+The **Data** view guides manual creation through three freely accessible steps. Each step retains its complete table and Edit/Delete actions:
+
+1. **Teams:** create the teams that own applications.
+2. **Applications:** add applications and choose exactly one owning team for each.
+3. **Dependencies:** record directed communication. The source knows about or depends on the target.
+
+Use **Continue** or the step tabs to move between steps. Counts in the tabs and page summary describe the complete landscape. The `?` controls explain ownership, direction, protocol, and optional frequency on pointer hover or keyboard focus. During editing, the editor identifies the selected item and provides Save and Cancel actions.
 
 Deleting an application asks for confirmation and removes all its dependency records. A team cannot be deleted while it owns applications.
 
 ## Import and export
 
-- **Import JSON** validates the complete file before replacing the current landscape.
-- **Export JSON** downloads the complete unfiltered landscape in a human-readable format.
+- **Import JSON** validates the complete file before replacing the current landscape and opens the Graph view after success. Its success notification disappears after five seconds.
+- **Export JSON** starts a download of the complete unfiltered landscape in a human-readable format. Its notification disappears after five seconds and does not claim that the browser completed the save.
+- Import errors and other error messages remain until dismissed or corrected.
 - Use the supplied file at `examples/fictional-microservices.json` for a demonstration.
+
+## Explore the application graph
+
+Use the top navigation to switch between **Home**, **Data**, and **Graph**. Graph remains available when empty and points back to Data for modelling. Every application is an equal-size circle colored by its AS-IS owning team; long names are ellipsized on the node and complete in the hover summary. The overlay legend identifies team colors.
+
+When Graph is empty, it explains the required teams, applications, and directed dependencies. **Create landscape** opens Data at Teams; **Import JSON** opens the file chooser directly.
+
+An arrow follows the recorded dependency direction from source to target. Its gradient is deliberately reversed: the target team's color appears near the source, while the source team's color appears at the target arrowhead. Routes automatically avoid unrelated application nodes whenever possible. Hover an application to emphasize it, its directly connected applications, and all inbound/outbound dependencies while the rest of the graph dims; its complete name, ownership, description, and counts remain in the summary. Hover a dependency to emphasize that route, fade the others, and show its name, direction, protocol, description, and optional frequency.
+
+- Drag empty canvas space to pan.
+- Scroll the mouse wheel to pan.
+- Pinch or hold `Cmd/Ctrl` while scrolling to zoom.
+- Use `Cmd/Ctrl +`, `Cmd/Ctrl -`, and `Cmd/Ctrl 0` to zoom in, zoom out, and fit the graph.
+- Use the overlay buttons for zoom and fit.
+- **Hide controls** hides the controls and team legend; **Show controls** restores them.
+
+Node positions are automatic and cannot be edited. Conwaze selects a deterministic layout based on graph density and fits the complete graph when the view opens.
 
 Stop with `docker compose down`.
