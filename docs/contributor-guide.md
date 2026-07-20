@@ -25,7 +25,13 @@ docker compose --profile test run --rm backend-test pytest /app/backend/tests
 docker compose --profile test run --rm --build e2e-test
 ```
 
-Domain modules must not depend on React, FastAPI, HTTP, filesystems, Cytoscape, ELK, or solvers. Use Conwaze terms from the req42/arc42 glossaries and update those glossaries with new domain concepts.
+Domain modules must not depend on React, FastAPI, HTTP, filesystems, Cytoscape, Dagre, dense-layout adapters, or solvers. Use Conwaze terms from the req42/arc42 glossaries and update those glossaries with new domain concepts.
+
+The visualization adapter lives under `frontend/src/visualization`. `applicationGraph.ts` is the pure AS-IS projection, `GraphView.tsx` owns Cytoscape interaction, `hoverFocus.ts` applies and clears renderer-only neighborhood classes, `layoutWorker.ts` isolates layout work, and `edgeRouting.ts` derives deterministic segment controls from final positions. `graphGeometry.ts` is the single source for application-node dimensions and routing clearance. Graphs with at most 500 dependencies use pinned Dagre and full obstacle-route scanning. Denser graphs use the deterministic SCC/layer/grid layout and bounded parallel-offset routing; changing either 500-edge boundary or algorithm requires the 200-application/2,000-dependency Firefox benchmark and arc42 reconciliation.
+
+Home/Data/Graph navigation and the Data workflow are presentation state in `App.tsx`: all three editors retain canonical document state while only the selected Teams, Applications, or Dependencies editor is mounted. A new empty session opens Home; valid import replaces the in-memory document and opens Graph. `useLandscapeSession` deliberately has no dirty/export baseline or unload interception. Use transient five-second messages only for successful events and persistent messages for errors. `HelpTip.tsx` supplies pointer-hover and keyboard-focus help without interpreting HTML. Dense graph projections carry deterministic parallel-route controls before Cytoscape initialization; do not reintroduce per-edge renderer mutations after dense layout without repeating the performance gate.
+
+Run the 200-application/2,000-dependency Firefox performance gate in isolation. Do not execute builds, audits, or other CPU-intensive containers concurrently; shared-host contention invalidates comparison with the recorded reference-machine threshold.
 
 ## Engineering conventions
 
@@ -33,7 +39,7 @@ Domain modules must not depend on React, FastAPI, HTTP, filesystems, Cytoscape, 
 - Prefer clear domain language, small cohesive units, explicit boundaries, immutable domain transformations, secure defaults, and pinned dependencies.
 - Organize code by bounded context/domain capability first and by technical role second. Keep each context's domain, application use cases, ports, and adapters together; avoid global `services`, `controllers`, `models`, or `utils` dumping grounds.
 - Follow hexagonal dependency direction: domain code is framework-free, application logic declares ports, adapters implement them, and composition roots perform wiring. Add abstractions only for real boundaries or testing seams.
-- Update `README.md`, user guidance, contributor commands, JSON documentation, and examples whenever behavior or workflows change.
+- Maintain the increment's documentation impact map. Update `REQ42.md`, `ARC42.md`/ADRs, increment evidence, `README.md`, user/contributor guidance, security/deployment notes, schemas, format documentation, and examples when affected; explicitly record reviewed-unchanged artifacts and why.
 - Update `ARC42.md` or the relevant ADR whenever implementation changes, clarifies, or invalidates an architectural decision. Architecture documentation drift fails the increment Definition of Done.
 - Do not weaken a valid test to obtain a green build. Diagnose whether a failure belongs to product code, test code, infrastructure, or architecture and record the evidence.
 

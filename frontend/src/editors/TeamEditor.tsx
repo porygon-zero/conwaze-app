@@ -6,6 +6,7 @@ import {
   renameTeam,
 } from '../domain/commands';
 import type { LandscapeDocument } from '../domain/model';
+import { HelpTip } from '../ui/HelpTip';
 
 interface Props {
   document: LandscapeDocument;
@@ -35,11 +36,18 @@ export function TeamEditor({ document, execute }: Props) {
     <section className="panel" aria-labelledby="teams-heading">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Landscape modelling</p>
           <h2 id="teams-heading">Teams</h2>
+          <p>Create the teams that own applications.</p>
         </div>
-        <span className="count">{document.landscape.teams.length}</span>
+        <div className="heading-actions">
+          <HelpTip label="About team ownership">
+            Every application belongs to exactly one owning team. Ownership
+            determines its color in the graph.
+          </HelpTip>
+          <span className="count">{document.landscape.teams.length}</span>
+        </div>
       </div>
+      {editing && <p className="edit-mode">Editing team: {editing}</p>}
       <form className="inline-form" onSubmit={submit}>
         <label>
           Team name
@@ -73,6 +81,11 @@ export function TeamEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
+            {document.landscape.teams.length === 0 && (
+              <tr className="empty-row">
+                <td colSpan={3}>No teams yet. Add your first team above.</td>
+              </tr>
+            )}
             {document.landscape.teams.map((team) => (
               <tr key={team.name}>
                 <td>{team.name}</td>

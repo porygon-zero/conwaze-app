@@ -9,24 +9,23 @@ import {
   type ImportIssue,
 } from '../exchange/jsonExchange';
 import { useLandscapeSession } from '../state/useLandscapeSession';
+import { ApplicationGraph } from '../visualization/GraphView';
+
+type View = 'home' | 'data' | 'graph';
+type DataStep = 'teams' | 'applications' | 'dependencies';
 
 export function App() {
   const session = useLandscapeSession();
   const [importIssues, setImportIssues] = useState<ImportIssue[]>([]);
   const [importing, setImporting] = useState(false);
+  const [view, setView] = useState<View>('home');
+  const [dataStep, setDataStep] = useState<DataStep>('teams');
   const fileInput = useRef<HTMLInputElement>(null);
   const exportable =
     session.document.landscape.teams.length > 0 &&
     session.document.landscape.applications.length > 0;
 
   const chooseImport = () => {
-    if (
-      session.dirty &&
-      !window.confirm(
-        'Importing another landscape will discard unexported changes. Continue?',
-      )
-    )
-      return;
     fileInput.current?.click();
   };
 
@@ -39,11 +38,12 @@ export function App() {
     try {
       const document = await importFile(file);
       session.replaceFromImport(document);
-      session.setMessage(`Imported ${file.name}.`);
+      session.showTransientMessage(`Imported ${file.name}.`);
+      setView('graph');
     } catch (error) {
       if (error instanceof ImportError) setImportIssues(error.issues);
       else
-        session.setMessage(
+        session.showPersistentMessage(
           error instanceof Error
             ? error.message
             : 'The file could not be imported.',
@@ -55,7 +55,9 @@ export function App() {
 
   const exportCurrent = () => {
     downloadLandscape(session.document);
-    session.markExported();
+    session.showTransientMessage(
+      'Download started. Conwaze cannot verify where your browser saved it.',
+    );
   };
 
   return (
@@ -72,13 +74,33 @@ export function App() {
             <small>Architecture follows communication</small>
           </div>
         </div>
-        <div className="header-actions">
-          <span
-            className={`state-pill ${session.dirty ? 'dirty' : ''}`}
-            aria-label={`Document is ${session.dirty ? 'unsaved' : 'clean'}`}
+        <nav className="primary-navigation" aria-label="Primary navigation">
+          <button
+            type="button"
+            className={view === 'home' ? 'active' : ''}
+            aria-current={view === 'home' ? 'page' : undefined}
+            onClick={() => setView('home')}
           >
-            <i /> {session.dirty ? 'Not exported' : 'Safe to close'}
-          </span>
+            Home
+          </button>
+          <button
+            type="button"
+            className={view === 'data' ? 'active' : ''}
+            aria-current={view === 'data' ? 'page' : undefined}
+            onClick={() => setView('data')}
+          >
+            Data
+          </button>
+          <button
+            type="button"
+            className={view === 'graph' ? 'active' : ''}
+            aria-current={view === 'graph' ? 'page' : undefined}
+            onClick={() => setView('graph')}
+          >
+            Graph
+          </button>
+        </nav>
+        <div className="header-actions">
           <input
             ref={fileInput}
             hidden
@@ -86,46 +108,29 @@ export function App() {
             accept="application/json,.json"
             onChange={importSelected}
           />
-          <button
-            type="button"
-            className="secondary"
-            onClick={chooseImport}
-            disabled={importing}
-          >
-            {importing ? 'Validating…' : 'Import JSON'}
-          </button>
-          <button type="button" onClick={exportCurrent} disabled={!exportable}>
-            Export JSON
-          </button>
+          {view !== 'home' && (
+            <>
+              <button
+                type="button"
+                className="secondary"
+                onClick={chooseImport}
+                disabled={importing}
+              >
+                {importing ? 'Validating…' : 'Import JSON'}
+              </button>
+              <button
+                type="button"
+                onClick={exportCurrent}
+                disabled={!exportable}
+              >
+                Export JSON
+              </button>
+            </>
+          )}
         </div>
       </header>
 
-      <main>
-        <section className="hero">
-          <div>
-            <p className="eyebrow">AS-IS landscape</p>
-            <h1>Describe the system you have today.</h1>
-            <p>
-              Capture ownership and directed communication. Graphs and team
-              proposals arrive in the next increments.
-            </p>
-          </div>
-          <div className="summary" aria-label="Landscape summary">
-            <div>
-              <strong>{session.document.landscape.teams.length}</strong>
-              <span>teams</span>
-            </div>
-            <div>
-              <strong>{session.document.landscape.applications.length}</strong>
-              <span>applications</span>
-            </div>
-            <div>
-              <strong>{session.document.landscape.dependencies.length}</strong>
-              <span>dependencies</span>
-            </div>
-          </div>
-        </section>
-
+      <main className={view === 'graph' ? 'graph-main' : undefined}>
         {session.message && (
           <div className="notice" role="status">
             <span>{session.message}</span>
@@ -155,23 +160,228 @@ export function App() {
             </ol>
           </section>
         )}
+        {view === 'home' ? (
+          <Home
+            hasData={exportable}
+            onCreate={() => {
+              setDataStep('teams');
+              setView('data');
+            }}
+            onImport={chooseImport}
+            onOpenGraph={() => setView('graph')}
+          />
+        ) : view === 'data' ? (
+          <>
+            <section className="hero">
+              <div>
+                <h1>Build your landscape</h1>
+                <p>
+                  Add teams, assign applications, then describe how they
+                  communicate.
+                </p>
+              </div>
+              <div className="summary" aria-label="Landscape summary">
+                <div>
+                  <strong>{session.document.landscape.teams.length}</strong>
+                  <span>teams</span>
+                </div>
+                <div>
+                  <strong>
+                    {session.document.landscape.applications.length}
+                  </strong>
+                  <span>applications</span>
+                </div>
+                <div>
+                  <strong>
+                    {session.document.landscape.dependencies.length}
+                  </strong>
+                  <span>dependencies</span>
+                </div>
+              </div>
+            </section>
 
-        <div className="workspace-grid">
-          <TeamEditor document={session.document} execute={session.execute} />
-          <ApplicationEditor
+            <nav className="data-steps" aria-label="Landscape creation steps">
+              <div role="tablist">
+                <DataStepButton
+                  label="Teams"
+                  count={session.document.landscape.teams.length}
+                  selected={dataStep === 'teams'}
+                  onClick={() => setDataStep('teams')}
+                />
+                <DataStepButton
+                  label="Applications"
+                  count={session.document.landscape.applications.length}
+                  selected={dataStep === 'applications'}
+                  onClick={() => setDataStep('applications')}
+                />
+                <DataStepButton
+                  label="Dependencies"
+                  count={session.document.landscape.dependencies.length}
+                  selected={dataStep === 'dependencies'}
+                  onClick={() => setDataStep('dependencies')}
+                />
+              </div>
+            </nav>
+
+            <div className="guided-workspace">
+              {dataStep === 'teams' && (
+                <TeamEditor
+                  document={session.document}
+                  execute={session.execute}
+                />
+              )}
+              {dataStep === 'applications' && (
+                <ApplicationEditor
+                  document={session.document}
+                  execute={session.execute}
+                />
+              )}
+              {dataStep === 'dependencies' && (
+                <DependencyEditor
+                  document={session.document}
+                  execute={session.execute}
+                />
+              )}
+              <div className="step-navigation">
+                {dataStep !== 'teams' && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() =>
+                      setDataStep(
+                        dataStep === 'dependencies' ? 'applications' : 'teams',
+                      )
+                    }
+                  >
+                    ← Previous step
+                  </button>
+                )}
+                {dataStep !== 'dependencies' && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDataStep(
+                        dataStep === 'teams' ? 'applications' : 'dependencies',
+                      )
+                    }
+                  >
+                    Continue →
+                  </button>
+                )}
+                {dataStep === 'dependencies' && exportable && (
+                  <button type="button" onClick={() => setView('graph')}>
+                    View Graph →
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        ) : (
+          <ApplicationGraph
             document={session.document}
-            execute={session.execute}
+            onOpenLandscape={() => {
+              setDataStep('teams');
+              setView('data');
+            }}
+            onImport={chooseImport}
           />
-          <DependencyEditor
-            document={session.document}
-            execute={session.execute}
-          />
-        </div>
+        )}
       </main>
       <footer>
-        <span>Conwaze increment 1</span>
+        <span>Conwaze increment 2</span>
         <span>Local · Offline · Stateless</span>
       </footer>
     </div>
+  );
+}
+
+function Home({
+  hasData,
+  onCreate,
+  onImport,
+  onOpenGraph,
+}: {
+  hasData: boolean;
+  onCreate: () => void;
+  onImport: () => void;
+  onOpenGraph: () => void;
+}) {
+  return (
+    <section className="home" aria-labelledby="home-title">
+      <div className="home-intro">
+        <p className="eyebrow">Architecture and organization</p>
+        <h1 id="home-title">See how your software landscape communicates</h1>
+        <p>
+          Conwaze maps applications, dependencies, and team ownership so you can
+          understand organizational coupling and explore better team boundaries.
+        </p>
+      </div>
+      <div className="home-capabilities" aria-label="How Conwaze works">
+        <article>
+          <b>1</b>
+          <h2>Describe</h2>
+          <p>
+            Create teams, applications, and directed dependencies—or import
+            JSON.
+          </p>
+        </article>
+        <article>
+          <b>2</b>
+          <h2>Visualize</h2>
+          <p>Explore ownership and communication in an interactive graph.</p>
+        </article>
+        <article>
+          <b>3</b>
+          <h2>Restructure</h2>
+          <p>
+            Compare the current organization with optimized team boundaries.
+          </p>
+        </article>
+      </div>
+      <div className="home-actions">
+        {hasData ? (
+          <button type="button" onClick={onOpenGraph}>
+            Open current Graph
+          </button>
+        ) : (
+          <button type="button" onClick={onCreate}>
+            Create a landscape
+          </button>
+        )}
+        <button type="button" onClick={onImport}>
+          Import JSON
+        </button>
+      </div>
+      <p className="stateless-note">
+        <strong>Conwaze is stateless.</strong> Your data stays only in this
+        browser session. Export JSON if you want to revisit the landscape later;
+        Conwaze cannot verify that your browser saved a download.
+      </p>
+    </section>
+  );
+}
+
+function DataStepButton({
+  label,
+  count,
+  selected,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={selected}
+      className={selected ? 'active' : ''}
+      onClick={onClick}
+    >
+      <span>{label}</span>
+      <b>{count}</b>
+    </button>
   );
 }

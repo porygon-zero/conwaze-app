@@ -1,6 +1,6 @@
 # Conwaze
 
-Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. Later increments add interactive graphs and constrained team-structure proposals.
+Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. It provides an interactive AS-IS application graph; later increments add team aggregation and constrained team-structure proposals.
 
 ## Quick start
 
@@ -10,7 +10,7 @@ Docker and Docker Compose are the only host prerequisites.
 docker compose up --build -d
 ```
 
-Open `http://127.0.0.1:8080` in the latest desktop Firefox. Conwaze is currently stateless, so export the landscape before closing when the UI says **Not exported**.
+Open `http://127.0.0.1:8080` in the latest desktop Firefox. Conwaze is currently stateless: data exists only in the browser session, so export JSON if you want to revisit it. Conwaze reports when a download starts but cannot verify where the browser saved it.
 
 Stop the application with:
 
@@ -20,18 +20,21 @@ docker compose down
 
 ## Current capabilities
 
-- Model teams, applications, ownership, and directed dependencies.
+- Start from a permanent Home view that explains the product, creation paths, and stateless data handling.
+- Model teams, applications, ownership, and directed dependencies through a guided three-step Data workflow with contextual help and complete CRUD overviews.
 - Capture protocol, description, and optional communication frequency.
 - Atomically import and export the versioned Conwaze JSON format.
+- Explore a deterministic AS-IS graph with equal circular applications, obstacle-aware directed gradient routes, dependency and application-neighborhood hover focus, zoom, and pan.
 - Run locally and offline in hardened Docker containers.
 
-Interactive graph visualization and team optimization are planned for later sponsor-approved increments.
+Team aggregation, graph filtering/search, TO-BE views, and optimization are planned for later sponsor-approved increments.
 
 ## Documentation
 
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
-- [Current increment and acceptance test](INCREMENT-01.md)
+- [Current increment and acceptance test](INCREMENT-02.md)
+- [Completed Increment 1](INCREMENT-01.md)
 - [User guide](docs/user-guide.md)
 - [Contributor guide](docs/contributor-guide.md)
 - [JSON format](docs/json-format.md)

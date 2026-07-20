@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { deleteApplication, saveApplication } from '../domain/commands';
 import { teamFor, type LandscapeDocument } from '../domain/model';
+import { HelpTip } from '../ui/HelpTip';
 
 interface Props {
   document: LandscapeDocument;
@@ -55,11 +56,20 @@ export function ApplicationEditor({ document, execute }: Props) {
     <section className="panel" aria-labelledby="applications-heading">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Owned software</p>
           <h2 id="applications-heading">Applications</h2>
+          <p>Add applications and assign each to its owning team.</p>
         </div>
-        <span className="count">{document.landscape.applications.length}</span>
+        <div className="heading-actions">
+          <HelpTip label="About application ownership">
+            Ownership determines the application color used in AS-IS graph
+            views.
+          </HelpTip>
+          <span className="count">
+            {document.landscape.applications.length}
+          </span>
+        </div>
       </div>
+      {editing && <p className="edit-mode">Editing application: {editing}</p>}
       {document.landscape.teams.length === 0 ? (
         <p className="empty-hint">Create a team before adding applications.</p>
       ) : (
@@ -116,6 +126,11 @@ export function ApplicationEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
+            {document.landscape.applications.length === 0 && (
+              <tr className="empty-row">
+                <td colSpan={4}>No applications yet.</td>
+              </tr>
+            )}
             {document.landscape.applications.map((application) => (
               <tr key={application.name}>
                 <td>{application.name}</td>

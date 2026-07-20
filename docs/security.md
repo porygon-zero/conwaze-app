@@ -25,6 +25,25 @@ Completed 2026-07-20:
 - Browser injection review: no raw HTML insertion, dynamic evaluation, cookies, or browser storage found.
 - Deployment review: loopback binding, private API network, non-root users, read-only filesystems, bounded temporary storage, dropped capabilities, and security headers verified.
 
+## Increment 2 security scope
+
+The graph adds Cytoscape, Dagre, a same-origin worker asset, canvas rendering, geometric edge routing, and hover tooltips. Landscape content remains in browser memory and is never sent anywhere beyond the existing local validation API. Labels and descriptions enter Cytoscape as text data and React tooltips as escaped text; no HTML interpretation or dynamic code evaluation is introduced. CSP states `worker-src 'self'` explicitly.
+
+## Increment 2 security gate
+
+Self-verified on 2026-07-20:
+
+- Frontend and Playwright npm audits reported zero known vulnerabilities; Python `pip check` reported no broken requirements.
+- Credential/private-key pattern scan found no matches. The unsafe API and remote URL scan found only the expected private-network API proxy URL.
+- Production Firefox loaded the layout worker from the same origin under CSP and made the graph interactive without a remote runtime asset.
+- Application/dependency values remain text in Cytoscape data and escaped React tooltips; visual inspection verified hover rendering without an HTML insertion path.
+- Effective Compose configuration retains loopback-only exposure, read-only containers, dropped capabilities, and `no-new-privileges`; production headers include explicit `worker-src 'self'`, nosniff, no-referrer, framing restriction, and disabled browser permissions.
+- Dedicated Python and container-image CVE scanners remain the previously accepted local residual risk.
+- The UAT correction was re-gated: both npm audits remained at zero known vulnerabilities, Python consistency passed, the secret scan found no matches, hardened Compose settings and production headers remained effective, and Firefox reported no console error during visual inspection.
+- The guided Data correction adds only local presentation state and escaped React help text. Help uses no raw HTML, external assets, telemetry, or persistence; keyboard focus and pointer hover expose the same static content. Repeated dependency, injection, browser-console, and container checks found no new security or privacy path.
+- Permanent Home and notification timers add only local presentation state. Removing export fingerprints and `beforeunload` interception reduces retained metadata and browser event handling. Home now states the privacy-relevant limitation directly: landscape data is ephemeral, exported files may be sensitive, and Conwaze cannot verify browser download completion.
+- Application-neighborhood hover uses only existing in-memory graph identifiers and temporary Cytoscape classes. It adds no persistence, external requests, HTML interpretation, logging, or new sensitive-data exposure; tooltip content remains React-rendered and escaped.
+
 ## Residual risks and future gates
 
 - Local malware or another process running as the same user can potentially access browser memory or exported files; this is outside the web application trust boundary.
