@@ -1,4 +1,10 @@
-# Conwaze contributor guide
+# Conwaze maintainer development guide
+
+This is the maintainer's development guide, not an invitation to collaborate.
+Conwaze is personally maintained and does not accept external contributions;
+see the repository [contribution policy](../CONTRIBUTING.md). The instructions
+remain public so people using or forking the MIT-licensed code can reproduce
+the development workflow.
 
 Docker and Docker Compose are the only host prerequisites.
 

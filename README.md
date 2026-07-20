@@ -2,6 +2,18 @@
 
 Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. It provides an interactive AS-IS application graph; later increments add team aggregation and constrained team-structure proposals.
 
+## Project status
+
+Conwaze is a personal project maintained solely by **porygon-zero**. The code is
+publicly shared for anyone to use, study, modify, and redistribute under the
+[MIT License](LICENSE), but the project is not seeking collaborators or
+external contributions.
+
+You are welcome to use or fork the code under the license. Please do not open
+pull requests or contribution proposals with an expectation that they will be
+reviewed or merged. See the [contribution policy](CONTRIBUTING.md) for the
+maintenance and support boundaries.
+
 ## Quick start
 
 Docker and Docker Compose are the only host prerequisites.
@@ -36,10 +48,12 @@ Team aggregation, graph filtering/search, TO-BE views, and optimization are plan
 - [Current increment and acceptance test](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)
 - [User guide](docs/user-guide.md)
-- [Contributor guide](docs/contributor-guide.md)
+- [Maintainer development guide](docs/contributor-guide.md)
 - [JSON format](docs/json-format.md)
 - [Security and privacy](docs/security.md)
+- [License](LICENSE)
+- [Contribution policy](CONTRIBUTING.md)
 
 ## Verification
 
-All development and test tools run in containers. See the [contributor guide](docs/contributor-guide.md) for formatting, linting, strict type checking, unit/API tests, and Firefox end-to-end tests.
+All development and test tools run in containers. See the [maintainer development guide](docs/contributor-guide.md) for formatting, linting, strict type checking, unit/API tests, and Firefox end-to-end tests.

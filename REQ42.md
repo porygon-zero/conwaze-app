@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.5
+**Version:** 1.6
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -41,9 +41,17 @@ The first iteration is a single-user tool for its solution-architect sponsor. If
 | Solution architect / sponsor | Understand landscapes, team boundaries, and possible domains. | Primary user, requirements owner, design reviewer, and acceptance authority. |
 | Other company solution architects | Reuse the analysis approach on other landscapes. | Future users; not required in the first iteration. |
 | Engineering and organizational leaders | Use evidence in team-design discussions. | Potential indirect/future consumers of analysis results. |
-| Development and operations contributors | Build, test, run, and later host Conwaze. | Need reproducible, containerized workflows and maintainable architecture. |
+| Project maintainer | Build, test, run, and later host Conwaze. | Solely owns maintenance direction; needs reproducible, containerized workflows and maintainable architecture. |
 
 No accounts, roles, authentication, or authorization are required in the first iteration.
+
+### 2.1 Project governance and licensing
+
+Conwaze is a personal project maintained solely by porygon-zero. Its source is
+shared under the MIT License so others may use, study, modify, redistribute, or
+fork it. Public availability is not an invitation to collaborative maintenance:
+external contributions are not accepted, and no support, feature-review,
+release, or compatibility commitment is implied.
 
 ## 3. Scope
 
@@ -322,7 +330,7 @@ Acceptance criteria:
 
 #### US-16 — Run and test without host development tools
 
-As a contributor, I want containerized workflows so that setup is reproducible.
+As the maintainer or a person working from a fork, I want containerized workflows so that setup is reproducible.
 
 Acceptance criteria:
 
@@ -664,3 +672,4 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 1.3 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added guided Data creation, explicit empty-Graph onboarding, contextual help, visible edit mode, and useful empty states; deferred large-table and persistent/nonvisual graph exploration. |
 | 1.4 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added permanent Home onboarding and explicit stateless guidance; removed unverifiable export-state tracking and made success notifications transient. |
 | 1.5 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added application-neighborhood hover focus covering inbound and outbound dependencies and connected applications. |
+| 1.6 | Product Owner / maintainer | Governance clarification | 2026-07-20 | Recorded MIT licensing under porygon-zero and the boundary that Conwaze is personally maintained and not accepting external contributions. |
