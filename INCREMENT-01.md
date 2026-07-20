@@ -1,7 +1,7 @@
 # Conwaze — Increment 1 Plan
 
-**Status:** Sponsor accepted; security and regression gates passed; awaiting GitHub PR
-**Version:** 0.6
+**Status:** Complete; sponsor accepted and GitHub PR #1 open
+**Version:** 0.7
 **Owner:** Product Owner
 **Date:** 2026-07-20
 **Working title:** Landscape foundation and JSON round trip
@@ -247,6 +247,7 @@ Only then may the Product Owner propose Increment 2. The expected candidate is t
 | 0.4 | Sponsor | Approved | 2026-07-20 | Added Product Owner ownership of living req42 and continuous cross-functional participation, including the security/privacy gate. |
 | 0.5 | Sponsor | Approved | 2026-07-20 | Added the Scrum Product Owner profile, Sprint Goal, sponsor-facing Sprint Review, empirical feedback handling, and retrospective exit activity. |
 | 0.6 | Sponsor | Accepted | 2026-07-20 | User test passed. Subsequent non-functional hardening introduced no user-visible behavior change and passed the complete regression suite. |
+| 0.7 | Product Owner | Complete | 2026-07-20 | Security/regression gates passed, documentation reconciled, branches pushed, PR #1 opened, and retrospective actions recorded. |
 
 ## Execution Record
 
@@ -258,7 +259,7 @@ Only then may the Product Owner propose Increment 2. The expected candidate is t
 - Security/privacy gate: secret review found no credentials; npm audits report zero known vulnerabilities; Python dependency consistency passes; browser injection and data-flow review found no unsafe rendering, persistence, telemetry, or remote data transfer.
 - Hardening added digest-pinned images, non-root/read-only containers with all capabilities dropped and `no-new-privileges`, an explicit 1 MiB request limit/body timeout, and stricter browser security headers. The complete automated suite passed afterward.
 - Residual risk: dedicated Python and container-image CVE scanners were unavailable locally. Add them with severity/exception policy when CI is introduced and before hosted deployment.
-- Production `api` and `web` containers are healthy. Sponsor user acceptance passed; GitHub repository configuration, push, pull-request creation, and retrospective capture remain before increment exit.
+- Production `api` and `web` containers are healthy. Sponsor user acceptance passed and [GitHub PR #1](https://github.com/porygon-zero/conwaze-app/pull/1) contains the accepted increment and evidence.
 
 ## Sprint Review Result
 
@@ -268,4 +269,22 @@ Only then may the Product Owner propose Increment 2. The expected candidate is t
 
 ## Retrospective
 
-Pending pull-request creation. Candidate learning: include security/privacy criteria and scanning-tool availability during initial increment planning so assurance does not occur after the Sprint Review.
+### Keep
+
+- One-question-at-a-time discovery and explicit sponsor gates kept product intent clear.
+- Independent production Firefox tests found CSP and secure-context defects that unit tests did not expose.
+- The developer–tester correction loop remained evidence-driven and reran the complete regression suite.
+- Living req42, arc42, README, and increment records made decisions and residual risk reviewable in the pull request.
+
+### Improve
+
+- Define security/privacy criteria and available scanning tools during Sprint planning rather than adding assurance after the Sprint Review.
+- Establish the GitHub repository, base branch, remote, and authentication before the increment handoff.
+- Include the Firefox E2E service and security commands in contributor guidance from the start.
+
+### Actions for the next increment
+
+- Product Owner includes explicit security/privacy acceptance criteria and documentation impact in every increment proposal.
+- Deployment responsibility verifies repository/remote/authentication readiness during increment kickoff.
+- Add Python and container-image CVE scanning when CI is introduced; agree severity, exception owner, and expiry policy first.
+- Preserve production-runtime E2E coverage for browser security policy and environment-sensitive APIs.
