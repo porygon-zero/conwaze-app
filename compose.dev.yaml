@@ -1,0 +1,22 @@
+services:
+  api:
+    build:
+      target: test
+    command: ["uvicorn", "conwaze.api:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    read_only: false
+    volumes:
+      - ./backend/src:/app/backend/src
+      - ./backend/tests:/app/backend/tests
+      - ./schemas:/app/schemas:ro
+
+  web:
+    build:
+      target: build
+    command: ["npm", "run", "dev"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    read_only: false
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html:ro
+      - ./schemas:/app/public/schemas:ro

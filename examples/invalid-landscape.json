@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "landscape": {
+    "teams": [{ "name": "Commerce" }, { "name": "Commerce" }],
+    "applications": [{ "name": "Order API" }, { "name": "Payment API" }],
+    "dependencies": [
+      { "id": "broken", "name": "Self call", "source": "Order API", "target": "Order API", "protocol": "HTTP/REST" },
+      { "id": "broken", "name": "Missing target", "source": "Order API", "target": "Unknown", "protocol": "AMQP" }
+    ]
+  },
+  "asIs": {
+    "assignments": [
+      { "application": "Order API", "team": "Missing team" },
+      { "application": "Order API", "team": "Commerce" }
+    ]
+  },
+  "toBe": null,
+  "optimization": null
+}
