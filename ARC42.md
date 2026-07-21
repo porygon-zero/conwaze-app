@@ -218,7 +218,8 @@ If cancelled during any phase, the most recent feasible incumbent is retained as
 - Unload is an explicit confirmed browser-session command that atomically replaces canonical state with an empty Landscape and clears presentation errors before returning Home; it adds no persistence or export-status tracking.
 - Unmodified mouse-wheel input zooms the graph at the pointer. Empty-canvas primary drag and explicit middle-button drag pan; Conwaze does not install global handlers for Firefox page-zoom shortcuts.
 - Dense projections receive deterministic parallel-route controls before Cytoscape initialization; post-layout obstacle mutation is limited to ordinary graphs to avoid thousands of unnecessary renderer lookups.
-- The two-second browser fitness function runs in isolation on the recorded reference host; concurrent builds or CPU-intensive containers invalidate the measurement.
+- Dense application projections build assignment/count maps in linear passes and enter Cytoscape with final deterministic fallback positions, avoiding an unused worker and a second 2,000-edge render. Ordinary projections retain worker-isolated Dagre and post-layout obstacle routing.
+- The two-second browser fitness function measures validated, parsed landscape to first interactive fitted graph in an isolated trace-free Firefox process on the recorded reference host; import transfer/validation has separate contract coverage. Concurrent builds or CPU-intensive containers invalidate the measurement.
 
 ### 4.4 Domain-driven design strategy
 

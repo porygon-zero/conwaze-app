@@ -1,7 +1,6 @@
 import type { ElementDefinition } from 'cytoscape';
 import {
   PROTOCOLS,
-  teamFor,
   type LandscapeDocument,
   type Protocol,
 } from '../domain/model';
@@ -74,6 +73,12 @@ export function projectTeamGraph(
 ): TeamGraphProjection {
   const legend = teamLegend(document);
   const colorByTeam = new Map(legend.map((item) => [item.name, item.color]));
+  const teamByApplication = new Map(
+    document.asIs.assignments.map((assignment) => [
+      assignment.application,
+      assignment.team,
+    ]),
+  );
   const metricsByTeam = new Map<string, MutableTeamMetrics>(
     legend.map((item) => [
       item.name,
@@ -82,7 +87,7 @@ export function projectTeamGraph(
   );
 
   for (const application of document.landscape.applications) {
-    const team = teamFor(document, application.name);
+    const team = teamByApplication.get(application.name) ?? '';
     metricsByTeam.get(team)?.applications.push(application.name);
   }
   for (const metrics of metricsByTeam.values()) {
@@ -94,8 +99,8 @@ export function projectTeamGraph(
     (left, right) => left.id.localeCompare(right.id),
   );
   for (const dependency of dependencies) {
-    const sourceTeam = teamFor(document, dependency.source);
-    const targetTeam = teamFor(document, dependency.target);
+    const sourceTeam = teamByApplication.get(dependency.source) ?? '';
+    const targetTeam = teamByApplication.get(dependency.target) ?? '';
     if (sourceTeam === targetTeam) {
       const metrics = metricsByTeam.get(sourceTeam);
       if (metrics) metrics.internal += 1;

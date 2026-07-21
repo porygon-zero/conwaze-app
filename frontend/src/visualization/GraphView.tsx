@@ -11,6 +11,7 @@ import {
   type DependencyEdgeData,
 } from './applicationGraph';
 import { planEdgeRoutes } from './edgeRouting';
+import { denseDependencyLayout } from './denseLayout';
 import {
   clearGraphNeighborhoodFocus,
   focusGraphNeighborhood,
@@ -71,6 +72,9 @@ export function ApplicationGraph({
         : projectTeamGraph(document),
     [document, level],
   );
+  const dense =
+    projection.elements.filter((element) => element.group === 'edges').length >
+    500;
   const hasTeams = document.landscape.teams.length > 0;
   const hasApplications = document.landscape.applications.length > 0;
 
@@ -91,9 +95,35 @@ export function ApplicationGraph({
       setStatus('layout');
       setError('');
     });
+    const layoutNodes = projection.elements
+      .filter((element) => element.group === 'nodes')
+      .map((element) => ({
+        id: String(element.data.id),
+        width: Number(element.data.diameter),
+        height: Number(element.data.diameter),
+      }))
+      .sort((left, right) => left.id.localeCompare(right.id));
+    const layoutEdges = projection.elements
+      .filter((element) => element.group === 'edges')
+      .map((element) => ({
+        id: String(element.data.id),
+        source: String(element.data.source),
+        target: String(element.data.target),
+      }))
+      .sort((left, right) => left.id.localeCompare(right.id));
+    const initialPositions = dense
+      ? denseDependencyLayout(
+          layoutNodes.map((node) => node.id),
+          layoutEdges,
+        )
+      : null;
     const cy = cytoscape({
       container: containerRef.current,
-      elements: projection.elements,
+      elements: projection.elements.map((element) =>
+        element.group === 'nodes' && initialPositions
+          ? { ...element, position: initialPositions[String(element.data.id)] }
+          : element,
+      ),
       layout: { name: 'preset' },
       minZoom: 0.15,
       maxZoom: 3,
@@ -237,86 +267,90 @@ export function ApplicationGraph({
     exposeViewport();
 
     const token = ++tokenRef.current;
-    const worker = new Worker(new URL('./layoutWorker.ts', import.meta.url), {
-      type: 'module',
-    });
-    worker.onmessage = (
-      event: MessageEvent<{
-        token: number;
-        positions?: Record<string, { x: number; y: number }>;
-        error?: string;
-      }>,
-    ) => {
-      if (event.data.token !== token || token !== tokenRef.current) return;
-      if (event.data.error || !event.data.positions) {
+    const worker = initialPositions
+      ? null
+      : new Worker(new URL('./layoutWorker.ts', import.meta.url), {
+          type: 'module',
+        });
+    if (worker)
+      worker.onmessage = (
+        event: MessageEvent<{
+          token: number;
+          positions?: Record<string, { x: number; y: number }>;
+          error?: string;
+        }>,
+      ) => {
+        if (event.data.token !== token || token !== tokenRef.current) return;
+        if (event.data.error || !event.data.positions) {
+          setError(
+            event.data.error ?? 'The graph layout could not be calculated.',
+          );
+          setStatus('error');
+          return;
+        }
+        const positions = event.data.positions;
+        const routes =
+          cy.edges().length <= 500
+            ? planEdgeRoutes(
+                positions,
+                cy.edges().map((edge) => ({
+                  id: edge.id(),
+                  source: String(edge.data('source')),
+                  target: String(edge.data('target')),
+                  parallelIndex: Number(edge.data('parallelIndex')),
+                })),
+                Object.fromEntries(
+                  cy
+                    .nodes()
+                    .map((node) => [
+                      node.id(),
+                      Number(node.data('diameter')) / 2,
+                    ]),
+                ),
+              )
+            : [];
+        cy.batch(() => {
+          for (const [id, position] of Object.entries(positions))
+            cy.getElementById(id).position(position);
+          for (const route of routes)
+            cy.getElementById(route.id).data({
+              routeWeights: route.weights,
+              routeDistances: route.distances,
+            });
+        });
+        cy.fit(undefined, 42);
+        setLayoutFingerprint(
+          JSON.stringify(
+            Object.entries(positions).sort(([left], [right]) =>
+              left.localeCompare(right),
+            ),
+          ),
+        );
+        requestAnimationFrame(() => setStatus('ready'));
+      };
+    if (worker)
+      worker.onerror = (event) => {
         setError(
-          event.data.error ?? 'The graph layout could not be calculated.',
+          event.message
+            ? `The graph layout worker failed: ${event.message}`
+            : 'The graph layout worker could not be started.',
         );
         setStatus('error');
-        return;
-      }
-      const positions = event.data.positions;
-      const projectedEdges = cy.edges().map((edge) => ({
-        id: edge.id(),
-        source: String(edge.data('source')),
-        target: String(edge.data('target')),
-        parallelIndex: Number(edge.data('parallelIndex')),
-      }));
-      const radiusByNode = Object.fromEntries(
-        cy
-          .nodes()
-          .map((node) => [node.id(), Number(node.data('diameter')) / 2]),
-      );
-      const routes =
-        projectedEdges.length <= 500
-          ? planEdgeRoutes(positions, projectedEdges, radiusByNode)
-          : [];
-      cy.batch(() => {
-        for (const [id, position] of Object.entries(positions))
-          cy.getElementById(id).position(position);
-        for (const route of routes)
-          cy.getElementById(route.id).data({
-            routeWeights: route.weights,
-            routeDistances: route.distances,
-          });
-      });
+      };
+    if (initialPositions) {
       cy.fit(undefined, 42);
-      setLayoutFingerprint(
-        JSON.stringify(
-          Object.entries(positions).sort(([left], [right]) =>
-            left.localeCompare(right),
+      requestAnimationFrame(() => {
+        setLayoutFingerprint(
+          JSON.stringify(
+            Object.entries(initialPositions).sort(([left], [right]) =>
+              left.localeCompare(right),
+            ),
           ),
-        ),
-      );
-      setStatus('ready');
-    };
-    worker.onerror = (event) => {
-      setError(
-        event.message
-          ? `The graph layout worker failed: ${event.message}`
-          : 'The graph layout worker could not be started.',
-      );
-      setStatus('error');
-    };
-    worker.postMessage({
-      token,
-      nodes: cy
-        .nodes()
-        .map((node) => ({
-          id: node.id(),
-          width: Number(node.data('diameter')),
-          height: Number(node.data('diameter')),
-        }))
-        .sort((left, right) => left.id.localeCompare(right.id)),
-      edges: cy
-        .edges()
-        .map((edge) => ({
-          id: edge.id(),
-          source: String(edge.data('source')),
-          target: String(edge.data('target')),
-        }))
-        .sort((left, right) => left.id.localeCompare(right.id)),
-    });
+        );
+        setStatus('ready');
+      });
+    } else
+      worker?.postMessage({ token, nodes: layoutNodes, edges: layoutEdges });
 
     const container = containerRef.current;
     const onWheel = (event: WheelEvent) => {
@@ -364,11 +398,11 @@ export function ApplicationGraph({
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseup', onMouseUp);
       container.removeEventListener('auxclick', preventAuxClick);
-      worker.terminate();
+      worker?.terminate();
       cy.destroy();
       cyRef.current = null;
     };
-  }, [hasTeams, level, projection.elements]);
+  }, [dense, hasTeams, level, projection.elements]);
 
   if (!hasTeams) {
     return (
@@ -420,7 +454,14 @@ export function ApplicationGraph({
         </div>
       )}
       {status === 'layout' && (
-        <div className="graph-status">Arranging graph…</div>
+        <div
+          className="graph-loading"
+          role="status"
+          aria-label="Graph layout progress"
+        >
+          <span aria-hidden="true" />
+          Arranging graph…
+        </div>
       )}
       {status === 'error' && (
         <div className="graph-status graph-error" role="alert">

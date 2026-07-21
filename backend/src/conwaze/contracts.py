@@ -20,8 +20,10 @@ def load_schema() -> dict[str, Any]:
     return json.loads(schema_path().read_text(encoding="utf-8"))
 
 
+VALIDATOR = Draft202012Validator(load_schema())
+
+
 def validate_document(document: Any) -> list[ValidationIssue]:
-    validator = Draft202012Validator(load_schema())
     schema_issues = [
         ValidationIssue(
             code="schema_error",
@@ -29,7 +31,7 @@ def validate_document(document: Any) -> list[ValidationIssue]:
             message=error.message,
         )
         for error in sorted(
-            validator.iter_errors(document), key=lambda item: list(item.absolute_path)
+            VALIDATOR.iter_errors(document), key=lambda item: list(item.absolute_path)
         )
     ]
     if schema_issues or not isinstance(document, dict):

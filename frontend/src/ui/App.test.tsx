@@ -18,6 +18,10 @@ describe('Conwaze app', () => {
         name: /see how your software landscape communicates/i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Conwaze')).toHaveLength(1);
+    expect(
+      screen.getAllByText('Navigate software and team boundaries'),
+    ).toHaveLength(2);
     expect(
       screen.getByText(/does not persist your landscape/i),
     ).toBeInTheDocument();

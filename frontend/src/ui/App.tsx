@@ -343,7 +343,17 @@ function Home({
   return (
     <section className="home" aria-labelledby="home-title">
       <div className="home-intro">
-        <p className="eyebrow">Conway's Law, made visible</p>
+        <div className="home-brand" aria-label="Conwaze">
+          <div className="brand-mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div>
+            <strong>Conwaze</strong>
+            <small>Navigate software and team boundaries</small>
+          </div>
+        </div>
         <h1 id="home-title">See how your software landscape communicates</h1>
         <p>
           Conwaze maps applications, dependencies, and team ownership so you can
