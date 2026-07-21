@@ -73,6 +73,34 @@ test("imports a valid landscape and rejects an invalid one atomically", async ({
   expect(await summary.innerText()).toBe(before);
 });
 
+test("imports the complex example with uneven ownership and coupling", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("/work/examples/complex-enterprise-landscape.json");
+
+  const applicationGraph = page.getByLabel("AS-IS application graph");
+  await expect(applicationGraph).toHaveAttribute(
+    "data-layout-status",
+    "ready",
+    {
+      timeout: 10_000,
+    },
+  );
+  await expect(applicationGraph).toHaveAttribute("data-node-count", "50");
+  await expect(applicationGraph).toHaveAttribute("data-edge-count", "300");
+
+  await page.getByRole("button", { name: "Teams", exact: true }).click();
+  const teamGraph = page.getByLabel("AS-IS team graph");
+  await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
+  await expect(teamGraph).toHaveAttribute("data-node-count", "10");
+  await expect(teamGraph).toHaveAttribute("data-edge-count", "58");
+});
+
 test("exports an importable JSON round trip", async ({ page }) => {
   await page.goto("/");
   await page

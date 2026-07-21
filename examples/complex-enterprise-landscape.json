@@ -1,0 +1,2948 @@
+{
+  "schemaVersion": 1,
+  "landscape": {
+    "teams": [
+      {
+        "name": "Customer Channels"
+      },
+      {
+        "name": "Order Management"
+      },
+      {
+        "name": "Supply Chain"
+      },
+      {
+        "name": "Payments"
+      },
+      {
+        "name": "Customer Data"
+      },
+      {
+        "name": "Platform"
+      },
+      {
+        "name": "Data Insights"
+      },
+      {
+        "name": "Partner Integration"
+      },
+      {
+        "name": "Workplace"
+      },
+      {
+        "name": "Innovation Lab"
+      }
+    ],
+    "applications": [
+      {
+        "name": "Web Store",
+        "description": "Public ecommerce storefront."
+      },
+      {
+        "name": "Mobile App Backend",
+        "description": "Backend-for-frontend for native mobile clients."
+      },
+      {
+        "name": "Partner Portal",
+        "description": "Self-service portal for commercial partners."
+      },
+      {
+        "name": "Customer Support Portal",
+        "description": "Support-agent workspace for customer cases."
+      },
+      {
+        "name": "Content Delivery API",
+        "description": "Publishes localized marketing and product content."
+      },
+      {
+        "name": "Search Experience",
+        "description": "Customer-facing product search orchestration."
+      },
+      {
+        "name": "Recommendation Gateway",
+        "description": "Delivers personalized recommendations."
+      },
+      {
+        "name": "Campaign Landing Service",
+        "description": "Hosts campaign-specific customer journeys."
+      },
+      {
+        "name": "Store Locator",
+        "description": "Finds stores and available local services."
+      },
+      {
+        "name": "Order API",
+        "description": "Captures and exposes customer orders."
+      },
+      {
+        "name": "Cart Service",
+        "description": "Maintains active shopping carts."
+      },
+      {
+        "name": "Pricing Service",
+        "description": "Calculates product and basket prices."
+      },
+      {
+        "name": "Promotion Service",
+        "description": "Evaluates promotion eligibility and discounts."
+      },
+      {
+        "name": "Returns Service",
+        "description": "Coordinates product returns and refunds."
+      },
+      {
+        "name": "Subscription Service",
+        "description": "Manages recurring product subscriptions."
+      },
+      {
+        "name": "Tax Service",
+        "description": "Calculates jurisdiction-specific taxes."
+      },
+      {
+        "name": "Order Workflow",
+        "description": "Orchestrates the order lifecycle."
+      },
+      {
+        "name": "Inventory Service",
+        "description": "Tracks available-to-promise inventory."
+      },
+      {
+        "name": "Warehouse Service",
+        "description": "Coordinates warehouse picking and packing."
+      },
+      {
+        "name": "Shipping Service",
+        "description": "Selects carriers and tracks shipments."
+      },
+      {
+        "name": "Procurement Service",
+        "description": "Manages replenishment purchase orders."
+      },
+      {
+        "name": "Demand Planning API",
+        "description": "Publishes inventory demand forecasts."
+      },
+      {
+        "name": "Supplier Catalog",
+        "description": "Maintains supplier products and lead times."
+      },
+      {
+        "name": "Fulfilment Orchestrator",
+        "description": "Coordinates inventory, warehouse, and shipping work."
+      },
+      {
+        "name": "Payment Orchestrator",
+        "description": "Coordinates authorization, capture, and refunds."
+      },
+      {
+        "name": "Billing Service",
+        "description": "Maintains customer billing accounts."
+      },
+      {
+        "name": "Invoice Service",
+        "description": "Generates and stores customer invoices."
+      },
+      {
+        "name": "Fraud Detection",
+        "description": "Scores payment and account activity for fraud."
+      },
+      {
+        "name": "Payout Service",
+        "description": "Pays marketplace sellers and partners."
+      },
+      {
+        "name": "Payment Reconciliation",
+        "description": "Reconciles processor settlements and internal records."
+      },
+      {
+        "name": "Customer Profile API",
+        "description": "System of record for customer profiles."
+      },
+      {
+        "name": "Consent Service",
+        "description": "Stores privacy and communication consent."
+      },
+      {
+        "name": "Loyalty Service",
+        "description": "Manages points, tiers, and loyalty benefits."
+      },
+      {
+        "name": "Address Service",
+        "description": "Validates and normalizes customer addresses."
+      },
+      {
+        "name": "Customer Segmentation",
+        "description": "Assigns customers to behavioral segments."
+      },
+      {
+        "name": "Identity Service",
+        "description": "Authenticates users and issues identity tokens."
+      },
+      {
+        "name": "API Gateway",
+        "description": "Routes and protects synchronous API traffic."
+      },
+      {
+        "name": "Event Stream",
+        "description": "Shared backbone for business events."
+      },
+      {
+        "name": "Notification Service",
+        "description": "Sends transactional messages across channels."
+      },
+      {
+        "name": "Configuration Service",
+        "description": "Distributes runtime configuration."
+      },
+      {
+        "name": "Reporting Warehouse",
+        "description": "Read-optimized analytical data warehouse."
+      },
+      {
+        "name": "Analytics Pipeline",
+        "description": "Transforms operational events into analytical datasets."
+      },
+      {
+        "name": "Operational Dashboard",
+        "description": "Shows near-real-time operational health and KPIs."
+      },
+      {
+        "name": "Data Quality Service",
+        "description": "Profiles datasets and raises quality findings."
+      },
+      {
+        "name": "Marketplace Adapter",
+        "description": "Integrates external marketplace orders and listings."
+      },
+      {
+        "name": "Carrier Adapter",
+        "description": "Normalizes carrier booking and tracking APIs."
+      },
+      {
+        "name": "ERP Connector",
+        "description": "Synchronizes finance and supply-chain records with ERP."
+      },
+      {
+        "name": "Staff Directory",
+        "description": "Low-coupling internal employee directory."
+      },
+      {
+        "name": "Finance Export",
+        "description": "Produces periodic finance files for controlled transfer."
+      },
+      {
+        "name": "Experiment Sandbox",
+        "description": "Deliberately isolated environment for short-lived experiments."
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "cx-001",
+        "name": "Integration 1: Web Store to API Gateway",
+        "source": "Web Store",
+        "target": "API Gateway",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 5,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-002",
+        "name": "Integration 2: Web Store to Order API",
+        "source": "Web Store",
+        "target": "Order API",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-003",
+        "name": "Integration 3: Web Store to Pricing Service",
+        "source": "Web Store",
+        "target": "Pricing Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-004",
+        "name": "Integration 4: Web Store to Inventory Service",
+        "source": "Web Store",
+        "target": "Inventory Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 56,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-005",
+        "name": "Integration 5: Web Store to Mobile App Backend",
+        "source": "Web Store",
+        "target": "Mobile App Backend",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-006",
+        "name": "Integration 6: Web Store to Fulfilment Orchestrator",
+        "source": "Web Store",
+        "target": "Fulfilment Orchestrator",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-007",
+        "name": "Integration 1: Mobile App Backend to Event Stream",
+        "source": "Mobile App Backend",
+        "target": "Event Stream",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 107,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-008",
+        "name": "Integration 2: Mobile App Backend to Inventory Service",
+        "source": "Mobile App Backend",
+        "target": "Inventory Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-009",
+        "name": "Integration 3: Mobile App Backend to Warehouse Service",
+        "source": "Mobile App Backend",
+        "target": "Warehouse Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-010",
+        "name": "Integration 4: Mobile App Backend to Payout Service",
+        "source": "Mobile App Backend",
+        "target": "Payout Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 158,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-011",
+        "name": "Integration 5: Mobile App Backend to Partner Portal",
+        "source": "Mobile App Backend",
+        "target": "Partner Portal",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-012",
+        "name": "Integration 6: Mobile App Backend to Cart Service",
+        "source": "Mobile App Backend",
+        "target": "Cart Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-013",
+        "name": "Integration 1: Partner Portal to Identity Service",
+        "source": "Partner Portal",
+        "target": "Identity Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 209,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-014",
+        "name": "Integration 2: Partner Portal to Payment Orchestrator",
+        "source": "Partner Portal",
+        "target": "Payment Orchestrator",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-015",
+        "name": "Integration 3: Partner Portal to Billing Service",
+        "source": "Partner Portal",
+        "target": "Billing Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-016",
+        "name": "Integration 4: Partner Portal to Configuration Service",
+        "source": "Partner Portal",
+        "target": "Configuration Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 260,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-017",
+        "name": "Integration 5: Partner Portal to Customer Support Portal",
+        "source": "Partner Portal",
+        "target": "Customer Support Portal",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-018",
+        "name": "Integration 6: Partner Portal to Pricing Service",
+        "source": "Partner Portal",
+        "target": "Pricing Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-019",
+        "name": "Integration 1: Customer Support Portal to Order API",
+        "source": "Customer Support Portal",
+        "target": "Order API",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 311,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-020",
+        "name": "Integration 2: Customer Support Portal to Customer Profile API",
+        "source": "Customer Support Portal",
+        "target": "Customer Profile API",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-021",
+        "name": "Integration 3: Customer Support Portal to Loyalty Service",
+        "source": "Customer Support Portal",
+        "target": "Loyalty Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-022",
+        "name": "Integration 4: Customer Support Portal to Content Delivery API",
+        "source": "Customer Support Portal",
+        "target": "Content Delivery API",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 362,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-023",
+        "name": "Integration 5: Customer Support Portal to Promotion Service",
+        "source": "Customer Support Portal",
+        "target": "Promotion Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-024",
+        "name": "Integration 6: Customer Support Portal to Tax Service",
+        "source": "Customer Support Portal",
+        "target": "Tax Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-025",
+        "name": "Integration 1: Content Delivery API to Inventory Service",
+        "source": "Content Delivery API",
+        "target": "Inventory Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 413,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-026",
+        "name": "Integration 2: Content Delivery API to API Gateway",
+        "source": "Content Delivery API",
+        "target": "API Gateway",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-027",
+        "name": "Integration 3: Content Delivery API to Configuration Service",
+        "source": "Content Delivery API",
+        "target": "Configuration Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-028",
+        "name": "Integration 4: Content Delivery API to Subscription Service",
+        "source": "Content Delivery API",
+        "target": "Subscription Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 464,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-029",
+        "name": "Integration 5: Content Delivery API to Search Experience",
+        "source": "Content Delivery API",
+        "target": "Search Experience",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-030",
+        "name": "Integration 6: Content Delivery API to Returns Service",
+        "source": "Content Delivery API",
+        "target": "Returns Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-031",
+        "name": "Integration 1: Search Experience to Payment Orchestrator",
+        "source": "Search Experience",
+        "target": "Payment Orchestrator",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 515,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-032",
+        "name": "Integration 2: Search Experience to Event Stream",
+        "source": "Search Experience",
+        "target": "Event Stream",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-033",
+        "name": "Integration 3: Search Experience to ERP Connector",
+        "source": "Search Experience",
+        "target": "ERP Connector",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-034",
+        "name": "Integration 4: Search Experience to Billing Service",
+        "source": "Search Experience",
+        "target": "Billing Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 566,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-035",
+        "name": "Integration 5: Search Experience to Recommendation Gateway",
+        "source": "Search Experience",
+        "target": "Recommendation Gateway",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-036",
+        "name": "Integration 6: Search Experience to Subscription Service",
+        "source": "Search Experience",
+        "target": "Subscription Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-037",
+        "name": "Integration 1: Recommendation Gateway to Customer Profile API",
+        "source": "Recommendation Gateway",
+        "target": "Customer Profile API",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 617,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-038",
+        "name": "Integration 2: Recommendation Gateway to Identity Service",
+        "source": "Recommendation Gateway",
+        "target": "Identity Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-039",
+        "name": "Integration 3: Recommendation Gateway to API Gateway",
+        "source": "Recommendation Gateway",
+        "target": "API Gateway",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-040",
+        "name": "Integration 4: Recommendation Gateway to Campaign Landing Service",
+        "source": "Recommendation Gateway",
+        "target": "Campaign Landing Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 668,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-041",
+        "name": "Integration 5: Recommendation Gateway to Tax Service",
+        "source": "Recommendation Gateway",
+        "target": "Tax Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-042",
+        "name": "Integration 6: Recommendation Gateway to Store Locator",
+        "source": "Recommendation Gateway",
+        "target": "Store Locator",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-043",
+        "name": "Integration 1: Campaign Landing Service to API Gateway",
+        "source": "Campaign Landing Service",
+        "target": "API Gateway",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 719,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-044",
+        "name": "Integration 2: Campaign Landing Service to Order API",
+        "source": "Campaign Landing Service",
+        "target": "Order API",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-045",
+        "name": "Integration 3: Campaign Landing Service to Returns Service",
+        "source": "Campaign Landing Service",
+        "target": "Returns Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-046",
+        "name": "Integration 4: Campaign Landing Service to Web Store",
+        "source": "Campaign Landing Service",
+        "target": "Web Store",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 770,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-047",
+        "name": "Integration 5: Campaign Landing Service to Store Locator",
+        "source": "Campaign Landing Service",
+        "target": "Store Locator",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-048",
+        "name": "Integration 6: Campaign Landing Service to Order Workflow",
+        "source": "Campaign Landing Service",
+        "target": "Order Workflow",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-049",
+        "name": "Integration 1: Store Locator to Event Stream",
+        "source": "Store Locator",
+        "target": "Event Stream",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 821,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-050",
+        "name": "Integration 2: Store Locator to Inventory Service",
+        "source": "Store Locator",
+        "target": "Inventory Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-051",
+        "name": "Integration 3: Store Locator to Procurement Service",
+        "source": "Store Locator",
+        "target": "Procurement Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-052",
+        "name": "Integration 4: Store Locator to Pricing Service",
+        "source": "Store Locator",
+        "target": "Pricing Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 872,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-053",
+        "name": "Integration 5: Store Locator to Order API",
+        "source": "Store Locator",
+        "target": "Order API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-054",
+        "name": "Integration 6: Store Locator to Address Service",
+        "source": "Store Locator",
+        "target": "Address Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-055",
+        "name": "Integration 1: Order API to Identity Service",
+        "source": "Order API",
+        "target": "Identity Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 23,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-056",
+        "name": "Integration 2: Order API to Payment Orchestrator",
+        "source": "Order API",
+        "target": "Payment Orchestrator",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-057",
+        "name": "Integration 3: Order API to Fraud Detection",
+        "source": "Order API",
+        "target": "Fraud Detection",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-058",
+        "name": "Integration 4: Order API to Supplier Catalog",
+        "source": "Order API",
+        "target": "Supplier Catalog",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 74,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-059",
+        "name": "Integration 5: Order API to Cart Service",
+        "source": "Order API",
+        "target": "Cart Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-060",
+        "name": "Integration 6: Order API to Warehouse Service",
+        "source": "Order API",
+        "target": "Warehouse Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-061",
+        "name": "Integration 1: Cart Service to Order API",
+        "source": "Cart Service",
+        "target": "Order API",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 125,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-062",
+        "name": "Integration 2: Cart Service to Customer Profile API",
+        "source": "Cart Service",
+        "target": "Customer Profile API",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-063",
+        "name": "Integration 3: Cart Service to Customer Segmentation",
+        "source": "Cart Service",
+        "target": "Customer Segmentation",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-064",
+        "name": "Integration 4: Cart Service to Address Service",
+        "source": "Cart Service",
+        "target": "Address Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 176,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-065",
+        "name": "Integration 5: Cart Service to Pricing Service",
+        "source": "Cart Service",
+        "target": "Pricing Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-066",
+        "name": "Integration 6: Cart Service to Shipping Service",
+        "source": "Cart Service",
+        "target": "Shipping Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-067",
+        "name": "Integration 1: Pricing Service to Inventory Service",
+        "source": "Pricing Service",
+        "target": "Inventory Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 227,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-068",
+        "name": "Integration 2: Pricing Service to API Gateway",
+        "source": "Pricing Service",
+        "target": "API Gateway",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-069",
+        "name": "Integration 3: Pricing Service to Analytics Pipeline",
+        "source": "Pricing Service",
+        "target": "Analytics Pipeline",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-070",
+        "name": "Integration 4: Pricing Service to Marketplace Adapter",
+        "source": "Pricing Service",
+        "target": "Marketplace Adapter",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 278,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-071",
+        "name": "Integration 5: Pricing Service to Promotion Service",
+        "source": "Pricing Service",
+        "target": "Promotion Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-072",
+        "name": "Integration 6: Pricing Service to Procurement Service",
+        "source": "Pricing Service",
+        "target": "Procurement Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-073",
+        "name": "Integration 1: Promotion Service to Payment Orchestrator",
+        "source": "Promotion Service",
+        "target": "Payment Orchestrator",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 329,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-074",
+        "name": "Integration 2: Promotion Service to Event Stream",
+        "source": "Promotion Service",
+        "target": "Event Stream",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-075",
+        "name": "Integration 3: Promotion Service to Mobile App Backend",
+        "source": "Promotion Service",
+        "target": "Mobile App Backend",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-076",
+        "name": "Integration 4: Promotion Service to Store Locator",
+        "source": "Promotion Service",
+        "target": "Store Locator",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 380,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-077",
+        "name": "Integration 5: Promotion Service to Returns Service",
+        "source": "Promotion Service",
+        "target": "Returns Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-078",
+        "name": "Integration 6: Promotion Service to Demand Planning API",
+        "source": "Promotion Service",
+        "target": "Demand Planning API",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-079",
+        "name": "Integration 1: Returns Service to Customer Profile API",
+        "source": "Returns Service",
+        "target": "Customer Profile API",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 431,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-080",
+        "name": "Integration 2: Returns Service to Identity Service",
+        "source": "Returns Service",
+        "target": "Identity Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-081",
+        "name": "Integration 3: Returns Service to Store Locator",
+        "source": "Returns Service",
+        "target": "Store Locator",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-082",
+        "name": "Integration 4: Returns Service to Shipping Service",
+        "source": "Returns Service",
+        "target": "Shipping Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 482,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-083",
+        "name": "Integration 5: Returns Service to Subscription Service",
+        "source": "Returns Service",
+        "target": "Subscription Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-084",
+        "name": "Integration 6: Returns Service to Supplier Catalog",
+        "source": "Returns Service",
+        "target": "Supplier Catalog",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-085",
+        "name": "Integration 1: Subscription Service to API Gateway",
+        "source": "Subscription Service",
+        "target": "API Gateway",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 533,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-086",
+        "name": "Integration 2: Subscription Service to Order API",
+        "source": "Subscription Service",
+        "target": "Order API",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-087",
+        "name": "Integration 3: Subscription Service to Tax Service",
+        "source": "Subscription Service",
+        "target": "Tax Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-088",
+        "name": "Integration 4: Subscription Service to Customer Profile API",
+        "source": "Subscription Service",
+        "target": "Customer Profile API",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 584,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-089",
+        "name": "Integration 5: Subscription Service to Fulfilment Orchestrator",
+        "source": "Subscription Service",
+        "target": "Fulfilment Orchestrator",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-090",
+        "name": "Integration 6: Subscription Service to Inventory Service",
+        "source": "Subscription Service",
+        "target": "Inventory Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-091",
+        "name": "Integration 1: Tax Service to Event Stream",
+        "source": "Tax Service",
+        "target": "Event Stream",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 635,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-092",
+        "name": "Integration 2: Tax Service to Inventory Service",
+        "source": "Tax Service",
+        "target": "Inventory Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-093",
+        "name": "Integration 3: Tax Service to Supplier Catalog",
+        "source": "Tax Service",
+        "target": "Supplier Catalog",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-094",
+        "name": "Integration 4: Tax Service to Analytics Pipeline",
+        "source": "Tax Service",
+        "target": "Analytics Pipeline",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 686,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-095",
+        "name": "Integration 5: Tax Service to Order Workflow",
+        "source": "Tax Service",
+        "target": "Order Workflow",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-096",
+        "name": "Integration 6: Tax Service to Payment Orchestrator",
+        "source": "Tax Service",
+        "target": "Payment Orchestrator",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-097",
+        "name": "Integration 1: Order Workflow to Identity Service",
+        "source": "Order Workflow",
+        "target": "Identity Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 737,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-098",
+        "name": "Integration 2: Order Workflow to Payment Orchestrator",
+        "source": "Order Workflow",
+        "target": "Payment Orchestrator",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-099",
+        "name": "Integration 3: Order Workflow to Payment Reconciliation",
+        "source": "Order Workflow",
+        "target": "Payment Reconciliation",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-100",
+        "name": "Integration 4: Order Workflow to Search Experience",
+        "source": "Order Workflow",
+        "target": "Search Experience",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 788,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-101",
+        "name": "Integration 5: Order Workflow to Inventory Service",
+        "source": "Order Workflow",
+        "target": "Inventory Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-102",
+        "name": "Integration 6: Order Workflow to Billing Service",
+        "source": "Order Workflow",
+        "target": "Billing Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-103",
+        "name": "Integration 1: Inventory Service to Order API",
+        "source": "Inventory Service",
+        "target": "Order API",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 839,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-104",
+        "name": "Integration 2: Inventory Service to Customer Profile API",
+        "source": "Inventory Service",
+        "target": "Customer Profile API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-105",
+        "name": "Integration 3: Inventory Service to API Gateway",
+        "source": "Inventory Service",
+        "target": "API Gateway",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-106",
+        "name": "Integration 4: Inventory Service to Order Workflow",
+        "source": "Inventory Service",
+        "target": "Order Workflow",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 890,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-107",
+        "name": "Integration 5: Inventory Service to Warehouse Service",
+        "source": "Inventory Service",
+        "target": "Warehouse Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-108",
+        "name": "Integration 6: Inventory Service to Invoice Service",
+        "source": "Inventory Service",
+        "target": "Invoice Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-109",
+        "name": "Integration 1: Warehouse Service to Inventory Service",
+        "source": "Warehouse Service",
+        "target": "Inventory Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 41,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-110",
+        "name": "Integration 2: Warehouse Service to API Gateway",
+        "source": "Warehouse Service",
+        "target": "API Gateway",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-111",
+        "name": "Integration 3: Warehouse Service to Data Quality Service",
+        "source": "Warehouse Service",
+        "target": "Data Quality Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-112",
+        "name": "Integration 4: Warehouse Service to Fraud Detection",
+        "source": "Warehouse Service",
+        "target": "Fraud Detection",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 92,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-113",
+        "name": "Integration 5: Warehouse Service to Shipping Service",
+        "source": "Warehouse Service",
+        "target": "Shipping Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-114",
+        "name": "Integration 6: Warehouse Service to Supplier Catalog",
+        "source": "Warehouse Service",
+        "target": "Supplier Catalog",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-115",
+        "name": "Integration 1: Shipping Service to Payment Orchestrator",
+        "source": "Shipping Service",
+        "target": "Payment Orchestrator",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 143,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-116",
+        "name": "Integration 2: Shipping Service to Event Stream",
+        "source": "Shipping Service",
+        "target": "Event Stream",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-117",
+        "name": "Integration 3: Shipping Service to Customer Support Portal",
+        "source": "Shipping Service",
+        "target": "Customer Support Portal",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-118",
+        "name": "Integration 4: Shipping Service to Notification Service",
+        "source": "Shipping Service",
+        "target": "Notification Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 194,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-119",
+        "name": "Integration 5: Shipping Service to Procurement Service",
+        "source": "Shipping Service",
+        "target": "Procurement Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-120",
+        "name": "Integration 6: Shipping Service to Payout Service",
+        "source": "Shipping Service",
+        "target": "Payout Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-121",
+        "name": "Integration 1: Procurement Service to Customer Profile API",
+        "source": "Procurement Service",
+        "target": "Customer Profile API",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 245,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-122",
+        "name": "Integration 2: Procurement Service to Identity Service",
+        "source": "Procurement Service",
+        "target": "Identity Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-123",
+        "name": "Integration 3: Procurement Service to Cart Service",
+        "source": "Procurement Service",
+        "target": "Cart Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-124",
+        "name": "Integration 4: Procurement Service to Partner Portal",
+        "source": "Procurement Service",
+        "target": "Partner Portal",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 296,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-125",
+        "name": "Integration 5: Procurement Service to Demand Planning API",
+        "source": "Procurement Service",
+        "target": "Demand Planning API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-126",
+        "name": "Integration 6: Procurement Service to Payment Reconciliation",
+        "source": "Procurement Service",
+        "target": "Payment Reconciliation",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-127",
+        "name": "Integration 1: Demand Planning API to API Gateway",
+        "source": "Demand Planning API",
+        "target": "API Gateway",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 347,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-128",
+        "name": "Integration 2: Demand Planning API to Order API",
+        "source": "Demand Planning API",
+        "target": "Order API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-129",
+        "name": "Integration 3: Demand Planning API to Inventory Service",
+        "source": "Demand Planning API",
+        "target": "Inventory Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-130",
+        "name": "Integration 4: Demand Planning API to Returns Service",
+        "source": "Demand Planning API",
+        "target": "Returns Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 398,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-131",
+        "name": "Integration 5: Demand Planning API to Supplier Catalog",
+        "source": "Demand Planning API",
+        "target": "Supplier Catalog",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-132",
+        "name": "Integration 6: Demand Planning API to Customer Profile API",
+        "source": "Demand Planning API",
+        "target": "Customer Profile API",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-133",
+        "name": "Integration 1: Supplier Catalog to Event Stream",
+        "source": "Supplier Catalog",
+        "target": "Event Stream",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 449,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-134",
+        "name": "Integration 2: Supplier Catalog to Inventory Service",
+        "source": "Supplier Catalog",
+        "target": "Inventory Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-135",
+        "name": "Integration 3: Supplier Catalog to Payment Orchestrator",
+        "source": "Supplier Catalog",
+        "target": "Payment Orchestrator",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-136",
+        "name": "Integration 4: Supplier Catalog to Fulfilment Orchestrator",
+        "source": "Supplier Catalog",
+        "target": "Fulfilment Orchestrator",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 500,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-137",
+        "name": "Integration 5: Supplier Catalog to Consent Service",
+        "source": "Supplier Catalog",
+        "target": "Consent Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-138",
+        "name": "Integration 6: Supplier Catalog to Fraud Detection",
+        "source": "Supplier Catalog",
+        "target": "Fraud Detection",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-139",
+        "name": "Integration 1: Fulfilment Orchestrator to Identity Service",
+        "source": "Fulfilment Orchestrator",
+        "target": "Identity Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 551,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-140",
+        "name": "Integration 2: Fulfilment Orchestrator to Payment Orchestrator",
+        "source": "Fulfilment Orchestrator",
+        "target": "Payment Orchestrator",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-141",
+        "name": "Integration 3: Fulfilment Orchestrator to Consent Service",
+        "source": "Fulfilment Orchestrator",
+        "target": "Consent Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-142",
+        "name": "Integration 4: Fulfilment Orchestrator to Loyalty Service",
+        "source": "Fulfilment Orchestrator",
+        "target": "Loyalty Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 602,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-143",
+        "name": "Integration 5: Fulfilment Orchestrator to Reporting Warehouse",
+        "source": "Fulfilment Orchestrator",
+        "target": "Reporting Warehouse",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-144",
+        "name": "Integration 6: Fulfilment Orchestrator to Billing Service",
+        "source": "Fulfilment Orchestrator",
+        "target": "Billing Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-145",
+        "name": "Integration 1: Payment Orchestrator to Order API",
+        "source": "Payment Orchestrator",
+        "target": "Order API",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 653,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-146",
+        "name": "Integration 2: Payment Orchestrator to Customer Profile API",
+        "source": "Payment Orchestrator",
+        "target": "Customer Profile API",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-147",
+        "name": "Integration 3: Payment Orchestrator to Notification Service",
+        "source": "Payment Orchestrator",
+        "target": "Notification Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-148",
+        "name": "Integration 4: Payment Orchestrator to ERP Connector",
+        "source": "Payment Orchestrator",
+        "target": "ERP Connector",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 704,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-149",
+        "name": "Integration 5: Payment Orchestrator to Billing Service",
+        "source": "Payment Orchestrator",
+        "target": "Billing Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-150",
+        "name": "Integration 6: Payment Orchestrator to Address Service",
+        "source": "Payment Orchestrator",
+        "target": "Address Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-151",
+        "name": "Integration 1: Billing Service to Inventory Service",
+        "source": "Billing Service",
+        "target": "Inventory Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 755,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-152",
+        "name": "Integration 2: Billing Service to API Gateway",
+        "source": "Billing Service",
+        "target": "API Gateway",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-153",
+        "name": "Integration 3: Billing Service to Carrier Adapter",
+        "source": "Billing Service",
+        "target": "Carrier Adapter",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-154",
+        "name": "Integration 4: Billing Service to Cart Service",
+        "source": "Billing Service",
+        "target": "Cart Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 806,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-155",
+        "name": "Integration 5: Billing Service to Invoice Service",
+        "source": "Billing Service",
+        "target": "Invoice Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-156",
+        "name": "Integration 6: Billing Service to Customer Segmentation",
+        "source": "Billing Service",
+        "target": "Customer Segmentation",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-157",
+        "name": "Integration 1: Invoice Service to Payment Orchestrator",
+        "source": "Invoice Service",
+        "target": "Payment Orchestrator",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 857,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-158",
+        "name": "Integration 2: Invoice Service to Event Stream",
+        "source": "Invoice Service",
+        "target": "Event Stream",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-159",
+        "name": "Integration 3: Invoice Service to Search Experience",
+        "source": "Invoice Service",
+        "target": "Search Experience",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-160",
+        "name": "Integration 4: Invoice Service to Demand Planning API",
+        "source": "Invoice Service",
+        "target": "Demand Planning API",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 8,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-161",
+        "name": "Integration 5: Invoice Service to Fraud Detection",
+        "source": "Invoice Service",
+        "target": "Fraud Detection",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-162",
+        "name": "Integration 6: Invoice Service to Identity Service",
+        "source": "Invoice Service",
+        "target": "Identity Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-163",
+        "name": "Integration 1: Fraud Detection to Customer Profile API",
+        "source": "Fraud Detection",
+        "target": "Customer Profile API",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 59,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-164",
+        "name": "Integration 2: Fraud Detection to Identity Service",
+        "source": "Fraud Detection",
+        "target": "Identity Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-165",
+        "name": "Integration 3: Fraud Detection to Promotion Service",
+        "source": "Fraud Detection",
+        "target": "Promotion Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-166",
+        "name": "Integration 4: Fraud Detection to Loyalty Service",
+        "source": "Fraud Detection",
+        "target": "Loyalty Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 110,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-167",
+        "name": "Integration 5: Fraud Detection to Payout Service",
+        "source": "Fraud Detection",
+        "target": "Payout Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-168",
+        "name": "Integration 6: Fraud Detection to API Gateway",
+        "source": "Fraud Detection",
+        "target": "API Gateway",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-169",
+        "name": "Integration 1: Payout Service to API Gateway",
+        "source": "Payout Service",
+        "target": "API Gateway",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 161,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-170",
+        "name": "Integration 2: Payout Service to Order API",
+        "source": "Payout Service",
+        "target": "Order API",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-171",
+        "name": "Integration 3: Payout Service to Shipping Service",
+        "source": "Payout Service",
+        "target": "Shipping Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-172",
+        "name": "Integration 4: Payout Service to Data Quality Service",
+        "source": "Payout Service",
+        "target": "Data Quality Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 212,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-173",
+        "name": "Integration 5: Payout Service to Payment Reconciliation",
+        "source": "Payout Service",
+        "target": "Payment Reconciliation",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-174",
+        "name": "Integration 6: Payout Service to Event Stream",
+        "source": "Payout Service",
+        "target": "Event Stream",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-175",
+        "name": "Integration 1: Payment Reconciliation to Event Stream",
+        "source": "Payment Reconciliation",
+        "target": "Event Stream",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 263,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-176",
+        "name": "Integration 2: Payment Reconciliation to Inventory Service",
+        "source": "Payment Reconciliation",
+        "target": "Inventory Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-177",
+        "name": "Integration 3: Payment Reconciliation to Invoice Service",
+        "source": "Payment Reconciliation",
+        "target": "Invoice Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-178",
+        "name": "Integration 4: Payment Reconciliation to Campaign Landing Service",
+        "source": "Payment Reconciliation",
+        "target": "Campaign Landing Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 314,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-179",
+        "name": "Integration 5: Payment Reconciliation to Customer Profile API",
+        "source": "Payment Reconciliation",
+        "target": "Customer Profile API",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-180",
+        "name": "Integration 6: Payment Reconciliation to Notification Service",
+        "source": "Payment Reconciliation",
+        "target": "Notification Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-181",
+        "name": "Integration 1: Customer Profile API to Identity Service",
+        "source": "Customer Profile API",
+        "target": "Identity Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 365,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-182",
+        "name": "Integration 2: Customer Profile API to Payment Orchestrator",
+        "source": "Customer Profile API",
+        "target": "Payment Orchestrator",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-183",
+        "name": "Integration 3: Customer Profile API to Address Service",
+        "source": "Customer Profile API",
+        "target": "Address Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-184",
+        "name": "Integration 4: Customer Profile API to Warehouse Service",
+        "source": "Customer Profile API",
+        "target": "Warehouse Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 416,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-185",
+        "name": "Integration 5: Customer Profile API to Consent Service",
+        "source": "Customer Profile API",
+        "target": "Consent Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-186",
+        "name": "Integration 6: Customer Profile API to Configuration Service",
+        "source": "Customer Profile API",
+        "target": "Configuration Service",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-187",
+        "name": "Integration 1: Consent Service to Order API",
+        "source": "Consent Service",
+        "target": "Order API",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 467,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-188",
+        "name": "Integration 2: Consent Service to Customer Profile API",
+        "source": "Consent Service",
+        "target": "Customer Profile API",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-189",
+        "name": "Integration 3: Consent Service to Reporting Warehouse",
+        "source": "Consent Service",
+        "target": "Reporting Warehouse",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-190",
+        "name": "Integration 4: Consent Service to Payment Reconciliation",
+        "source": "Consent Service",
+        "target": "Payment Reconciliation",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 518,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-191",
+        "name": "Integration 5: Consent Service to Loyalty Service",
+        "source": "Consent Service",
+        "target": "Loyalty Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-192",
+        "name": "Integration 6: Consent Service to Customer Support Portal",
+        "source": "Consent Service",
+        "target": "Customer Support Portal",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-193",
+        "name": "Integration 1: Loyalty Service to Inventory Service",
+        "source": "Loyalty Service",
+        "target": "Inventory Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 569,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-194",
+        "name": "Integration 2: Loyalty Service to API Gateway",
+        "source": "Loyalty Service",
+        "target": "API Gateway",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-195",
+        "name": "Integration 3: Loyalty Service to Web Store",
+        "source": "Loyalty Service",
+        "target": "Web Store",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-196",
+        "name": "Integration 4: Loyalty Service to Reporting Warehouse",
+        "source": "Loyalty Service",
+        "target": "Reporting Warehouse",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 620,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-197",
+        "name": "Integration 5: Loyalty Service to Address Service",
+        "source": "Loyalty Service",
+        "target": "Address Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-198",
+        "name": "Integration 6: Loyalty Service to Analytics Pipeline",
+        "source": "Loyalty Service",
+        "target": "Analytics Pipeline",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-199",
+        "name": "Integration 1: Address Service to Payment Orchestrator",
+        "source": "Address Service",
+        "target": "Payment Orchestrator",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 671,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-200",
+        "name": "Integration 2: Address Service to Event Stream",
+        "source": "Address Service",
+        "target": "Event Stream",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-201",
+        "name": "Integration 3: Address Service to Campaign Landing Service",
+        "source": "Address Service",
+        "target": "Campaign Landing Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-202",
+        "name": "Integration 4: Address Service to Content Delivery API",
+        "source": "Address Service",
+        "target": "Content Delivery API",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 722,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-203",
+        "name": "Integration 5: Address Service to Customer Segmentation",
+        "source": "Address Service",
+        "target": "Customer Segmentation",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-204",
+        "name": "Integration 6: Address Service to Operational Dashboard",
+        "source": "Address Service",
+        "target": "Operational Dashboard",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-205",
+        "name": "Integration 1: Customer Segmentation to Customer Profile API",
+        "source": "Customer Segmentation",
+        "target": "Customer Profile API",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 773,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-206",
+        "name": "Integration 2: Customer Segmentation to Identity Service",
+        "source": "Customer Segmentation",
+        "target": "Identity Service",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-207",
+        "name": "Integration 3: Customer Segmentation to Subscription Service",
+        "source": "Customer Segmentation",
+        "target": "Subscription Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-208",
+        "name": "Integration 4: Customer Segmentation to Tax Service",
+        "source": "Customer Segmentation",
+        "target": "Tax Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 824,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-209",
+        "name": "Integration 5: Customer Segmentation to Data Quality Service",
+        "source": "Customer Segmentation",
+        "target": "Data Quality Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-210",
+        "name": "Integration 6: Customer Segmentation to Operational Dashboard",
+        "source": "Customer Segmentation",
+        "target": "Operational Dashboard",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-211",
+        "name": "Integration 1: Identity Service to API Gateway",
+        "source": "Identity Service",
+        "target": "API Gateway",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 875,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-212",
+        "name": "Integration 2: Identity Service to Order API",
+        "source": "Identity Service",
+        "target": "Order API",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-213",
+        "name": "Integration 3: Identity Service to Demand Planning API",
+        "source": "Identity Service",
+        "target": "Demand Planning API",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-214",
+        "name": "Integration 4: Identity Service to Invoice Service",
+        "source": "Identity Service",
+        "target": "Invoice Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 26,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-215",
+        "name": "Integration 5: Identity Service to Marketplace Adapter",
+        "source": "Identity Service",
+        "target": "Marketplace Adapter",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-216",
+        "name": "Integration 6: Identity Service to Store Locator",
+        "source": "Identity Service",
+        "target": "Store Locator",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-217",
+        "name": "Integration 1: API Gateway to Event Stream",
+        "source": "API Gateway",
+        "target": "Event Stream",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 77,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-218",
+        "name": "Integration 2: API Gateway to Inventory Service",
+        "source": "API Gateway",
+        "target": "Inventory Service",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-219",
+        "name": "Integration 3: API Gateway to Payout Service",
+        "source": "API Gateway",
+        "target": "Payout Service",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-220",
+        "name": "Integration 4: API Gateway to Carrier Adapter",
+        "source": "API Gateway",
+        "target": "Carrier Adapter",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 128,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-221",
+        "name": "Integration 5: API Gateway to Demand Planning API",
+        "source": "API Gateway",
+        "target": "Demand Planning API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-222",
+        "name": "Integration 6: API Gateway to Notification Service",
+        "source": "API Gateway",
+        "target": "Notification Service",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-223",
+        "name": "Integration 1: Event Stream to Identity Service",
+        "source": "Event Stream",
+        "target": "Identity Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 179,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-224",
+        "name": "Integration 2: Event Stream to Payment Orchestrator",
+        "source": "Event Stream",
+        "target": "Payment Orchestrator",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-225",
+        "name": "Integration 3: Event Stream to Mobile App Backend",
+        "source": "Event Stream",
+        "target": "Mobile App Backend",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-226",
+        "name": "Integration 4: Event Stream to Notification Service",
+        "source": "Event Stream",
+        "target": "Notification Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 230,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-227",
+        "name": "Integration 5: Event Stream to ERP Connector",
+        "source": "Event Stream",
+        "target": "ERP Connector",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-228",
+        "name": "Integration 6: Event Stream to Customer Segmentation",
+        "source": "Event Stream",
+        "target": "Customer Segmentation",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-229",
+        "name": "Integration 1: Notification Service to Order API",
+        "source": "Notification Service",
+        "target": "Order API",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 281,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-230",
+        "name": "Integration 2: Notification Service to Customer Profile API",
+        "source": "Notification Service",
+        "target": "Customer Profile API",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-231",
+        "name": "Integration 3: Notification Service to Operational Dashboard",
+        "source": "Notification Service",
+        "target": "Operational Dashboard",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-232",
+        "name": "Integration 4: Notification Service to Promotion Service",
+        "source": "Notification Service",
+        "target": "Promotion Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 332,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-233",
+        "name": "Integration 5: Notification Service to Configuration Service",
+        "source": "Notification Service",
+        "target": "Configuration Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-234",
+        "name": "Integration 6: Notification Service to Web Store",
+        "source": "Notification Service",
+        "target": "Web Store",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-235",
+        "name": "Integration 1: Configuration Service to Inventory Service",
+        "source": "Configuration Service",
+        "target": "Inventory Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 383,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-236",
+        "name": "Integration 2: Configuration Service to API Gateway",
+        "source": "Configuration Service",
+        "target": "API Gateway",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-237",
+        "name": "Integration 3: Configuration Service to Partner Portal",
+        "source": "Configuration Service",
+        "target": "Partner Portal",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-238",
+        "name": "Integration 4: Configuration Service to Fulfilment Orchestrator",
+        "source": "Configuration Service",
+        "target": "Fulfilment Orchestrator",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 434,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-239",
+        "name": "Integration 5: Configuration Service to Reporting Warehouse",
+        "source": "Configuration Service",
+        "target": "Reporting Warehouse",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-240",
+        "name": "Integration 6: Configuration Service to Mobile App Backend",
+        "source": "Configuration Service",
+        "target": "Mobile App Backend",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-241",
+        "name": "Integration 1: Reporting Warehouse to Payment Orchestrator",
+        "source": "Reporting Warehouse",
+        "target": "Payment Orchestrator",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 485,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-242",
+        "name": "Integration 2: Reporting Warehouse to Event Stream",
+        "source": "Reporting Warehouse",
+        "target": "Event Stream",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-243",
+        "name": "Integration 3: Reporting Warehouse to Order API",
+        "source": "Reporting Warehouse",
+        "target": "Order API",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-244",
+        "name": "Integration 4: Reporting Warehouse to Customer Segmentation",
+        "source": "Reporting Warehouse",
+        "target": "Customer Segmentation",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 536,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-245",
+        "name": "Integration 5: Reporting Warehouse to Analytics Pipeline",
+        "source": "Reporting Warehouse",
+        "target": "Analytics Pipeline",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-246",
+        "name": "Integration 6: Reporting Warehouse to Partner Portal",
+        "source": "Reporting Warehouse",
+        "target": "Partner Portal",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-247",
+        "name": "Integration 1: Analytics Pipeline to Customer Profile API",
+        "source": "Analytics Pipeline",
+        "target": "Customer Profile API",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 587,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-248",
+        "name": "Integration 2: Analytics Pipeline to Identity Service",
+        "source": "Analytics Pipeline",
+        "target": "Identity Service",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-249",
+        "name": "Integration 3: Analytics Pipeline to Order Workflow",
+        "source": "Analytics Pipeline",
+        "target": "Order Workflow",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-250",
+        "name": "Integration 4: Analytics Pipeline to Carrier Adapter",
+        "source": "Analytics Pipeline",
+        "target": "Carrier Adapter",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 638,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-251",
+        "name": "Integration 5: Analytics Pipeline to Operational Dashboard",
+        "source": "Analytics Pipeline",
+        "target": "Operational Dashboard",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-252",
+        "name": "Integration 6: Analytics Pipeline to Customer Support Portal",
+        "source": "Analytics Pipeline",
+        "target": "Customer Support Portal",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-253",
+        "name": "Integration 1: Operational Dashboard to API Gateway",
+        "source": "Operational Dashboard",
+        "target": "API Gateway",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 689,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-254",
+        "name": "Integration 2: Operational Dashboard to Order API",
+        "source": "Operational Dashboard",
+        "target": "Order API",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-255",
+        "name": "Integration 3: Operational Dashboard to Fulfilment Orchestrator",
+        "source": "Operational Dashboard",
+        "target": "Fulfilment Orchestrator",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-256",
+        "name": "Integration 4: Operational Dashboard to Data Quality Service",
+        "source": "Operational Dashboard",
+        "target": "Data Quality Service",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 740,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-257",
+        "name": "Integration 5: Operational Dashboard to Content Delivery API",
+        "source": "Operational Dashboard",
+        "target": "Content Delivery API",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-258",
+        "name": "Integration 6: Operational Dashboard to Search Experience",
+        "source": "Operational Dashboard",
+        "target": "Search Experience",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-259",
+        "name": "Integration 1: Data Quality Service to Event Stream",
+        "source": "Data Quality Service",
+        "target": "Event Stream",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 791,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-260",
+        "name": "Integration 2: Data Quality Service to Inventory Service",
+        "source": "Data Quality Service",
+        "target": "Inventory Service",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-261",
+        "name": "Integration 3: Data Quality Service to Customer Profile API",
+        "source": "Data Quality Service",
+        "target": "Customer Profile API",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-262",
+        "name": "Integration 4: Data Quality Service to Procurement Service",
+        "source": "Data Quality Service",
+        "target": "Procurement Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 842,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-263",
+        "name": "Integration 5: Data Quality Service to Marketplace Adapter",
+        "source": "Data Quality Service",
+        "target": "Marketplace Adapter",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-264",
+        "name": "Integration 6: Data Quality Service to Search Experience",
+        "source": "Data Quality Service",
+        "target": "Search Experience",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-265",
+        "name": "Integration 1: Marketplace Adapter to Identity Service",
+        "source": "Marketplace Adapter",
+        "target": "Identity Service",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 893,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-266",
+        "name": "Integration 2: Marketplace Adapter to Payment Orchestrator",
+        "source": "Marketplace Adapter",
+        "target": "Payment Orchestrator",
+        "protocol": "GraphQL/HTTP"
+      },
+      {
+        "id": "cx-267",
+        "name": "Integration 3: Marketplace Adapter to Event Stream",
+        "source": "Marketplace Adapter",
+        "target": "Event Stream",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-268",
+        "name": "Integration 4: Marketplace Adapter to Consent Service",
+        "source": "Marketplace Adapter",
+        "target": "Consent Service",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 44,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-269",
+        "name": "Integration 5: Marketplace Adapter to Carrier Adapter",
+        "source": "Marketplace Adapter",
+        "target": "Carrier Adapter",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-270",
+        "name": "Integration 6: Marketplace Adapter to Recommendation Gateway",
+        "source": "Marketplace Adapter",
+        "target": "Recommendation Gateway",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-271",
+        "name": "Integration 1: Carrier Adapter to Order API",
+        "source": "Carrier Adapter",
+        "target": "Order API",
+        "protocol": "SOAP/HTTP",
+        "frequency": {
+          "value": 95,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-272",
+        "name": "Integration 2: Carrier Adapter to Customer Profile API",
+        "source": "Carrier Adapter",
+        "target": "Customer Profile API",
+        "protocol": "WebSocket"
+      },
+      {
+        "id": "cx-273",
+        "name": "Integration 3: Carrier Adapter to Marketplace Adapter",
+        "source": "Carrier Adapter",
+        "target": "Marketplace Adapter",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-274",
+        "name": "Integration 4: Carrier Adapter to Operational Dashboard",
+        "source": "Carrier Adapter",
+        "target": "Operational Dashboard",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 146,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-275",
+        "name": "Integration 5: Carrier Adapter to ERP Connector",
+        "source": "Carrier Adapter",
+        "target": "ERP Connector",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-276",
+        "name": "Integration 6: Carrier Adapter to Campaign Landing Service",
+        "source": "Carrier Adapter",
+        "target": "Campaign Landing Service",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-277",
+        "name": "Integration 1: ERP Connector to Inventory Service",
+        "source": "ERP Connector",
+        "target": "Inventory Service",
+        "protocol": "Kafka",
+        "frequency": {
+          "value": 197,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-278",
+        "name": "Integration 2: ERP Connector to API Gateway",
+        "source": "ERP Connector",
+        "target": "API Gateway",
+        "protocol": "MQTT"
+      },
+      {
+        "id": "cx-279",
+        "name": "Integration 3: ERP Connector to Content Delivery API",
+        "source": "ERP Connector",
+        "target": "Content Delivery API",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-280",
+        "name": "Integration 4: ERP Connector to Recommendation Gateway",
+        "source": "ERP Connector",
+        "target": "Recommendation Gateway",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 248,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-281",
+        "name": "Integration 5: ERP Connector to Web Store",
+        "source": "ERP Connector",
+        "target": "Web Store",
+        "protocol": "SMTP/email"
+      },
+      {
+        "id": "cx-282",
+        "name": "Integration 6: ERP Connector to Store Locator",
+        "source": "ERP Connector",
+        "target": "Store Locator",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-283",
+        "name": "Parallel use case: Web Store to Event Stream",
+        "source": "Web Store",
+        "target": "Event Stream",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-284",
+        "name": "Parallel use case: Mobile App Backend to API Gateway",
+        "source": "Mobile App Backend",
+        "target": "API Gateway",
+        "protocol": "Kafka"
+      },
+      {
+        "id": "cx-285",
+        "name": "Parallel use case: Partner Portal to Event Stream",
+        "source": "Partner Portal",
+        "target": "Event Stream",
+        "protocol": "MQTT",
+        "frequency": {
+          "value": 539,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-286",
+        "name": "Parallel use case: Customer Support Portal to API Gateway",
+        "source": "Customer Support Portal",
+        "target": "API Gateway",
+        "protocol": "Database"
+      },
+      {
+        "id": "cx-287",
+        "name": "Parallel use case: Content Delivery API to Event Stream",
+        "source": "Content Delivery API",
+        "target": "Event Stream",
+        "protocol": "File transfer"
+      },
+      {
+        "id": "cx-288",
+        "name": "Parallel use case: Search Experience to API Gateway",
+        "source": "Search Experience",
+        "target": "API Gateway",
+        "protocol": "SMTP/email",
+        "frequency": {
+          "value": 590,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-289",
+        "name": "Parallel use case: Recommendation Gateway to Event Stream",
+        "source": "Recommendation Gateway",
+        "target": "Event Stream",
+        "protocol": "Other/unknown"
+      },
+      {
+        "id": "cx-290",
+        "name": "Parallel use case: Campaign Landing Service to API Gateway",
+        "source": "Campaign Landing Service",
+        "target": "API Gateway",
+        "protocol": "HTTP/REST"
+      },
+      {
+        "id": "cx-291",
+        "name": "Parallel use case: Store Locator to Event Stream",
+        "source": "Store Locator",
+        "target": "Event Stream",
+        "protocol": "GraphQL/HTTP",
+        "frequency": {
+          "value": 641,
+          "unit": "second"
+        }
+      },
+      {
+        "id": "cx-292",
+        "name": "Parallel use case: Order API to API Gateway",
+        "source": "Order API",
+        "target": "API Gateway",
+        "protocol": "gRPC"
+      },
+      {
+        "id": "cx-293",
+        "name": "Parallel use case: Cart Service to Event Stream",
+        "source": "Cart Service",
+        "target": "Event Stream",
+        "protocol": "SOAP/HTTP"
+      },
+      {
+        "id": "cx-294",
+        "name": "Parallel use case: Pricing Service to API Gateway",
+        "source": "Pricing Service",
+        "target": "API Gateway",
+        "protocol": "WebSocket",
+        "frequency": {
+          "value": 692,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-295",
+        "name": "Parallel use case: Promotion Service to Event Stream",
+        "source": "Promotion Service",
+        "target": "Event Stream",
+        "protocol": "AMQP"
+      },
+      {
+        "id": "cx-296",
+        "name": "Employee authentication: Staff Directory to Identity Service",
+        "source": "Staff Directory",
+        "target": "Identity Service",
+        "protocol": "HTTP/REST"
+      },
+      {
+        "id": "cx-297",
+        "name": "Monthly finance feed: Finance Export to Reporting Warehouse",
+        "source": "Finance Export",
+        "target": "Reporting Warehouse",
+        "protocol": "File transfer",
+        "frequency": {
+          "value": 422,
+          "unit": "day"
+        }
+      },
+      {
+        "id": "cx-298",
+        "name": "Billing extract: Billing Service to Finance Export",
+        "source": "Billing Service",
+        "target": "Finance Export",
+        "protocol": "File transfer"
+      },
+      {
+        "id": "cx-299",
+        "name": "Invoice export: Finance Export to Invoice Service",
+        "source": "Finance Export",
+        "target": "Invoice Service",
+        "protocol": "File transfer"
+      },
+      {
+        "id": "cx-300",
+        "name": "Operator lookup: Operational Dashboard to Staff Directory",
+        "source": "Operational Dashboard",
+        "target": "Staff Directory",
+        "protocol": "HTTP/REST",
+        "frequency": {
+          "value": 473,
+          "unit": "second"
+        }
+      }
+    ]
+  },
+  "asIs": {
+    "assignments": [
+      {
+        "application": "Web Store",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Mobile App Backend",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Partner Portal",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Customer Support Portal",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Content Delivery API",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Search Experience",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Recommendation Gateway",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Campaign Landing Service",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Store Locator",
+        "team": "Customer Channels"
+      },
+      {
+        "application": "Order API",
+        "team": "Order Management"
+      },
+      {
+        "application": "Cart Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Pricing Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Promotion Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Returns Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Subscription Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Tax Service",
+        "team": "Order Management"
+      },
+      {
+        "application": "Order Workflow",
+        "team": "Order Management"
+      },
+      {
+        "application": "Inventory Service",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Warehouse Service",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Shipping Service",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Procurement Service",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Demand Planning API",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Supplier Catalog",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Fulfilment Orchestrator",
+        "team": "Supply Chain"
+      },
+      {
+        "application": "Payment Orchestrator",
+        "team": "Payments"
+      },
+      {
+        "application": "Billing Service",
+        "team": "Payments"
+      },
+      {
+        "application": "Invoice Service",
+        "team": "Payments"
+      },
+      {
+        "application": "Fraud Detection",
+        "team": "Payments"
+      },
+      {
+        "application": "Payout Service",
+        "team": "Payments"
+      },
+      {
+        "application": "Payment Reconciliation",
+        "team": "Payments"
+      },
+      {
+        "application": "Customer Profile API",
+        "team": "Customer Data"
+      },
+      {
+        "application": "Consent Service",
+        "team": "Customer Data"
+      },
+      {
+        "application": "Loyalty Service",
+        "team": "Customer Data"
+      },
+      {
+        "application": "Address Service",
+        "team": "Customer Data"
+      },
+      {
+        "application": "Customer Segmentation",
+        "team": "Customer Data"
+      },
+      {
+        "application": "Identity Service",
+        "team": "Platform"
+      },
+      {
+        "application": "API Gateway",
+        "team": "Platform"
+      },
+      {
+        "application": "Event Stream",
+        "team": "Platform"
+      },
+      {
+        "application": "Notification Service",
+        "team": "Platform"
+      },
+      {
+        "application": "Configuration Service",
+        "team": "Platform"
+      },
+      {
+        "application": "Reporting Warehouse",
+        "team": "Data Insights"
+      },
+      {
+        "application": "Analytics Pipeline",
+        "team": "Data Insights"
+      },
+      {
+        "application": "Operational Dashboard",
+        "team": "Data Insights"
+      },
+      {
+        "application": "Data Quality Service",
+        "team": "Data Insights"
+      },
+      {
+        "application": "Marketplace Adapter",
+        "team": "Partner Integration"
+      },
+      {
+        "application": "Carrier Adapter",
+        "team": "Partner Integration"
+      },
+      {
+        "application": "ERP Connector",
+        "team": "Partner Integration"
+      },
+      {
+        "application": "Staff Directory",
+        "team": "Workplace"
+      },
+      {
+        "application": "Finance Export",
+        "team": "Workplace"
+      },
+      {
+        "application": "Experiment Sandbox",
+        "team": "Innovation Lab"
+      }
+    ]
+  },
+  "toBe": null,
+  "optimization": null
+}
+

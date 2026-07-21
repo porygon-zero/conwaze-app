@@ -167,6 +167,7 @@ Deployment topology is unchanged. Deployment responsibility verifies a productio
 - Production build, Prettier, ESLint, strict TypeScript, backend Ruff/mypy/pytest, and Firefox end-to-end gates pass. Backend regression remains 5 passing tests; its existing Starlette/httpx deprecation warning is non-blocking and unchanged.
 - Self-verified UX inspection in production Firefox found and corrected a stale Increment 2 footer and an ellipsized long team label. The final view shows wrapped full team names, proportional nodes, directional edges, and the approved hover summary/focus behavior.
 - Sponsor UAT found inconsistent Home/empty-Graph entry actions. The correction standardizes the copy, equal visual priority, width, and spacing for **Create a landscape** and **Import JSON**, with unit and Firefox journey coverage.
+- Sponsor requested a richer UAT dataset. `complex-enterprise-landscape.json` adds 10 teams sized 1–9, 50 applications, and 300 directed dependencies with a 0–29 application-degree range; an end-to-end journey verifies both 50/300 application projection and 10/58 team projection.
 - Self-verified security checks report zero frontend and Playwright npm vulnerabilities, no broken Python requirements, no credential/private-key pattern matches, unchanged loopback/private-network/read-only/capability-drop hardening, and the expected CSP and browser security headers.
 - JSON schema/format, fixtures, backend/API contract, deployment topology, and licensing/governance were reviewed unchanged because the perspective is derived presentation state.
 

@@ -15,4 +15,8 @@ Application names are identifiers. Renaming an application updates dependency en
 
 Import has two validation stages: JSON Schema validation and cross-field domain validation. A failure rejects the complete file and leaves the current browser state unchanged.
 
-See [`fictional-microservices.json`](../examples/fictional-microservices.json) for a valid example and [`invalid-landscape.json`](../examples/invalid-landscape.json) for accumulated-error behavior.
+Example documents:
+
+- [`fictional-microservices.json`](../examples/fictional-microservices.json) is a compact valid landscape for learning the workflow.
+- [`complex-enterprise-landscape.json`](../examples/complex-enterprise-landscape.json) is a larger valid landscape with 10 uneven teams, 50 applications, and 300 dependencies. It deliberately combines high-coupling hubs, ordinary services, lightly connected applications, and one disconnected experiment for graph exploration.
+- [`invalid-landscape.json`](../examples/invalid-landscape.json) demonstrates accumulated-error behavior.

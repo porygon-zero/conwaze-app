@@ -24,6 +24,8 @@ docker compose up --build -d
 
 Open `http://127.0.0.1:8080` in the latest desktop Firefox. Conwaze is currently stateless: data exists only in the browser session, so export JSON if you want to revisit it. Conwaze reports when a download starts but cannot verify where the browser saved it.
 
+For a quick demonstration, import `examples/fictional-microservices.json`. For a richer graph, import `examples/complex-enterprise-landscape.json` (10 uneven teams, 50 applications, and 300 dependencies with both hubs and isolated applications).
+
 Stop the application with:
 
 ```shell

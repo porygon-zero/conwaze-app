@@ -29,7 +29,7 @@ Deleting an application asks for confirmation and removes all its dependency rec
 - **Import JSON** validates the complete file before replacing the current landscape and opens the Graph view after success. Its success notification disappears after five seconds.
 - **Export JSON** starts a download of the complete unfiltered landscape in a human-readable format. Its notification disappears after five seconds and does not claim that the browser completed the save.
 - Import errors and other error messages remain until dismissed or corrected.
-- Use the supplied file at `examples/fictional-microservices.json` for a demonstration.
+- Use `examples/fictional-microservices.json` for a compact demonstration. Use `examples/complex-enterprise-landscape.json` to explore 10 uneven teams, 50 applications, 300 dependencies, prominent hubs, lightly connected applications, and an isolated experiment.
 
 ## Explore the application graph
 
