@@ -300,6 +300,11 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   });
   const teamsButton = page.getByRole("button", { name: "Teams", exact: true });
   await expect(applicationsButton).toHaveAttribute("aria-pressed", "true");
+  const applicationCanvas = page.getByTestId("graph-canvas");
+  await expect(applicationCanvas).toHaveAttribute(
+    "data-layout-source",
+    "calculated",
+  );
   await teamsButton.click();
   const teamGraph = page.getByLabel("AS-IS team graph");
   await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
@@ -313,12 +318,13 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   );
   expect(teamFingerprint).toBeTruthy();
   await applicationsButton.click();
-  await expect(page.getByLabel("AS-IS application graph")).toHaveAttribute(
-    "data-layout-status",
-    "ready",
-    { timeout: 10_000 },
-  );
+  await expect(applicationCanvas).toHaveAttribute("data-layout-source", "cache");
+  await expect(page.getByLabel("Graph layout progress")).toHaveCount(0);
   await teamsButton.click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-layout-source",
+    "cache",
+  );
   await expect(teamGraph).toHaveAttribute(
     "data-layout-fingerprint",
     teamFingerprint!,

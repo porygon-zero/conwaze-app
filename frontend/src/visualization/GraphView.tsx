@@ -4,7 +4,7 @@ import cytoscape, {
   type SingularElementArgument,
 } from 'cytoscape';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LandscapeDocument } from '../domain/model';
+import { semanticFingerprint, type LandscapeDocument } from '../domain/model';
 import {
   projectApplicationGraph,
   type ApplicationNodeData,
@@ -47,6 +47,11 @@ interface TooltipState {
   data: TooltipData;
 }
 
+interface CachedLayout {
+  positions: Record<string, { x: number; y: number }>;
+  routes: Array<{ id: string; weights: number[]; distances: number[] }>;
+}
+
 const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
 
 export function ApplicationGraph({
@@ -57,6 +62,7 @@ export function ApplicationGraph({
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const tokenRef = useRef(0);
+  const layoutCacheRef = useRef(new Map<string, CachedLayout>());
   const [controlsVisible, setControlsVisible] = useState(true);
   const [level, setLevel] = useState<GraphLevel>('applications');
   const [status, setStatus] = useState<'idle' | 'layout' | 'ready' | 'error'>(
@@ -72,6 +78,11 @@ export function ApplicationGraph({
         : projectTeamGraph(document),
     [document, level],
   );
+  const documentFingerprint = useMemo(
+    () => semanticFingerprint(document),
+    [document],
+  );
+  const layoutCacheKey = `${documentFingerprint}\u0000${level}`;
   const dense =
     projection.elements.filter((element) => element.group === 'edges').length >
     500;
@@ -91,10 +102,16 @@ export function ApplicationGraph({
   useEffect(() => {
     if (!hasTeams || !containerRef.current) return;
 
-    const statusFrame = requestAnimationFrame(() => {
-      setStatus('layout');
-      setError('');
-    });
+    const cachedLayout = layoutCacheRef.current.get(layoutCacheKey);
+    containerRef.current.dataset.layoutSource = cachedLayout
+      ? 'cache'
+      : 'calculated';
+    const statusFrame = cachedLayout
+      ? null
+      : requestAnimationFrame(() => {
+          setStatus('layout');
+          setError('');
+        });
     const layoutNodes = projection.elements
       .filter((element) => element.group === 'nodes')
       .map((element) => ({
@@ -111,19 +128,37 @@ export function ApplicationGraph({
         target: String(element.data.target),
       }))
       .sort((left, right) => left.id.localeCompare(right.id));
-    const initialPositions = dense
-      ? denseDependencyLayout(
-          layoutNodes.map((node) => node.id),
-          layoutEdges,
-        )
-      : null;
+    const initialPositions =
+      cachedLayout?.positions ??
+      (dense
+        ? denseDependencyLayout(
+            layoutNodes.map((node) => node.id),
+            layoutEdges,
+          )
+        : null);
+    const cachedRoutes = new Map(
+      cachedLayout?.routes.map((route) => [route.id, route]) ?? [],
+    );
     const cy = cytoscape({
       container: containerRef.current,
-      elements: projection.elements.map((element) =>
-        element.group === 'nodes' && initialPositions
-          ? { ...element, position: initialPositions[String(element.data.id)] }
-          : element,
-      ),
+      elements: projection.elements.map((element) => {
+        if (element.group === 'nodes' && initialPositions)
+          return {
+            ...element,
+            position: initialPositions[String(element.data.id)],
+          };
+        const cachedRoute = cachedRoutes.get(String(element.data.id));
+        return cachedRoute
+          ? {
+              ...element,
+              data: {
+                ...element.data,
+                routeWeights: cachedRoute.weights,
+                routeDistances: cachedRoute.distances,
+              },
+            }
+          : element;
+      }),
       layout: { name: 'preset' },
       minZoom: 0.15,
       maxZoom: 3,
@@ -319,6 +354,7 @@ export function ApplicationGraph({
             });
         });
         cy.fit(undefined, 42);
+        layoutCacheRef.current.set(layoutCacheKey, { positions, routes });
         setLayoutFingerprint(
           JSON.stringify(
             Object.entries(positions).sort(([left], [right]) =>
@@ -339,6 +375,11 @@ export function ApplicationGraph({
       };
     if (initialPositions) {
       cy.fit(undefined, 42);
+      if (!cachedLayout)
+        layoutCacheRef.current.set(layoutCacheKey, {
+          positions: initialPositions,
+          routes: [],
+        });
       requestAnimationFrame(() => {
         setLayoutFingerprint(
           JSON.stringify(
@@ -392,7 +433,7 @@ export function ApplicationGraph({
 
     return () => {
       tokenRef.current += 1;
-      cancelAnimationFrame(statusFrame);
+      if (statusFrame !== null) cancelAnimationFrame(statusFrame);
       container.removeEventListener('wheel', onWheel);
       container.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mousemove', onMouseMove);
@@ -402,7 +443,7 @@ export function ApplicationGraph({
       cy.destroy();
       cyRef.current = null;
     };
-  }, [dense, hasTeams, level, projection.elements]);
+  }, [dense, hasTeams, layoutCacheKey, level, projection.elements]);
 
   if (!hasTeams) {
     return (

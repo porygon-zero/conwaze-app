@@ -9,7 +9,7 @@
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 3 — AS-IS team coupling graph with sponsor-feedback corrections in implementation; see [INCREMENT-03.md](INCREMENT-03.md). Increment 2 is accepted and complete.
+**Current increment:** Increment 3 — AS-IS team coupling graph accepted and complete; see [INCREMENT-03.md](INCREMENT-03.md). The next increment has not yet been approved.
 
 ## 1. Business Goals
 
@@ -703,3 +703,4 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 1.7 | Product Owner / sponsor | Increment 3 discovery | 2026-07-21 | Refined AS-IS team visualization: circular area-scaled nodes including empty teams, labels with counts, internal-count hover, neighborhood focus, automatic fit, and deferred edge labels. |
 | 1.8 | Product Owner | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed the approved team projection in the product, including wrapped full-name/count labels, aggregation and hover metrics, empty teams, deterministic switching, and unchanged data contract. |
 | 1.9 | Product Owner / sponsor | Increment 3 UAT correction | 2026-07-21 | Added semantic release identity, truthful backend-transfer guidance, alphabetical prefix-filterable Data lists, wheel zoom and middle-button pan, restored Firefox page-zoom shortcuts, and revised brand copy. |
+| 2.0 | Product Owner / sponsor | Increment 3 accepted | 2026-07-21 | Closed Increment 3 after team-graph validation, sponsor UX corrections, perspective caching, and the isolated two-second dense graph gate passed. |

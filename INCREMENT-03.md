@@ -1,12 +1,12 @@
 # Conwaze — Increment 3 Plan
 
-**Status:** Sponsor feedback in implementation
-**Version:** 0.4
+**Status:** Accepted and complete
+**Version:** 1.0
 **Owner:** Product Owner
 **Date:** 2026-07-21
 **Working title:** AS-IS team coupling graph
 
-**Lifecycle state:** IMPLEMENT
+**Lifecycle state:** DONE
 **Change class:** Standard — a new user-facing graph projection, interaction mode, derived metrics, responsive geometry, and performance/regression surface.
 **Authorization source:** Sponsor approved the AS-IS team-graph scope and the UX decisions recorded below on 2026-07-21. Implementation begins only after approval of this consolidated plan and architecture design.
 **Implementation readiness:** Ready. The sponsor approved the consolidated requirements, UX, and architecture design on 2026-07-21; no unresolved behavior-defining decision remains.
@@ -179,6 +179,7 @@ Deployment topology is unchanged. Deployment responsibility verifies a productio
 - Final hierarchy feedback restores vertical centering in the no-scroll empty Graph, replaces the Home eyebrow with the Conwaze logo/name/slogan lockup, gives Target its own direction help, keeps entity-level ownership help beside the Teams heading, and removes duplicate totals from Data tabs and editor headings while retaining the top summary.
 - Node click now animates and centers the one-hop application or team neighborhood so the selected node and its dependencies become the viewport focus without changing canonical data or persistent layout positions.
 - Production Firefox reproduction of the complex graph confirmed that dense hover highlights visually bled against the translucent blurred navigation layer. The header is now an opaque isolated stacking surface so canvas routes and clipped boundary nodes cannot appear through it.
+- Application and team layout results now cache final positions and route controls by semantic landscape fingerprint plus graph level. Switching back to an unchanged perspective restores it immediately without another arrangement phase; changed landscape data naturally uses a different cache key.
 - Correction verification is self-verified: the production build, Prettier, ESLint, strict TypeScript, 31 frontend tests across 9 files, and 5 backend tests pass. Firefox verifies semantic/product copy, the 50-application alphabetical prefix-filter workflow, wheel zoom, middle-button pan, and the existing application/team interactions. The full Firefox run passed 9 journeys before a fixture-name assertion correction; focused reruns of that corrected journey and graph interactions pass.
 - Profiling separated backend validation, projection, Cytoscape initialization, layout, and final rendering. Dense projection now uses linear assignment/count maps, the backend caches its schema validator, and dense Cytoscape initialization receives final deterministic positions directly rather than starting an unused worker and rendering twice. Ordinary graphs retain worker-isolated Dagre and obstacle routing. The performance fitness function now measures the QR-01 concern precisely—from parsed authoritative validation response to first fitted interactive graph—in an isolated Firefox spec with tracing disabled; import validation remains covered separately. Three consecutive isolated 200-application/2,000-dependency runs pass the unchanged two-second target.
 - Self-verified security checks report zero frontend and Playwright npm vulnerabilities, no broken Python requirements, no credential/private-key pattern matches, unchanged loopback/private-network/read-only/capability-drop hardening, and the expected CSP and browser security headers.
@@ -204,3 +205,4 @@ Deployment topology is unchanged. Deployment responsibility verifies a productio
 | 0.2 | Sponsor | Approved for implementation | 2026-07-21 | Approved the consolidated Increment 3 requirements, UX design, architecture, risk plan, gates, and user acceptance test. |
 | 0.3 | Product Owner / delivery loop | Ready for sponsor acceptance | 2026-07-21 | Implementation, automated gates, security review, documentation reconciliation, and production Firefox UX review passed; sponsor UAT remains. |
 | 0.4 | Sponsor / Product Owner | Feedback returned to implementation | 2026-07-21 | Larger-landscape testing confirmed value and requested semantic version display, corrected data-handling claims, alphabetical prefix-filterable Data lists, revised graph gestures, and new brand copy. |
+| 1.0 | Sponsor | Accepted and complete | 2026-07-21 | Sponsor approved closing Increment 3 after UX corrections, dense performance resolution, loading-state correction, node focus, perspective caching, complete automated gates, and final Firefox verification. |
