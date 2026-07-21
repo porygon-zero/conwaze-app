@@ -52,7 +52,7 @@ Graph filtering/search, TO-BE views, and optimization are planned for later spon
 
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
-- [Accepted Increment 4 UX and brand refinement](INCREMENT-04.md)
+- [Completed Increment 4 UX and brand refinement](INCREMENT-04.md)
 - [Completed Increment 3 and acceptance evidence](INCREMENT-03.md)
 - [Completed Increment 2](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)

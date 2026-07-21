@@ -1,12 +1,12 @@
 # Conwaze — Increment 4 Plan
 
-**Status:** Accepted; Git handoff pending
-**Version:** 1.0
+**Status:** Accepted and complete
+**Version:** 1.1
 **Owner:** Product Owner
 **Date:** 2026-07-21
 **Working title:** Product experience and brand refinement
 
-**Lifecycle state:** ACCEPTED
+**Lifecycle state:** DONE
 **Change class:** Standard — a product-wide UX and brand correction changes user-facing behavior, visual identity, accessibility, regression coverage, and product documentation across several workflows.
 **Authorization source:** The sponsor directed Increment 4 to review and improve user experience and branding on 2026-07-21. The Product Owner selects the delivery scope after the UX Designer presents findings and proposals to the Product Owner and primary user.
 **Implementation readiness:** Ready. The UX Designer completed the current-product review, the primary user supplied direction, and the Product Owner selected the bounded delivery scope below on 2026-07-21.
@@ -384,6 +384,7 @@ Explicitly deferred:
 | 0.3 | Sponsor | Discovery workflow approved; delivery scope pending | 2026-07-21 | UX Designer reviews and proposes to the Product Owner and primary user; the Product Owner then decides and records Increment 4 implementation scope. |
 | 0.4 | Product Owner | Approved for implementation | 2026-07-21 | Selected UX-01, UX-02, UX-03, UX-04, UX-06, UX-07, and UX-08 after primary-user review; deferred UX-05 and recorded concrete criteria and user tests. |
 | 1.0 | Primary user / Product Owner | Accepted; Git handoff pending | 2026-07-21 | Accepted the corrected blue rounded presentation, Describe → Visualize → Explore journey, Coming soon treatment, safe replacement, dense Teams entry, focus treatment, and 200% zoom reflow after complete verification. |
+| 1.1 | Product Owner | Accepted and complete | 2026-07-21 | Increment commit `7f5a68f` was pushed and merged to `master` through [PR #5](https://github.com/porygon-zero/conwaze-app/pull/5) as merge commit `b3a47b1`. |
 
 ## Implementation And Verification Evidence
 
@@ -408,4 +409,4 @@ Explicitly deferred:
 
 ## Handoff Status
 
-Product acceptance and required local gates are complete. Commit, push, hosted CI, and pull-request creation remain pending explicit Git handoff authorization; Increment 4 is not marked fully complete until that repository handoff exists.
+Increment commit `7f5a68f` was pushed and merged to `master` through [PR #5](https://github.com/porygon-zero/conwaze-app/pull/5) as merge commit `b3a47b1`. Hosted CI was **not run** because no workflow file is tracked on `master`; the pre-existing local `.github/` directory was not part of Increment 4. The complete documented local gates and primary-user acceptance are the available evidence. Increment 4 is DONE.
