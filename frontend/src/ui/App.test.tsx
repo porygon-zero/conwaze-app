@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
@@ -58,7 +58,18 @@ describe('Conwaze app', () => {
       screen.getByText(/teams that own applications/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/directed dependencies/i)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Create landscape' }));
+    const emptyGraph = screen.getByRole('region', {
+      name: 'Your graph needs applications.',
+    });
+    const createButton = within(emptyGraph).getByRole('button', {
+      name: 'Create a landscape',
+    });
+    const importButton = within(emptyGraph).getByRole('button', {
+      name: 'Import JSON',
+    });
+    expect(createButton).not.toHaveClass('secondary');
+    expect(importButton).not.toHaveClass('secondary');
+    await user.click(createButton);
     expect(
       screen.getByRole('heading', { name: /build your landscape/i }),
     ).toBeInTheDocument();

@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.6
+**Version:** 1.8
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -9,7 +9,7 @@
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 2 — approved AS-IS application graph foundation; see [INCREMENT-02.md](INCREMENT-02.md).
+**Current increment:** Increment 3 — approved AS-IS team coupling graph; see [INCREMENT-03.md](INCREMENT-03.md). Increment 2 is accepted and complete.
 
 ## 1. Business Goals
 
@@ -220,7 +220,7 @@ Acceptance criteria:
 - Home explains Conwaze's purpose and the Describe → Visualize → Restructure journey.
 - Home offers equally prominent **Create a landscape** and **Import JSON** actions. When the current session already contains a landscape, the create action becomes **Open current Graph**.
 - Home does not duplicate its import/export actions in the header.
-- Empty Graph explains that teams, applications, and directed dependencies create the visualization, offers **Create landscape** to open Data at Teams, and offers **Import JSON**.
+- Empty Graph explains that teams, applications, and directed dependencies create the visualization, and offers equally prominent **Create a landscape** and **Import JSON** actions matching Home; creation opens Data at Teams.
 - Successful import opens Graph automatically, while manual modelling does not force a view change.
 - The graph initially fits its contents and maximizes available viewport space.
 - Empty-canvas drag and mouse-wheel scrolling pan; pinch or `Cmd/Ctrl + wheel` zooms.
@@ -234,12 +234,17 @@ As a solution architect, I want applications and dependencies aggregated by team
 Acceptance criteria:
 
 - Team-node area/size is proportional to its application count, with a readable minimum size.
+- Team nodes are circular, show the team name and correctly pluralized application count, and use bounded diameters while preserving area proportionality.
+- Teams with zero applications remain visible at the minimum size and show `0 apps`.
 - Only cross-team dependencies are shown; internal dependencies produce no self-loop.
 - Directed dependencies in opposite directions remain separate aggregated edges.
 - Aggregated-edge thickness is proportional to the number of underlying recorded dependencies in that direction.
 - Aggregated edges use the same reversed endpoint-color gradient as application edges.
 - Team hover shows team name, application count, application names, cross-team inbound count, and cross-team outbound count.
+- Team hover also shows the count of internal dependency records omitted from the aggregated edges.
+- Hovering a team emphasizes it, directly connected teams, and all inbound/outbound aggregated edges while dimming the rest of the graph.
 - Aggregated-edge hover shows source team, target team, dependency count, and protocol breakdown.
+- Aggregated edges have no persistent count label in this increment; exact counts remain available on hover.
 - Hover summaries are sufficient; no click-through detail panel is required.
 
 #### US-09 — Switch graph perspectives
@@ -250,7 +255,9 @@ Acceptance criteria:
 
 - One control switches AS-IS / TO-BE.
 - One control switches Applications / Teams.
+- The Applications / Teams control sits beside the arrangement badge in graph controls; Applications is the default.
 - One graph is visible at a time.
+- Switching graph level automatically fits the new graph.
 - TO-BE views are unavailable until a proposal exists.
 
 #### US-10 — Filter and search
@@ -673,3 +680,5 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 1.4 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added permanent Home onboarding and explicit stateless guidance; removed unverifiable export-state tracking and made success notifications transient. |
 | 1.5 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added application-neighborhood hover focus covering inbound and outbound dependencies and connected applications. |
 | 1.6 | Product Owner / maintainer | Governance clarification | 2026-07-20 | Recorded MIT licensing under porygon-zero and the boundary that Conwaze is personally maintained and not accepting external contributions. |
+| 1.7 | Product Owner / sponsor | Increment 3 discovery | 2026-07-21 | Refined AS-IS team visualization: circular area-scaled nodes including empty teams, labels with counts, internal-count hover, neighborhood focus, automatic fit, and deferred edge labels. |
+| 1.8 | Product Owner | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed the approved team projection in the product, including wrapped full-name/count labels, aggregation and hover metrics, empty teams, deterministic switching, and unchanged data contract. |

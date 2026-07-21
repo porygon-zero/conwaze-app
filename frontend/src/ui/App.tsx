@@ -288,7 +288,7 @@ export function App() {
         )}
       </main>
       <footer>
-        <span>Conwaze increment 2</span>
+        <span>Conwaze increment 3</span>
         <span>Local · Offline · Stateless</span>
       </footer>
     </div>

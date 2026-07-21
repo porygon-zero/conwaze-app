@@ -44,6 +44,21 @@ Self-verified on 2026-07-20:
 - Permanent Home and notification timers add only local presentation state. Removing export fingerprints and `beforeunload` interception reduces retained metadata and browser event handling. Home now states the privacy-relevant limitation directly: landscape data is ephemeral, exported files may be sensitive, and Conwaze cannot verify browser download completion.
 - Application-neighborhood hover uses only existing in-memory graph identifiers and temporary Cytoscape classes. It adds no persistence, external requests, HTML interpretation, logging, or new sensitive-data exposure; tooltip content remains React-rendered and escaped.
 
+## Increment 3 security scope
+
+The AS-IS team perspective is a deterministic in-browser projection of the existing landscape. It creates no new storage, API, worker origin, dependency, import field, or network path. Team/application names and computed counts remain Cytoscape text data or React-rendered escaped tooltip text. Aggregation, protocol summaries, node sizing, and hover classes operate only on the already validated in-memory document. The shared worker receives generated identifiers, dimensions, and projected endpoints; it receives no descriptions or frequency values.
+
+## Increment 3 security gate
+
+Self-verified on 2026-07-21:
+
+- Frontend and Playwright npm audits reported zero known vulnerabilities; Python `pip check` reported no broken requirements.
+- The credential/private-key pattern scan found no matches. No raw HTML path, external asset, persistence, telemetry, logging, schema/API change, or new dependency was introduced.
+- Production Firefox loaded and switched both projections without console-visible failure; team values remained text in Cytoscape and escaped React tooltip content.
+- Effective Compose configuration retains loopback-only exposure, the private API network, read-only filesystems, dropped capabilities, `no-new-privileges`, and bounded temporary storage.
+- Production responses retain same-origin CSP including `worker-src 'self'`, `nosniff`, no-referrer, frame restrictions, and disabled camera/geolocation/microphone permissions.
+- Dedicated Python and container-image CVE scanners remain the previously accepted local residual risk.
+
 ## Residual risks and future gates
 
 - Local malware or another process running as the same user can potentially access browser memory or exported files; this is outside the web application trust boundary.

@@ -1,6 +1,6 @@
 # Conwaze
 
-Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. It provides an interactive AS-IS application graph; later increments add team aggregation and constrained team-structure proposals.
+Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. It provides interactive AS-IS application and aggregated team graphs; later increments add constrained team-structure proposals.
 
 ## Project status
 
@@ -36,16 +36,18 @@ docker compose down
 - Model teams, applications, ownership, and directed dependencies through a guided three-step Data workflow with contextual help and complete CRUD overviews.
 - Capture protocol, description, and optional communication frequency.
 - Atomically import and export the versioned Conwaze JSON format.
-- Explore a deterministic AS-IS graph with equal circular applications, obstacle-aware directed gradient routes, dependency and application-neighborhood hover focus, zoom, and pan.
+- Explore a deterministic AS-IS application graph with equal circular applications, obstacle-aware directed gradient routes, dependency and application-neighborhood hover focus, zoom, and pan.
+- Switch to a team graph with area-scaled circular team nodes, separately directed aggregated dependencies, protocol/count summaries, internal and cross-team metrics, and matching neighborhood focus.
 - Run locally and offline in hardened Docker containers.
 
-Team aggregation, graph filtering/search, TO-BE views, and optimization are planned for later sponsor-approved increments.
+Graph filtering/search, TO-BE views, and optimization are planned for later sponsor-approved increments.
 
 ## Documentation
 
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
-- [Current increment and acceptance test](INCREMENT-02.md)
+- [Current increment and acceptance test](INCREMENT-03.md)
+- [Completed Increment 2](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)
 - [User guide](docs/user-guide.md)
 - [Maintainer development guide](docs/contributor-guide.md)

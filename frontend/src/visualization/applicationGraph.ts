@@ -1,6 +1,7 @@
 import type { ElementDefinition } from 'cytoscape';
 import { teamFor, type LandscapeDocument } from '../domain/model';
 import { parallelRouteOffset } from './edgeRouting';
+import { APPLICATION_NODE_DIAMETER } from './graphGeometry';
 
 const TEAM_COLORS = [
   '#2563eb',
@@ -38,6 +39,7 @@ export interface ApplicationNodeData {
   inbound: number;
   outbound: number;
   color: string;
+  diameter: number;
 }
 
 export interface DependencyEdgeData {
@@ -94,6 +96,7 @@ export function projectApplicationGraph(
           (item) => item.source === application.name,
         ).length,
         color: colorByTeam.get(team) ?? '#64748b',
+        diameter: APPLICATION_NODE_DIAMETER,
       };
       return { group: 'nodes', data };
     });

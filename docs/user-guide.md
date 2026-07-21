@@ -1,4 +1,4 @@
-# Conwaze user guide — Increment 2
+# Conwaze user guide — Increment 3
 
 ## Start
 
@@ -35,7 +35,7 @@ Deleting an application asks for confirmation and removes all its dependency rec
 
 Use the top navigation to switch between **Home**, **Data**, and **Graph**. Graph remains available when empty and points back to Data for modelling. Every application is an equal-size circle colored by its AS-IS owning team; long names are ellipsized on the node and complete in the hover summary. The overlay legend identifies team colors.
 
-When Graph is empty, it explains the required teams, applications, and directed dependencies. **Create landscape** opens Data at Teams; **Import JSON** opens the file chooser directly.
+When Graph is empty, it explains the required teams, applications, and directed dependencies. The equally prominent **Create a landscape** and **Import JSON** actions match Home; creation opens Data at Teams and import opens the file chooser directly.
 
 An arrow follows the recorded dependency direction from source to target. Its gradient is deliberately reversed: the target team's color appears near the source, while the source team's color appears at the target arrowhead. Routes automatically avoid unrelated application nodes whenever possible. Hover an application to emphasize it, its directly connected applications, and all inbound/outbound dependencies while the rest of the graph dims; its complete name, ownership, description, and counts remain in the summary. Hover a dependency to emphasize that route, fade the others, and show its name, direction, protocol, description, and optional frequency.
 
@@ -47,5 +47,13 @@ An arrow follows the recorded dependency direction from source to target. Its gr
 - **Hide controls** hides the controls and team legend; **Show controls** restores them.
 
 Node positions are automatic and cannot be edited. Conwaze selects a deterministic layout based on graph density and fits the complete graph when the view opens.
+
+## Explore the team graph
+
+Use the **Applications / Teams** selector beside the **AS-IS** badge to change perspective. The team graph includes every team, including teams with no applications. Each circular node shows the team name and application count; its area grows in proportion to the number of applications while retaining a readable minimum size. Changing perspective calculates its deterministic layout and fits it automatically.
+
+Each directed edge aggregates all dependency records from applications owned by its source team to applications owned by its target team. Opposite directions remain separate, parallel dependencies count separately, and edge thickness grows with the number of records. Internal dependencies do not create self-loops. Hover a team to focus its inbound/outbound neighborhood and see its applications, cross-team inbound and outbound counts, and internal-dependency count. Hover an aggregated edge to see its dependency total and protocol breakdown. The reversed endpoint-color gradient has the same meaning as in the application graph.
+
+If teams exist before applications have been created, the application perspective explains that it is empty; switch to **Teams** to inspect those empty team nodes.
 
 Stop with `docker compose down`.

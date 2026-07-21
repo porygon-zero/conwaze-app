@@ -1,14 +1,14 @@
 # Conwaze — arc42 Solution Design
 
 **Status:** Approved baseline
-**Version:** 1.5
+**Version:** 1.7
 **Date:** 2026-07-20
-**Requirements baseline:** [REQ42.md](REQ42.md), version 1.5
+**Requirements baseline:** [REQ42.md](REQ42.md), version 1.8
 **Architecture owner:** Solution Architect
 
 This document follows the twelve-section arc42 structure. It proposes a design; it does not authorize implementation until the stakeholder approves it.
 
-**Current implementation scope:** The sponsor approved Increment 2's AS-IS application graph. The graph spike validated Cytoscape rendering and a deterministic hybrid worker layout after ELK and unbounded Dagre both failed the two-second dense benchmark; see ADR-003 and AR-05.
+**Current implementation scope:** Increment 2's AS-IS application graph is accepted. Increment 3 adds the approved AS-IS team projection and shared Applications/Teams perspective lifecycle. The graph spike validated Cytoscape rendering and a deterministic hybrid worker layout after ELK and unbounded Dagre both failed the two-second dense benchmark; see ADR-003 and AR-05.
 
 ## 1. Introduction and Goals
 
@@ -204,6 +204,12 @@ If cancelled during any phase, the most recent feasible incumbent is retained as
 - A pure post-layout route planner scans deterministic perpendicular lanes, rejects polylines intersecting unrelated node-clearance circles, and separates parallel dependencies by sorted dependency ID. Above 500 edges it skips quadratic collision scans and retains deterministic parallel offsets as best effort.
 - Hovering an application edge raises its visual emphasis and fades the remaining edges without changing projection state.
 - Aggregated edges remain distinct per direction; width is a clamped monotonic scale of visible underlying dependency count.
+- The AS-IS team projection creates a node for every canonical team, including empty teams, then scans dependency records once to count internal records and group cross-team records by ordered source-team/target-team pair. Parallel records count individually and reciprocal directions remain separate.
+- Team nodes are circles labelled with team name and application count. Pure geometry derives diameter from application-count-proportional area with explicit readable minimum and bounded maximum clamps.
+- Aggregated edges carry exact record count and a protocol-count value object. Protocol summaries use catalogue order; application lists and deterministic graph identifiers use lexicographic order.
+- Applications / Teams is ephemeral presentation state beside the arrangement badge. Switching level cancels superseded layout work and fits after the selected deterministic layout becomes ready; it never changes or serializes canonical landscape state.
+- The renderer accepts a discriminated application/team projection while keeping perspective-specific geometry, labels, and summaries explicit. Shared viewport, worker layout, routing, controls, tooltip placement, and temporary focus classes are reused without introducing a speculative generic graph abstraction.
+- Hovering a team focuses its one-hop inbound/outbound aggregated neighborhood and dims unrelated elements. Internal records remain absent as self-loops but appear in the team summary.
 - Protocol filters recalculate the aggregated graph; team filters remove nodes and incident edges.
 - Search changes viewport/highlight only and never changes the graph projection.
 - Manual Data navigation is ephemeral presentation state: Teams, Applications, and Dependencies are freely selectable steps over the same canonical Landscape aggregate. Switching steps never mutates or filters domain data.
@@ -919,6 +925,8 @@ If a spike invalidates a major decision, update this document and return it for 
 | 1.3 | Product Owner / solution architect | Reconciled UX correction | 2026-07-20 | Added ephemeral guided Data-step state and accessible help; moved dense route controls into projection after repeated renderer mutation caused benchmark flakiness. |
 | 1.4 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added permanent onboarding and event-based notifications; removed export baselines and unload interception because browser download completion is unverifiable. |
 | 1.5 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added renderer-local application-neighborhood focus classes without changing the graph projection or domain model. |
+| 1.6 | Product Owner / solution architect | Increment 3 design | 2026-07-21 | Defined the deterministic one-pass AS-IS team projection, area-based node geometry, ordered aggregation/protocol summaries, renderer reuse boundary, and perspective-switch lifecycle. |
+| 1.7 | Solution architect / developer | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed separate pure projections over a shared renderer, dimension-aware worker layout, per-node route clearance, deterministic team IDs/metrics, and unchanged backend/deployment boundaries. |
 
 ## Reference Documentation
 

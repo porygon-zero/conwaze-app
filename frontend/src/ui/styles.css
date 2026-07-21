@@ -236,12 +236,14 @@ main {
   font-size: 14px;
   line-height: 1.5;
 }
-.home-actions {
+.home-actions,
+.graph-empty-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
 }
-.home-actions button {
+.home-actions button,
+.graph-empty-actions button {
   min-width: 190px;
 }
 .stateless-note {
@@ -698,6 +700,27 @@ footer {
 .graph-control-row button:hover:not(:disabled) {
   background: #dfe5ee;
 }
+.graph-level-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e3e7ee;
+}
+.graph-level-switch button {
+  min-width: auto;
+  padding: 5px 9px;
+  color: var(--muted);
+  background: transparent;
+}
+.graph-level-switch button:hover:not(:disabled) {
+  color: var(--ink);
+  background: #d8dee8;
+}
+.graph-level-switch button.active {
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+}
 .arrangement-badge {
   padding: 6px 9px;
   border-radius: 7px;
@@ -751,6 +774,22 @@ footer {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
   font-size: 12px;
 }
+.graph-perspective-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: 360px;
+  padding: 12px 16px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.94);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
 .graph-error {
   color: #7a271a;
   border-color: #f1c7c1;
@@ -796,8 +835,4 @@ footer {
 }
 .graph-empty-steps li {
   padding: 5px 0;
-}
-.graph-empty-actions {
-  display: flex;
-  gap: 10px;
 }
