@@ -76,6 +76,9 @@ test("imports a valid landscape and rejects an invalid one atomically", async ({
     "Imported fictional-microservices.json.",
   );
   await expect(page.getByLabel("AS-IS application graph")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Applications", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Data" }).click();
   const summary = page.getByLabel("Landscape summary");
   const before = await summary.innerText();
@@ -97,28 +100,29 @@ test("imports the complex example with uneven ownership and coupling", async ({
     .locator('input[type="file"]')
     .setInputFiles("/work/examples/complex-enterprise-landscape.json");
 
-  const applicationGraph = page.getByLabel("AS-IS application graph");
-  await expect(applicationGraph).toHaveAttribute(
+  const teamGraph = page.getByLabel("AS-IS team graph");
+  await expect(teamGraph).toHaveAttribute(
     "data-layout-status",
     "ready",
     {
       timeout: 10_000,
     },
   );
-  await expect(applicationGraph).toHaveAttribute("data-node-count", "50");
-  await expect(applicationGraph).toHaveAttribute("data-edge-count", "300");
-  await expect(page.locator(".topbar")).toHaveCSS(
-    "background-color",
-    "rgb(255, 255, 255)",
-  );
-
-  await page.getByRole("button", { name: "Teams", exact: true }).click();
-  const teamGraph = page.getByLabel("AS-IS team graph");
-  await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
-    timeout: 10_000,
-  });
   await expect(teamGraph).toHaveAttribute("data-node-count", "10");
   await expect(teamGraph).toHaveAttribute("data-edge-count", "58");
+  await expect(
+    page.getByRole("button", { name: "Teams", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".topbar")).toHaveCSS("isolation", "isolate");
+  const navigationBox = await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .boundingBox();
+  const actionsBox = await page.locator(".header-actions").boundingBox();
+  expect(navigationBox).not.toBeNull();
+  expect(actionsBox).not.toBeNull();
+  expect(navigationBox!.x + navigationBox!.width).toBeLessThanOrEqual(
+    actionsBox!.x,
+  );
 
   await page.getByRole("button", { name: "Data" }).click();
   const teamRows = page.locator('section[aria-labelledby="teams-heading"] tbody tr');
@@ -138,7 +142,7 @@ test("exports an importable JSON round trip", async ({ page }) => {
   await page.getByRole("button", { name: "Data" }).click();
 
   const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export JSON" }).click();
+  await page.getByRole("button", { name: "Export landscape" }).click();
   const download = await downloadPromise;
   const path = await download.path();
   expect(path).not.toBeNull();
@@ -189,7 +193,11 @@ test("replaces the in-memory landscape without tracking export status", async ({
   await page.getByRole("button", { name: "Add team" }).click();
 
   const chooserPromise = page.waitForEvent("filechooser");
-  await page.locator(".header-actions").getByRole("button", { name: "Import JSON" }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .locator(".header-actions")
+    .getByRole("button", { name: "Import landscape" })
+    .click();
   const chooser = await chooserPromise;
   await chooser.setFiles("/work/examples/fictional-microservices.json");
   await expect(page.getByRole("status")).toContainText(
@@ -207,7 +215,7 @@ test("unloads the current landscape after confirmation", async ({ page }) => {
 
   page.once("dialog", (dialog) => dialog.accept());
   await page
-    .getByRole("button", { name: "Unload current landscape" })
+    .getByRole("button", { name: "Unload landscape" })
     .click();
   await expect(
     page.getByRole("heading", {
@@ -215,7 +223,7 @@ test("unloads the current landscape after confirmation", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Unload current landscape" }),
+    page.getByRole("button", { name: "Unload landscape" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Data" }).click();
   await expect(page.getByLabel("Landscape summary")).toContainText("0teams");
@@ -237,9 +245,11 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
     page.getByRole("button", { name: "Create a landscape" }),
   ).toBeVisible();
   await expect(
-    page.locator(".header-actions").getByRole("button", { name: "Import JSON" }),
+    page.locator(".header-actions").getByRole("button", { name: "Import landscape" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Export JSON" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Export landscape" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Data" }).click();
   await page.getByRole("button", { name: "Home" }).click();
   await expect(
@@ -255,7 +265,7 @@ test("guides an empty graph back into landscape creation", async ({ page }) => {
       () => document.documentElement.scrollHeight <= window.innerHeight,
     ),
   ).toBe(true);
-  await expect(page.getByText("v0.3.0")).toBeVisible();
+  await expect(page.getByText("v0.4.0")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Created by porygon-zero" }),
   ).toBeVisible();
@@ -377,4 +387,40 @@ test("keeps empty teams visible in the team perspective", async ({ page }) => {
   });
   await expect(graph).toHaveAttribute("data-node-count", "1");
   await expect(graph).toHaveAttribute("data-edge-count", "0");
+});
+
+test("reflows the supported desktop experience at effective 200 percent zoom", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto("/");
+
+  const expectNoPageOverflow = async () => {
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <=
+          document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  };
+  await expectNoPageOverflow();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Home" })).toBeFocused();
+  expect(
+    await page.getByRole("button", { name: "Home" }).evaluate((element) => {
+      const style = getComputedStyle(element);
+      return parseFloat(style.outlineWidth) >= 3;
+    }),
+  ).toBe(true);
+
+  await page.getByRole("button", { name: "Create a landscape" }).click();
+  await expectNoPageOverflow();
+  await page.getByRole("tab", { name: "Applications" }).click();
+  await expect(page.getByText("Create a team before adding applications.")).toBeVisible();
+  await expectNoPageOverflow();
+
+  await page.getByRole("button", { name: "Graph" }).click();
+  await expect(page.getByRole("button", { name: "Import landscape" }).first()).toBeVisible();
+  await expectNoPageOverflow();
 });

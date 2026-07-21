@@ -24,6 +24,7 @@ import {
 
 interface Props {
   document: LandscapeDocument;
+  initialLevel?: GraphLevel;
   onOpenLandscape: () => void;
   onImport: () => void;
 }
@@ -56,6 +57,7 @@ const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
 
 export function ApplicationGraph({
   document,
+  initialLevel = 'applications',
   onOpenLandscape,
   onImport,
 }: Props) {
@@ -64,7 +66,7 @@ export function ApplicationGraph({
   const tokenRef = useRef(0);
   const layoutCacheRef = useRef(new Map<string, CachedLayout>());
   const [controlsVisible, setControlsVisible] = useState(true);
-  const [level, setLevel] = useState<GraphLevel>('applications');
+  const [level, setLevel] = useState<GraphLevel>(initialLevel);
   const [status, setStatus] = useState<'idle' | 'layout' | 'ready' | 'error'>(
     'idle',
   );
@@ -84,8 +86,9 @@ export function ApplicationGraph({
   );
   const layoutCacheKey = `${documentFingerprint}\u0000${level}`;
   const dense =
+    document.landscape.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
-    500;
+      500;
   const hasTeams = document.landscape.teams.length > 0;
   const hasApplications = document.landscape.applications.length > 0;
 
@@ -461,7 +464,7 @@ export function ApplicationGraph({
             Create a landscape
           </button>
           <button type="button" onClick={onImport}>
-            Import JSON
+            Import landscape
           </button>
         </div>
       </section>

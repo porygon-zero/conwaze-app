@@ -1,6 +1,6 @@
 # Conwaze
 
-Conwaze models a software landscape and its directed dependencies so solution architects can explore how application communication relates to team ownership. It provides interactive AS-IS application and aggregated team graphs; later increments add constrained team-structure proposals.
+Conwaze visually maps application and team dependencies so solution architects can navigate Conway's Law and reason about cohesion, coupling, and organizational boundaries. It provides interactive AS-IS application and aggregated team graphs; later increments add constrained team-structure proposals.
 
 ## Project status
 
@@ -52,6 +52,7 @@ Graph filtering/search, TO-BE views, and optimization are planned for later spon
 
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
+- [Accepted Increment 4 UX and brand refinement](INCREMENT-04.md)
 - [Completed Increment 3 and acceptance evidence](INCREMENT-03.md)
 - [Completed Increment 2](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)

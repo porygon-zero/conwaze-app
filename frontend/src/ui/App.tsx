@@ -13,6 +13,9 @@ import { ApplicationGraph } from '../visualization/GraphView';
 
 type View = 'home' | 'data' | 'graph';
 type DataStep = 'teams' | 'applications' | 'dependencies';
+type GraphLevel = 'applications' | 'teams';
+
+const DENSE_IMPORT_DEPENDENCY_THRESHOLD = 200;
 
 export function App() {
   const session = useLandscapeSession();
@@ -20,6 +23,9 @@ export function App() {
   const [importing, setImporting] = useState(false);
   const [view, setView] = useState<View>('home');
   const [dataStep, setDataStep] = useState<DataStep>('teams');
+  const [graphEntryLevel, setGraphEntryLevel] =
+    useState<GraphLevel>('applications');
+  const [graphEntryRevision, setGraphEntryRevision] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
   const exportable =
     session.document.landscape.teams.length > 0 &&
@@ -32,6 +38,13 @@ export function App() {
     session.document.optimization !== null;
 
   const chooseImport = () => {
+    if (
+      hasLandscape &&
+      !window.confirm(
+        'Replace the current landscape? Any work you have not exported will be lost.',
+      )
+    )
+      return;
     fileInput.current?.click();
   };
 
@@ -44,6 +57,13 @@ export function App() {
     try {
       const document = await importFile(file);
       session.replaceFromImport(document);
+      setGraphEntryLevel(
+        document.landscape.dependencies.length >=
+          DENSE_IMPORT_DEPENDENCY_THRESHOLD
+          ? 'teams'
+          : 'applications',
+      );
+      setGraphEntryRevision((current) => current + 1);
       session.showTransientMessage(`Imported ${file.name}.`);
       setView('graph');
     } catch (error) {
@@ -82,7 +102,7 @@ export function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
+        <div className="brand" aria-label="Conwaze">
           <div className="brand-mark" aria-hidden="true">
             <span />
             <span />
@@ -133,7 +153,7 @@ export function App() {
               className="text-button danger"
               onClick={unloadCurrent}
             >
-              Unload current landscape
+              Unload landscape
             </button>
           )}
           <button
@@ -142,10 +162,10 @@ export function App() {
             onClick={chooseImport}
             disabled={importing}
           >
-            {importing ? 'Validating…' : 'Import JSON'}
+            {importing ? 'Validating…' : 'Import landscape'}
           </button>
           <button type="button" onClick={exportCurrent} disabled={!exportable}>
-            Export JSON
+            Export landscape
           </button>
         </div>
       </header>
@@ -199,7 +219,11 @@ export function App() {
               setView('data');
             }}
             onImport={chooseImport}
-            onOpenGraph={() => setView('graph')}
+            onOpenGraph={() => {
+              setGraphEntryLevel('applications');
+              setGraphEntryRevision((current) => current + 1);
+              setView('graph');
+            }}
           />
         ) : view === 'data' ? (
           <>
@@ -298,7 +322,7 @@ export function App() {
                 )}
                 {dataStep === 'dependencies' && exportable && (
                   <button type="button" onClick={() => setView('graph')}>
-                    View Graph →
+                    View graph →
                   </button>
                 )}
               </div>
@@ -306,7 +330,9 @@ export function App() {
           </>
         ) : (
           <ApplicationGraph
+            key={graphEntryRevision}
             document={session.document}
+            initialLevel={graphEntryLevel}
             onOpenLandscape={() => {
               setDataStep('teams');
               setView('data');
@@ -343,17 +369,6 @@ function Home({
   return (
     <section className="home" aria-labelledby="home-title">
       <div className="home-intro">
-        <div className="home-brand" aria-label="Conwaze">
-          <div className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div>
-            <strong>Conwaze</strong>
-            <small>Navigate software and team boundaries</small>
-          </div>
-        </div>
         <h1 id="home-title">See how your software landscape communicates</h1>
         <p>
           Conwaze maps applications, dependencies, and team ownership so you can
@@ -372,13 +387,14 @@ function Home({
         <article>
           <b>2</b>
           <h2>Visualize</h2>
-          <p>Explore ownership and communication in an interactive graph.</p>
+          <p>Navigate application communication and team ownership visually.</p>
         </article>
         <article>
           <b>3</b>
-          <h2>Restructure</h2>
+          <span className="capability-status">Coming soon</span>
+          <h2>Explore</h2>
           <p>
-            Compare the current organization with optimized team boundaries.
+            Later, compare possible team boundaries using cohesion and coupling.
           </p>
         </article>
       </div>
@@ -393,7 +409,7 @@ function Home({
           </button>
         )}
         <button type="button" onClick={onImport}>
-          Import JSON
+          Import landscape
         </button>
       </div>
       <p className="stateless-note">

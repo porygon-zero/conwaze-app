@@ -8,7 +8,7 @@ docker compose up --build
 
 Open `http://127.0.0.1:8080` in the latest desktop Firefox.
 
-Conwaze opens on **Home** for a new empty session. Home explains the product and offers equally prominent **Create a landscape** and **Import JSON** actions. Import and Export also remain visible in the header on every view; Export is disabled until the landscape is exportable. A successful import opens Graph automatically.
+Conwaze opens on **Home** for a new empty session. Home explains the Describe → Visualize → Explore journey and clearly marks Explore as coming soon. It offers primary **Create a landscape** and secondary **Import landscape** actions. **Import landscape** and **Export landscape** remain visible in the header on every view; export is disabled until the landscape is exportable. A successful import opens Graph automatically.
 
 Conwaze does not persist landscapes. Complete import candidates are sent to the local Docker backend for validation; in this supplied setup they do not leave the computer. Export JSON if you want to revisit a landscape later. The application confirms that a download started but does not track export state or claim that the browser saved the file.
 
@@ -24,12 +24,12 @@ Use **Continue** or the step tabs to move between steps. Each table and its rela
 
 Deleting an application asks for confirmation and removes all its dependency records. A team cannot be deleted while it owns applications.
 
-**Unload current landscape** appears to the left of Import and Export when the session contains data. It asks for confirmation, discards the complete in-memory landscape, and returns Home. Export first if you may need the work again.
+**Unload landscape** appears with the import and export actions when the session contains data. It asks for confirmation, discards the complete in-memory landscape, and returns Home. Export first if you may need the work again.
 
 ## Import and export
 
-- **Import JSON** validates the complete file before replacing the current landscape and opens the Graph view after success. Its success notification disappears after five seconds.
-- **Export JSON** starts a download of the complete unfiltered landscape in a human-readable format. Its notification disappears after five seconds and does not claim that the browser completed the save.
+- **Import landscape** accepts the documented JSON format, validates the complete file before replacing the current landscape, and opens Graph after success. When the session already contains data, Conwaze asks for confirmation before opening the file chooser because replacement discards unexported in-memory work. Its success notification disappears after five seconds.
+- **Export landscape** starts a JSON download of the complete unfiltered landscape in a human-readable format. Its notification disappears after five seconds and does not claim that the browser completed the save.
 - Import errors and other error messages remain until dismissed or corrected.
 - Use `examples/fictional-microservices.json` for a compact demonstration. Use `examples/complex-enterprise-landscape.json` to explore 10 uneven teams, 50 applications, 300 dependencies, prominent hubs, lightly connected applications, and an isolated experiment.
 
@@ -37,7 +37,7 @@ Deleting an application asks for confirmation and removes all its dependency rec
 
 Use the top navigation to switch between **Home**, **Data**, and **Graph**. Graph remains available when empty and points back to Data for modelling. Every application is an equal-size circle colored by its AS-IS owning team; long names are ellipsized on the node and complete in the hover summary. The overlay legend identifies team colors.
 
-When Graph is empty, it explains the required teams, applications, and directed dependencies without requiring vertical scrolling. The equally prominent **Create a landscape** and **Import JSON** actions match Home; creation opens Data at Teams and import opens the file chooser directly.
+When Graph is empty, it explains the required teams, applications, and directed dependencies without requiring vertical scrolling. **Create a landscape** and **Import landscape** match Home; creation opens Data at Teams and empty-session import opens the file chooser directly.
 
 An arrow follows the recorded dependency direction from source to target. Its gradient is deliberately reversed: the target team's color appears near the source, while the source team's color appears at the target arrowhead. Routes automatically avoid unrelated application nodes whenever possible. Hover an application to emphasize it, its directly connected applications, and all inbound/outbound dependencies while the rest of the graph dims; its complete name, ownership, description, and counts remain in the summary. Hover a dependency to emphasize that route, fade the others, and show its name, direction, protocol, description, and optional frequency.
 
@@ -53,7 +53,9 @@ Node positions are automatic and cannot be edited. Conwaze selects a determinist
 
 ## Explore the team graph
 
-Use the **Applications / Teams** selector beside the **AS-IS** badge to change perspective. The team graph includes every team, including teams with no applications. Each circular node shows the team name and application count; its area grows in proportion to the number of applications while retaining a readable minimum size. Changing perspective calculates its deterministic layout and fits it automatically.
+Use the **Applications / Teams** selector beside the **AS-IS** badge to change perspective. Imports with at least 200 dependency records start at Teams to provide a more legible organizational overview; smaller imports and manually modelled landscapes start at Applications. The team graph includes every team, including teams with no applications. Each circular node shows the team name and application count; its area grows in proportion to the number of applications while retaining a readable minimum size. Changing perspective calculates its deterministic layout and fits it automatically.
+
+At 200% Firefox zoom, Conwaze reflows its supported desktop interface and keeps global actions, forms, and graph controls reachable. Wide Data tables scroll inside their table area rather than widening the complete page. Keyboard focus uses a consistent visible ring. Graph objects and hover summaries remain pointer-oriented; persistent details, keyboard graph traversal, and a synchronized nonvisual graph representation are planned accessibility work, not delivered in this increment.
 
 Each directed edge aggregates all dependency records from applications owned by its source team to applications owned by its target team. Opposite directions remain separate, parallel dependencies count separately, and edge thickness grows with the number of records. Internal dependencies do not create self-loops. Hover a team to focus its inbound/outbound neighborhood and see its applications, cross-team inbound and outbound counts, and internal-dependency count. Hover an aggregated edge to see its dependency total and protocol breakdown. The reversed endpoint-color gradient has the same meaning as in the application graph.
 

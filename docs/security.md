@@ -59,6 +59,21 @@ Self-verified on 2026-07-21:
 - Production responses retain same-origin CSP including `worker-src 'self'`, `nosniff`, no-referrer, frame restrictions, and disabled camera/geolocation/microphone permissions.
 - Dedicated Python and container-image CVE scanners remain the previously accepted local residual risk.
 
+## Increment 4 security scope
+
+Increment 4 changes presentation, import-replacement confirmation, and the initial graph perspective for dense validated imports. Confirmation occurs before file selection and sends no additional data. The 200-dependency threshold reads only the validated in-memory dependency count. Responsive styles, focus indicators, task-led labels, and Conway Navigator visual treatment introduce no external font, image, script, dependency, storage, logging, telemetry, API, schema, or trust-boundary change. Landscape values remain React-escaped text or Cytoscape data.
+
+## Increment 4 security gate
+
+Self-verified on 2026-07-21:
+
+- Frontend and Playwright npm audits reported zero known vulnerabilities; Python `pip check` reported no broken requirements.
+- Credential/private-key pattern checks found no matches, and no raw HTML, dynamic code execution, or external asset path was introduced.
+- Effective Compose configuration retains loopback-only exposure, the private API network, read-only filesystems, dropped capabilities, `no-new-privileges`, and bounded temporary storage.
+- Production responses retain same-origin CSP including `worker-src 'self'`, `nosniff`, no-referrer, frame restrictions, and disabled camera/geolocation/microphone permissions.
+- The complete production Firefox journeys cover confirmed replacement, compact/dense entry behavior, zoom reflow, focus visibility, import/export, unload, and graph interactions without changing the backend contract.
+- Dedicated Python and container-image CVE scanners remain the previously accepted local residual risk.
+
 ## Residual risks and future gates
 
 - Local malware or another process running as the same user can potentially access browser memory or exported files; this is outside the web application trust boundary.
