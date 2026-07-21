@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.8
+**Version:** 1.9
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -192,7 +192,8 @@ As a user of a stateless application, I want clear and truthful data-handling gu
 
 Acceptance criteria:
 
-- Home states that landscape data exists only in the current browser session and that JSON export is required to revisit it later.
+- Home states truthfully that the canonical landscape is held in browser memory and not persisted, that complete import candidates are sent to the local Docker validation backend, and that this traffic does not leave the computer in the supplied local deployment.
+- Home states that JSON export is required to revisit the landscape later.
 - Conwaze does not track whether the current document has been exported, show clean/dirty status, or install a close/refresh warning.
 - Conwaze does not claim to know whether a browser download was saved.
 
@@ -630,6 +631,11 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 - Domain/subdomain naming and annotation.
 - Additional desktop browsers and accessibility targets.
 - Direct graph editing and richer analysis/reporting.
+- Privacy-preserving hosted analysis: evaluate browser-only processing and anonymized or pseudonymized graph snapshots before sending landscape data to a hosted backend; explicitly disclose any transmission and residual re-identification risk.
+- Semantic product versioning displayed in the UI instead of increment numbers.
+- Alphabetically ordered, type-to-filter Teams, Applications, and Dependencies tables.
+- Miro-style graph navigation with wheel zoom and middle-button drag pan.
+- Product tagline refinement using the Conway/Waze navigation metaphor.
 
 ## 12. Risks and Assumptions
 
@@ -682,3 +688,4 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 1.6 | Product Owner / maintainer | Governance clarification | 2026-07-20 | Recorded MIT licensing under porygon-zero and the boundary that Conwaze is personally maintained and not accepting external contributions. |
 | 1.7 | Product Owner / sponsor | Increment 3 discovery | 2026-07-21 | Refined AS-IS team visualization: circular area-scaled nodes including empty teams, labels with counts, internal-count hover, neighborhood focus, automatic fit, and deferred edge labels. |
 | 1.8 | Product Owner | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed the approved team projection in the product, including wrapped full-name/count labels, aggregation and hover metrics, empty teams, deterministic switching, and unchanged data contract. |
+| 1.9 | Product Owner / sponsor | Increment 3 privacy UAT correction | 2026-07-21 | Removed the false browser-only claim, disclosed full-document transmission to the local validation backend, and backlogged privacy-preserving hosted analysis plus remaining UAT findings. |

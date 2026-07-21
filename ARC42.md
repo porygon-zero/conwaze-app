@@ -1,9 +1,9 @@
 # Conwaze — arc42 Solution Design
 
 **Status:** Approved baseline
-**Version:** 1.7
+**Version:** 1.8
 **Date:** 2026-07-20
-**Requirements baseline:** [REQ42.md](REQ42.md), version 1.8
+**Requirements baseline:** [REQ42.md](REQ42.md), version 1.9
 **Architecture owner:** Solution Architect
 
 This document follows the twelve-section arc42 structure. It proposes a design; it does not authorize implementation until the stakeholder approves it.
@@ -517,6 +517,8 @@ flowchart TB
 
 The web and API images remain separable. A future host can run both behind managed TLS. Multi-user hosting is not achieved merely by deploying these images: it requires authentication, tenant isolation, persistent job infrastructure, quotas, CSRF/rate controls, and a revised threat model. Those changes require a new architecture decision.
 
+The current import path sends the complete landscape candidate to the API for authoritative validation. In local Docker this remains on the user's computer; hosting the same API would transmit commercially sensitive architecture data off-device. A hosted-design ADR must therefore evaluate browser-only validation/optimization and explicit anonymization or pseudonymization of graph snapshots, including residual structural re-identification risk, before retaining this data path.
+
 ## 8. Crosscutting Concepts
 
 ### 8.1 Canonical domain state
@@ -927,6 +929,7 @@ If a spike invalidates a major decision, update this document and return it for 
 | 1.5 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added renderer-local application-neighborhood focus classes without changing the graph projection or domain model. |
 | 1.6 | Product Owner / solution architect | Increment 3 design | 2026-07-21 | Defined the deterministic one-pass AS-IS team projection, area-based node geometry, ordered aggregation/protocol summaries, renderer reuse boundary, and perspective-switch lifecycle. |
 | 1.7 | Solution architect / developer | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed separate pure projections over a shared renderer, dimension-aware worker layout, per-node route clearance, deterministic team IDs/metrics, and unchanged backend/deployment boundaries. |
+| 1.8 | Product Owner / solution architect | Privacy wording and hosted backlog | 2026-07-21 | Clarified that full import candidates reach the local validation API and made privacy-preserving or anonymized hosted processing an explicit future architecture decision. |
 
 ## Reference Documentation
 

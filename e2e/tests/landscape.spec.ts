@@ -179,6 +179,10 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText(/Conwaze is stateless/)).toBeVisible();
   await expect(
+    page.getByText(/Imports are sent to the local Docker backend/),
+  ).toBeVisible();
+  await expect(page.getByText(/they do not leave this computer/)).toBeVisible();
+  await expect(
     page.getByRole("button", { name: "Create a landscape" }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "Import JSON" })).toBeVisible();

@@ -19,6 +19,13 @@ describe('Conwaze app', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/conwaze is stateless/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/imports are sent to the local docker backend/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/do not leave this computer/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/stays only in this browser/i),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute(
       'aria-current',
       'page',

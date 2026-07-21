@@ -353,8 +353,10 @@ function Home({
         </button>
       </div>
       <p className="stateless-note">
-        <strong>Conwaze is stateless.</strong> Your data stays only in this
-        browser session. Export JSON if you want to revisit the landscape later;
+        <strong>Conwaze is stateless.</strong> Your landscape is kept in browser
+        memory and is not persisted. Imports are sent to the local Docker
+        backend for validation; in this local setup, they do not leave this
+        computer. Export JSON if you want to revisit the landscape later;
         Conwaze cannot verify that your browser saved a download.
       </p>
     </section>

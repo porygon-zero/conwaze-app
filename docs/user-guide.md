@@ -10,7 +10,7 @@ Open `http://127.0.0.1:8080` in the latest desktop Firefox.
 
 Conwaze opens on **Home** for a new empty session. Home explains the product and offers equally prominent **Create a landscape** and **Import JSON** actions. It remains available in the primary navigation. A successful import opens Graph automatically.
 
-Conwaze is stateless: data remains only in the current browser session. Export JSON if you want to revisit it later. The application confirms that a download started but does not track export state or claim that the browser saved the file.
+Conwaze is stateless: the canonical landscape is held in browser memory and is not persisted. Imported JSON is sent to the Conwaze backend running locally in Docker for validation; in the supplied local setup it does not leave the computer. Export JSON if you want to revisit the landscape later. The application confirms that a download started but does not track export state or claim that the browser saved the file.
 
 ## Model a landscape
 

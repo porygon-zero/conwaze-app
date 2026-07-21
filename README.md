@@ -22,7 +22,7 @@ Docker and Docker Compose are the only host prerequisites.
 docker compose up --build -d
 ```
 
-Open `http://127.0.0.1:8080` in the latest desktop Firefox. Conwaze is currently stateless: data exists only in the browser session, so export JSON if you want to revisit it. Conwaze reports when a download starts but cannot verify where the browser saved it.
+Open `http://127.0.0.1:8080` in the latest desktop Firefox. Conwaze is currently stateless: the canonical landscape is held in browser memory and is not persisted, so export JSON if you want to revisit it. Imported JSON is sent to the local Docker backend for validation; in this supplied local setup it does not leave the computer. Conwaze reports when a download starts but cannot verify where the browser saved it.
 
 For a quick demonstration, import `examples/fictional-microservices.json`. For a richer graph, import `examples/complex-enterprise-landscape.json` (10 uneven teams, 50 applications, and 300 dependencies with both hubs and isolated applications).
 
