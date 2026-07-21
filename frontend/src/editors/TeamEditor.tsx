@@ -18,6 +18,13 @@ interface Props {
 export function TeamEditor({ document, execute }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState('');
+  const [filter, setFilter] = useState('');
+  const normalizedFilter = filter.trim().toLocaleLowerCase();
+  const visibleTeams = [...document.landscape.teams]
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .filter((team) =>
+      team.name.toLocaleLowerCase().startsWith(normalizedFilter),
+    );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -36,15 +43,14 @@ export function TeamEditor({ document, execute }: Props) {
     <section className="panel" aria-labelledby="teams-heading">
       <div className="section-heading">
         <div>
-          <h2 id="teams-heading">Teams</h2>
+          <div className="title-with-help">
+            <h2 id="teams-heading">Teams</h2>
+            <HelpTip label="About team ownership">
+              Every application belongs to exactly one owning team. Ownership
+              determines its color in the graph.
+            </HelpTip>
+          </div>
           <p>Create the teams that own applications.</p>
-        </div>
-        <div className="heading-actions">
-          <HelpTip label="About team ownership">
-            Every application belongs to exactly one owning team. Ownership
-            determines its color in the graph.
-          </HelpTip>
-          <span className="count">{document.landscape.teams.length}</span>
         </div>
       </div>
       {editing && <p className="edit-mode">Editing team: {editing}</p>}
@@ -71,6 +77,22 @@ export function TeamEditor({ document, execute }: Props) {
           </button>
         )}
       </form>
+      <div className="list-filter">
+        <label>
+          Filter teams by name
+          <input
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder="Start typing a team name"
+          />
+        </label>
+        {normalizedFilter && (
+          <span>
+            {visibleTeams.length} of {document.landscape.teams.length}
+          </span>
+        )}
+      </div>
       <div className="table-wrap">
         <table>
           <thead>
@@ -81,12 +103,16 @@ export function TeamEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
-            {document.landscape.teams.length === 0 && (
+            {visibleTeams.length === 0 && (
               <tr className="empty-row">
-                <td colSpan={3}>No teams yet. Add your first team above.</td>
+                <td colSpan={3}>
+                  {document.landscape.teams.length === 0
+                    ? 'No teams yet. Add your first team above.'
+                    : 'No teams match this filter.'}
+                </td>
               </tr>
             )}
-            {document.landscape.teams.map((team) => (
+            {visibleTeams.map((team) => (
               <tr key={team.name}>
                 <td>{team.name}</td>
                 <td>{ownedApplicationCount(document, team)}</td>

@@ -37,6 +37,8 @@ The visualization adapter lives under `frontend/src/visualization`. `application
 
 Home/Data/Graph navigation and the Data workflow are presentation state in `App.tsx`: all three editors retain canonical document state while only the selected Teams, Applications, or Dependencies editor is mounted. A new empty session opens Home; valid import replaces the in-memory document and opens Graph. `useLandscapeSession` deliberately has no dirty/export baseline or unload interception. Use transient five-second messages only for successful events and persistent messages for errors. `HelpTip.tsx` supplies pointer-hover and keyboard-focus help without interpreting HTML. Dense graph projections carry deterministic parallel-route controls before Cytoscape initialization; do not reintroduce per-edge renderer mutations after dense layout without repeating the performance gate.
 
+`SearchableChooser.tsx` owns the shared team/application relationship-choice behavior: alphabetical case-insensitive prefix matching, ARIA combobox/listbox semantics, Arrow/Enter/Escape keyboard interaction, exact canonical values, and invalid-free-text cleanup. Keep small fixed catalogues such as protocol and frequency unit as native selects. Unload is an explicit confirmed session reset, not browser unload interception or export-state tracking.
+
 Run the 200-application/2,000-dependency Firefox performance gate in isolation. Do not execute builds, audits, or other CPU-intensive containers concurrently; shared-host contention invalidates comparison with the recorded reference-machine threshold.
 
 ## Engineering conventions

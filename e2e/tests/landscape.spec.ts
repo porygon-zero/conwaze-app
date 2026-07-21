@@ -1,4 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function chooseOption(page: Page, label: string, value: string) {
+  const chooser = page.getByRole("combobox", { name: label });
+  await chooser.fill(value);
+  await page.getByRole("option", { name: value, exact: true }).click();
+}
 
 test("models teams, applications, and a directed dependency", async ({
   page,
@@ -14,27 +20,37 @@ test("models teams, applications, and a directed dependency", async ({
   await page.getByRole("button", { name: "Add team" }).click();
 
   await page.getByRole("tab", { name: /Applications/ }).click();
+  const applicationFieldTops = await Promise.all(
+    ["Application name", "Owning team", "Description (optional)"].map(
+      async (label) => (await page.getByLabel(label).boundingBox())?.y,
+    ),
+  );
+  expect(Math.max(...(applicationFieldTops as number[]))).toBeLessThanOrEqual(
+    Math.min(...(applicationFieldTops as number[])) + 2,
+  );
   await page.getByLabel("Application name").fill("Checkout");
-  await page.getByLabel("Owning team").selectOption("Experience");
+  await chooseOption(page, "Owning team", "Experience");
   await page.getByLabel("Description (optional)").fill("Customer checkout");
   await page.getByRole("button", { name: "Add application" }).click();
 
   await page.getByLabel("Application name").fill("Ledger");
-  await page.getByLabel("Owning team").selectOption("Payments");
+  await chooseOption(page, "Owning team", "Payments");
   await page.getByRole("button", { name: "Add application" }).click();
 
   await page.getByRole("tab", { name: /Dependencies/ }).click();
+  await expect(
+    page.getByRole("group", { name: /Frequency.*optional/ }),
+  ).toBeVisible();
 
   await page.getByLabel("Dependency name").fill("Submit payment");
-  await page.getByLabel("Source").selectOption("Checkout");
-  await page.getByLabel("Target").selectOption("Ledger");
+  await chooseOption(page, "Source", "Checkout");
+  await chooseOption(page, "Target", "Ledger");
   await page.getByLabel("Protocol", { exact: true }).selectOption("HTTP/REST");
-  await page.getByLabel("Frequency (optional)").fill("25");
-  await page
-    .locator(".dependency-form label")
-    .filter({ hasText: "Per" })
-    .locator("select")
-    .selectOption("minute");
+  const frequencyGroup = page.getByRole("group", {
+    name: /Frequency.*optional/,
+  });
+  await frequencyGroup.getByLabel("Value").fill("25");
+  await frequencyGroup.getByLabel("Per time unit").selectOption("minute");
   await page.getByRole("button", { name: "Add dependency" }).click();
 
   await expect(page.getByLabel("Landscape summary")).toContainText("2teams");
@@ -91,6 +107,10 @@ test("imports the complex example with uneven ownership and coupling", async ({
   );
   await expect(applicationGraph).toHaveAttribute("data-node-count", "50");
   await expect(applicationGraph).toHaveAttribute("data-edge-count", "300");
+  await expect(page.locator(".topbar")).toHaveCSS(
+    "background-color",
+    "rgb(255, 255, 255)",
+  );
 
   await page.getByRole("button", { name: "Teams", exact: true }).click();
   const teamGraph = page.getByLabel("AS-IS team graph");
@@ -99,6 +119,15 @@ test("imports the complex example with uneven ownership and coupling", async ({
   });
   await expect(teamGraph).toHaveAttribute("data-node-count", "10");
   await expect(teamGraph).toHaveAttribute("data-edge-count", "58");
+
+  await page.getByRole("button", { name: "Data" }).click();
+  const teamRows = page.locator('section[aria-labelledby="teams-heading"] tbody tr');
+  const teamNames = await teamRows.locator("td:first-child").allTextContents();
+  expect(teamNames).toEqual([...teamNames].sort((left, right) => left.localeCompare(right)));
+  await page.getByLabel("Filter teams by name").fill("plat");
+  await expect(teamRows).toHaveCount(1);
+  await expect(teamRows.first()).toContainText("Platform");
+  await expect(page.getByRole("tab", { name: "Teams" })).toBeVisible();
 });
 
 test("exports an importable JSON round trip", async ({ page }) => {
@@ -133,7 +162,7 @@ test("blocks occupied-team deletion and cascades application dependencies", asyn
 
   const commerceRow = page.getByRole("row", { name: /Commerce 3/ });
   await commerceRow.getByRole("button", { name: "Delete" }).click();
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.getByRole("alert")).toContainText(
     "Team 'Commerce' still owns applications. Reassign them before deleting it.",
   );
 
@@ -160,7 +189,7 @@ test("replaces the in-memory landscape without tracking export status", async ({
   await page.getByRole("button", { name: "Add team" }).click();
 
   const chooserPromise = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Import JSON" }).click();
+  await page.locator(".header-actions").getByRole("button", { name: "Import JSON" }).click();
   const chooser = await chooserPromise;
   await chooser.setFiles("/work/examples/fictional-microservices.json");
   await expect(page.getByRole("status")).toContainText(
@@ -170,6 +199,28 @@ test("replaces the in-memory landscape without tracking export status", async ({
   await expect(page.getByText("Temporary team")).toHaveCount(0);
 });
 
+test("unloads the current landscape after confirmation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Create a landscape" }).click();
+  await page.getByLabel("Team name").fill("Temporary team");
+  await page.getByRole("button", { name: "Add team" }).click();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Unload current landscape" })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "See how your software landscape communicates",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Unload current landscape" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Data" }).click();
+  await expect(page.getByLabel("Landscape summary")).toContainText("0teams");
+});
+
 test("introduces Conwaze on a permanent Home view", async ({ page }) => {
   await page.goto("/");
   await expect(
@@ -177,7 +228,7 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
       name: "See how your software landscape communicates",
     }),
   ).toBeVisible();
-  await expect(page.getByText(/Conwaze is stateless/)).toBeVisible();
+  await expect(page.getByText(/does not persist your landscape/)).toBeVisible();
   await expect(
     page.getByText(/Imports are sent to the local Docker backend/),
   ).toBeVisible();
@@ -185,7 +236,10 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Create a landscape" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Import JSON" })).toBeVisible();
+  await expect(
+    page.locator(".header-actions").getByRole("button", { name: "Import JSON" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Export JSON" })).toBeVisible();
   await page.getByRole("button", { name: "Data" }).click();
   await page.getByRole("button", { name: "Home" }).click();
   await expect(
@@ -196,6 +250,15 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
 test("guides an empty graph back into landscape creation", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Graph" }).click();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollHeight <= window.innerHeight,
+    ),
+  ).toBe(true);
+  await expect(page.getByText("v0.3.0")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Created by porygon-zero" }),
+  ).toBeVisible();
   await expect(page.getByText("Teams that own applications")).toBeVisible();
   await expect(
     page.getByText("Applications assigned to those teams"),
@@ -261,26 +324,32 @@ test("explores the AS-IS application graph and hides its overlays", async ({
     teamFingerprint!,
   );
   const canvas = page.getByTestId("graph-canvas");
+  const [firstNode] = JSON.parse(teamFingerprint!) as [
+    string,
+    { x: number; y: number },
+  ][];
+  const nodeZoom = Number(await canvas.getAttribute("data-zoom"));
+  const nodePanX = Number(await canvas.getAttribute("data-pan-x"));
+  const nodePanY = Number(await canvas.getAttribute("data-pan-y"));
+  const nodeBox = await canvas.boundingBox();
+  expect(nodeBox).not.toBeNull();
+  await page.mouse.click(
+    nodeBox!.x + firstNode[1].x * nodeZoom + nodePanX,
+    nodeBox!.y + firstNode[1].y * nodeZoom + nodePanY,
+  );
+  await expect(canvas).toHaveAttribute("data-viewport-focus", firstNode[0]);
   const initialZoom = await canvas.getAttribute("data-zoom");
-  const initialPanY = await canvas.getAttribute("data-pan-y");
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
   await page.mouse.move(box!.x + 30, box!.y + 160);
-  await page.mouse.wheel(0, 90);
-  await expect(canvas).not.toHaveAttribute("data-pan-y", initialPanY!);
-  await page.keyboard.down("Control");
   await page.mouse.wheel(0, -90);
-  await page.keyboard.up("Control");
   await expect(canvas).not.toHaveAttribute("data-zoom", initialZoom!);
   const panBeforeDrag = await canvas.getAttribute("data-pan-x");
   await page.mouse.move(box!.x + 25, box!.y + 170);
-  await page.mouse.down();
+  await page.mouse.down({ button: "middle" });
   await page.mouse.move(box!.x + 85, box!.y + 170, { steps: 4 });
-  await page.mouse.up();
+  await page.mouse.up({ button: "middle" });
   await expect(canvas).not.toHaveAttribute("data-pan-x", panBeforeDrag!);
-  await page.keyboard.press("Control++");
-  await page.keyboard.press("Control+-");
-  await page.keyboard.press("Control+0");
   await page.getByRole("button", { name: "Hide controls" }).click();
   await expect(page.getByLabel("Graph controls")).toHaveCount(0);
   await page.getByRole("button", { name: "Show controls" }).click();

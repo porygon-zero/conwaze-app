@@ -1,12 +1,12 @@
 # Conwaze — Increment 3 Plan
 
-**Status:** Ready for sponsor acceptance
-**Version:** 0.3
+**Status:** Sponsor feedback in implementation
+**Version:** 0.4
 **Owner:** Product Owner
 **Date:** 2026-07-21
 **Working title:** AS-IS team coupling graph
 
-**Lifecycle state:** VALIDATE
+**Lifecycle state:** IMPLEMENT
 **Change class:** Standard — a new user-facing graph projection, interaction mode, derived metrics, responsive geometry, and performance/regression surface.
 **Authorization source:** Sponsor approved the AS-IS team-graph scope and the UX decisions recorded below on 2026-07-21. Implementation begins only after approval of this consolidated plan and architecture design.
 **Implementation readiness:** Ready. The sponsor approved the consolidated requirements, UX, and architecture design on 2026-07-21; no unresolved behavior-defining decision remains.
@@ -37,11 +37,16 @@ The team projection should reveal organizational communication patterns that are
 - Team hover emphasizes the hovered team, directly connected teams, and all inbound/outbound aggregated edges while dimming the rest.
 - Aggregated-edge hover emphasizes that edge and fades other aggregated edges.
 - Preserve deterministic layout, zoom, pan, fit, hide/show controls, legend, shortcuts, and tooltip behavior.
+- Show the semantic product version rather than the delivery-increment number.
+- Replace browser-only/local privacy claims with accurate non-persistence and backend-validation guidance.
+- Sort Data tables and selectors alphabetically and add case-insensitive name-prefix filters to each table.
+- Make the mouse wheel zoom at the pointer, add middle-button drag panning, and restore Firefox ownership of page-zoom keyboard shortcuts.
+- Replace the header slogan with **Navigate software and team boundaries**.
 
 ## Explicit Exclusions
 
 - TO-BE arrangements, proposal controls, and optimization.
-- Team or protocol filters and graph search.
+- Team or protocol filters and graph search; Data-table prefix filtering is included.
 - Persistent labels on aggregated edges.
 - Frequency-weighted aggregation or optimization.
 - Click-through or pinned detail panels.
@@ -168,7 +173,14 @@ Deployment topology is unchanged. Deployment responsibility verifies a productio
 - Self-verified UX inspection in production Firefox found and corrected a stale Increment 2 footer and an ellipsized long team label. The final view shows wrapped full team names, proportional nodes, directional edges, and the approved hover summary/focus behavior.
 - Sponsor UAT found inconsistent Home/empty-Graph entry actions. The correction standardizes the copy, equal visual priority, width, and spacing for **Create a landscape** and **Import JSON**, with unit and Firefox journey coverage.
 - Sponsor requested a richer UAT dataset. `complex-enterprise-landscape.json` adds 10 teams sized 1–9, 50 applications, and 300 directed dependencies with a 0–29 application-degree range; an end-to-end journey verifies both 50/300 application projection and 10/58 team projection.
-- Sponsor UAT identified a false browser-only privacy claim. Home and all guidance now disclose that full import candidates are sent to the local Docker validation backend while remaining on the computer in the supplied deployment; privacy-preserving/anonymized hosted analysis is explicitly deferred to the backlog.
+- Sponsor testing with larger landscapes confirmed that the team graph was useful and returned five corrective findings: semantic release identity, truthful backend data-flow wording, scalable Data-list navigation, map-like graph gestures without browser-shortcut interception, and revised brand copy. The increment returned from VALIDATE to IMPLEMENT on 2026-07-21; prior verification evidence remains historical and affected gates must be repeated.
+- Product versioning starts at `0.3.0` for Increment 3. Each subsequent accepted increment advances the SemVer minor component while patch releases remain available for corrections within an increment. The footer links **Created by porygon-zero** to the maintainer's GitHub profile.
+- Further sponsor UX feedback adds a confirmed in-app unload action; persistent Home header Import/Export actions; a no-scroll empty Graph viewport; one-row application fields; grouped value-per-unit frequency; field-local contextual help; and keyboard-accessible prefix-searchable relationship comboboxes. These remain browser presentation/session changes with no schema, API, persistence, or deployment impact.
+- Final hierarchy feedback restores vertical centering in the no-scroll empty Graph, changes the Home eyebrow to **Conway's Law, made visible**, gives Target its own direction help, keeps entity-level ownership help beside the Teams heading, and removes duplicate totals from Data tabs and editor headings while retaining the top summary.
+- Node click now animates and centers the one-hop application or team neighborhood so the selected node and its dependencies become the viewport focus without changing canonical data or persistent layout positions.
+- Production Firefox reproduction of the complex graph confirmed that dense hover highlights visually bled against the translucent blurred navigation layer. The header is now an opaque isolated stacking surface so canvas routes and clipped boundary nodes cannot appear through it.
+- Correction verification is self-verified: the production build, Prettier, ESLint, strict TypeScript, 31 frontend tests across 9 files, and 5 backend tests pass. Firefox verifies semantic/product copy, the 50-application alphabetical prefix-filter workflow, wheel zoom, middle-button pan, and the existing application/team interactions. The full Firefox run passed 9 journeys before a fixture-name assertion correction; focused reruns of that corrected journey and graph interactions pass.
+- The required isolated 200-application/2,000-dependency performance gate remains blocking on this host: the latest full Firefox run measured 3.95 seconds against the two-second target. The test and target were not weakened. Increment 3 remains in IMPLEMENT until the performance result is resolved or the sponsor explicitly revises the quality requirement with supporting evidence.
 - Self-verified security checks report zero frontend and Playwright npm vulnerabilities, no broken Python requirements, no credential/private-key pattern matches, unchanged loopback/private-network/read-only/capability-drop hardening, and the expected CSP and browser security headers.
 - JSON schema/format, fixtures, backend/API contract, deployment topology, and licensing/governance were reviewed unchanged because the perspective is derived presentation state.
 
@@ -191,3 +203,4 @@ Deployment topology is unchanged. Deployment responsibility verifies a productio
 | 0.1 | Sponsor | Pending consolidated design approval | 2026-07-21 | Scope and individual UX decisions approved one at a time; consolidated increment plan and architecture await review. |
 | 0.2 | Sponsor | Approved for implementation | 2026-07-21 | Approved the consolidated Increment 3 requirements, UX design, architecture, risk plan, gates, and user acceptance test. |
 | 0.3 | Product Owner / delivery loop | Ready for sponsor acceptance | 2026-07-21 | Implementation, automated gates, security review, documentation reconciliation, and production Firefox UX review passed; sponsor UAT remains. |
+| 0.4 | Sponsor / Product Owner | Feedback returned to implementation | 2026-07-21 | Larger-landscape testing confirmed value and requested semantic version display, corrected data-handling claims, alphabetical prefix-filterable Data lists, revised graph gestures, and new brand copy. |

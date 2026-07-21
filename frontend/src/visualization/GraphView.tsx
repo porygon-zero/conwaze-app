@@ -222,6 +222,14 @@ export function ApplicationGraph({
       containerRef.current?.removeAttribute('data-focused-edge');
       hideTooltip();
     });
+    cy.on('tap', 'node', (event) => {
+      const node = event.target;
+      containerRef.current?.setAttribute('data-viewport-focus', node.id());
+      cy.animate({
+        fit: { eles: node.closedNeighborhood(), padding: 90 },
+        duration: 350,
+      });
+    });
     cy.on('pan zoom', () => {
       hideTooltip();
       exposeViewport();
@@ -313,46 +321,54 @@ export function ApplicationGraph({
     const container = containerRef.current;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      if (event.ctrlKey || event.metaKey) {
-        const rect = container.getBoundingClientRect();
-        cy.zoom({
-          level: clampZoom(cy.zoom() * (event.deltaY < 0 ? 1.12 : 0.89)),
-          renderedPosition: {
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
-          },
-        });
-      } else cy.panBy({ x: -event.deltaX, y: -event.deltaY });
+      const rect = container.getBoundingClientRect();
+      cy.zoom({
+        level: clampZoom(cy.zoom() * (event.deltaY < 0 ? 1.12 : 0.89)),
+        renderedPosition: {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        },
+      });
+    };
+    let middleDrag: { x: number; y: number } | null = null;
+    const onMouseDown = (event: MouseEvent) => {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      middleDrag = { x: event.clientX, y: event.clientY };
+    };
+    const onMouseMove = (event: MouseEvent) => {
+      if (!middleDrag) return;
+      cy.panBy({
+        x: event.clientX - middleDrag.x,
+        y: event.clientY - middleDrag.y,
+      });
+      middleDrag = { x: event.clientX, y: event.clientY };
+    };
+    const onMouseUp = (event: MouseEvent) => {
+      if (event.button === 1) middleDrag = null;
+    };
+    const preventAuxClick = (event: MouseEvent) => {
+      if (event.button === 1) event.preventDefault();
     };
     container.addEventListener('wheel', onWheel, { passive: false });
+    container.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    container.addEventListener('auxclick', preventAuxClick);
 
     return () => {
       tokenRef.current += 1;
       cancelAnimationFrame(statusFrame);
       container.removeEventListener('wheel', onWheel);
+      container.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      container.removeEventListener('auxclick', preventAuxClick);
       worker.terminate();
       cy.destroy();
       cyRef.current = null;
     };
   }, [hasTeams, level, projection.elements]);
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey)) return;
-      if (event.key === '+' || event.key === '=') {
-        event.preventDefault();
-        zoomBy(1.2);
-      } else if (event.key === '-') {
-        event.preventDefault();
-        zoomBy(0.83);
-      } else if (event.key === '0') {
-        event.preventDefault();
-        fit();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   if (!hasTeams) {
     return (

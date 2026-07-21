@@ -2,9 +2,9 @@
 
 ## Increment 1 threat model
 
-Conwaze is a single-user, stateless, local application. The browser holds landscape data in memory and sends import candidates only to the local validation API. The web gateway is the sole host-exposed service and binds to `127.0.0.1`; the API is reachable only on the private Compose network. There is no authentication because remote or multi-user exposure is outside the approved architecture.
+Increment 1 delivered a single-user, non-persistent local deployment. The browser holds working landscape data in memory and sends import candidates to the validation API. In the current Compose topology, the web gateway is the sole host-exposed service and binds to `127.0.0.1`; the API is reachable only on the private Compose network. There is no authentication because remote or multi-user exposure has not yet been implemented.
 
-Landscape names, descriptions, ownership, and dependency details may be commercially sensitive. Treat exported JSON as confidential architecture information. On import, the complete candidate document is transmitted to the local validation API inside the Docker deployment. Conwaze does not persist it, transmit it to an external service in the supplied local setup, or include request bodies in application logs.
+Landscape names, descriptions, ownership, and dependency details may be commercially sensitive. Treat exported JSON as confidential architecture information. Conwaze does not persist landscapes or include request bodies in application logs. The backend receives complete import candidates for validation and is expected to receive optimization snapshots in a later increment. In the current Compose deployment that backend is local; a hosted deployment would transmit this data to the hosting environment and requires the future gate below.
 
 ## Controls
 
@@ -64,5 +64,6 @@ Self-verified on 2026-07-21:
 - Local malware or another process running as the same user can potentially access browser memory or exported files; this is outside the web application trust boundary.
 - Exported JSON protection is the user’s responsibility after download.
 - A hosted or multi-user deployment requires a new threat model covering TLS, authentication, authorization, tenant isolation, CSRF, rate limiting, persistent data, secret management, audit logging, monitoring, and incident response.
-- Before hosted analysis is designed, evaluate browser-only processing and explicit anonymization/pseudonymization of graph snapshots so application names, descriptions, endpoint details, and other identifying metadata are not sent by default. Document residual re-identification risk and obtain informed user consent for any transmission.
+- Product copy must describe the active deployment and actual backend data flow; local processing must not be presented as a permanent privacy guarantee.
+- Before hosted analysis is designed, evaluate browser-only processing and explicit anonymization or pseudonymization so identifying landscape metadata is not transmitted by default; document residual re-identification risk and obtain informed user consent for any transmission.
 - Add automated Python and container-image CVE scanning when CI is introduced. Blocking severity and exception/expiry policy must be agreed before hosted deployment.

@@ -213,6 +213,10 @@ If cancelled during any phase, the most recent feasible incumbent is retained as
 - Protocol filters recalculate the aggregated graph; team filters remove nodes and incident edges.
 - Search changes viewport/highlight only and never changes the graph projection.
 - Manual Data navigation is ephemeral presentation state: Teams, Applications, and Dependencies are freely selectable steps over the same canonical Landscape aggregate. Switching steps never mutates or filters domain data.
+- Data tables and related selectors derive alphabetically sorted presentation views. Each table applies a local case-insensitive name-prefix filter; these views never reorder, filter, or serialize canonical landscape state.
+- Relationship choices use one shared ARIA combobox adapter with input focus, prefix-filtered listbox options, active-option keyboard navigation, exact canonical selection, and invalid-free-text cleanup. Protocol and frequency-unit catalogues remain native selects.
+- Unload is an explicit confirmed browser-session command that atomically replaces canonical state with an empty Landscape and clears presentation errors before returning Home; it adds no persistence or export-status tracking.
+- Unmodified mouse-wheel input zooms the graph at the pointer. Empty-canvas primary drag and explicit middle-button drag pan; Conwaze does not install global handlers for Firefox page-zoom shortcuts.
 - Dense projections receive deterministic parallel-route controls before Cytoscape initialization; post-layout obstacle mutation is limited to ordinary graphs to avoid thousands of unnecessary renderer lookups.
 - The two-second browser fitness function runs in isolation on the recorded reference host; concurrent builds or CPU-intensive containers invalidate the measurement.
 
@@ -517,8 +521,6 @@ flowchart TB
 
 The web and API images remain separable. A future host can run both behind managed TLS. Multi-user hosting is not achieved merely by deploying these images: it requires authentication, tenant isolation, persistent job infrastructure, quotas, CSRF/rate controls, and a revised threat model. Those changes require a new architecture decision.
 
-The current import path sends the complete landscape candidate to the API for authoritative validation. In local Docker this remains on the user's computer; hosting the same API would transmit commercially sensitive architecture data off-device. A hosted-design ADR must therefore evaluate browser-only validation/optimization and explicit anonymization or pseudonymization of graph snapshots, including residual structural re-identification risk, before retaining this data path.
-
 ## 8. Crosscutting Concepts
 
 ### 8.1 Canonical domain state
@@ -580,12 +582,13 @@ Determinism is enforced at boundaries:
 ### 8.7 Security and privacy
 
 - Default loopback binding limits exposure.
-- No runtime internet requests, CDNs, cookies, accounts, or telemetry.
+- The current Compose deployment makes no runtime internet requests and uses no CDNs, cookies, accounts, or telemetry. This is deployment-specific, not a permanent hosted-product guarantee.
 - Strict Content Security Policy permits bundled resources only.
 - JSON upload has configurable byte/item/depth limits before expensive validation.
 - Increment 1 configures a 1 MiB gateway body limit and a short body timeout; schema item/string bounds limit validated landscape structures.
 - Text is rendered as text, never injected as HTML.
 - API validates all snapshots independently and does not trust browser-calculated costs or statuses.
+- Complete import candidates cross the browser/API boundary for validation; optimization snapshots will cross the same boundary. Public hosting therefore creates a materially different privacy and security context that requires a new architecture decision and threat model before deployment.
 - Nginx and API add secure headers appropriate to local HTTP operation.
 - Dependency and container vulnerability scanning is part of CI when networked CI is later available, but runtime remains offline.
 
@@ -929,7 +932,7 @@ If a spike invalidates a major decision, update this document and return it for 
 | 1.5 | Product Owner / solution architect | Reconciled sponsor feedback | 2026-07-20 | Added renderer-local application-neighborhood focus classes without changing the graph projection or domain model. |
 | 1.6 | Product Owner / solution architect | Increment 3 design | 2026-07-21 | Defined the deterministic one-pass AS-IS team projection, area-based node geometry, ordered aggregation/protocol summaries, renderer reuse boundary, and perspective-switch lifecycle. |
 | 1.7 | Solution architect / developer | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed separate pure projections over a shared renderer, dimension-aware worker layout, per-node route clearance, deterministic team IDs/metrics, and unchanged backend/deployment boundaries. |
-| 1.8 | Product Owner / solution architect | Privacy wording and hosted backlog | 2026-07-21 | Clarified that full import candidates reach the local validation API and made privacy-preserving or anonymized hosted processing an explicit future architecture decision. |
+| 1.8 | Product Owner / solution architect | Increment 3 UAT correction | 2026-07-21 | Added presentation-only Data sorting/filtering, map-like viewport gestures, semantic build-version display, and truthful backend-boundary wording without changing canonical data, API, schema, or deployment topology. |
 
 ## Reference Documentation
 
