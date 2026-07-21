@@ -40,7 +40,7 @@ def valid_document() -> dict:
 def test_health() -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "version": "0.3.0"}
+    assert response.json() == {"status": "healthy", "version": "0.4.0"}
 
 
 def test_valid_landscape_is_returned() -> None:

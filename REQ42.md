@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.9
+**Version:** 1.11
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -9,7 +9,7 @@
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 3 — AS-IS team coupling graph accepted and complete; see [INCREMENT-03.md](INCREMENT-03.md). The next increment has not yet been approved.
+**Current increment:** Increment 4 — product experience and brand refinement accepted, with Git handoff pending; see [INCREMENT-04.md](INCREMENT-04.md). The corrected product and local gates are accepted; commit, hosted CI, and pull-request evidence are not yet recorded.
 
 ## 1. Business Goals
 
@@ -171,6 +171,7 @@ Acceptance criteria:
 
 - The schema is documented and explicitly versioned.
 - Import validates the complete file before changing current state.
+- Import into a non-empty session asks for confirmation before opening the file chooser and warns that unexported in-memory work will be replaced; cancellation preserves the current landscape.
 - If any validation fails, the entire import is rejected, the existing state is preserved, and all detectable validation errors are listed clearly.
 - A valid file restores applications, teams, dependencies, AS-IS, TO-BE, clustering parameters, and optimization status.
 - A successful import notification disappears automatically after five seconds; import errors remain until dismissed or corrected.
@@ -219,16 +220,19 @@ Acceptance criteria:
 - Dependency hover shows name, source, target, protocol, description, and frequency.
 - Home, Data, and Graph are separate top-level views; all remain directly accessible.
 - A new empty session opens Home. A valid imported session opens Graph automatically.
-- Home explains Conwaze's purpose and the Describe → Visualize → Restructure journey.
-- Home offers equally prominent **Create a landscape** and **Import JSON** actions. When the current session already contains a landscape, the create action becomes **Open current Graph**.
-- Import and Export remain visible in the header on Home, Data, and Graph. Home also retains its prominent onboarding Import action.
-- Empty Graph explains that teams, applications, and directed dependencies create the visualization, and offers equally prominent **Create a landscape** and **Import JSON** actions matching Home; creation opens Data at Teams.
+- Home explains the Describe → Visualize → Explore journey and labels Explore as coming soon rather than currently available.
+- Home offers primary **Create a landscape** and secondary **Import landscape** actions. When the current session already contains a landscape, the create action becomes **Open current Graph**.
+- **Import landscape** and **Export landscape** remain visible in the header on Home, Data, and Graph. JSON remains identified in format guidance. Home also retains its onboarding import action.
+- Empty Graph explains that teams, applications, and directed dependencies create the visualization, and offers **Create a landscape** and **Import landscape** actions matching Home; creation opens Data at Teams.
 - Empty Graph fits between the header and footer without requiring vertical scrolling at the supported desktop viewport.
 - Successful import opens Graph automatically, while manual modelling does not force a view change.
 - The graph initially fits its contents and maximizes available viewport space.
+- A successfully imported landscape with at least 200 dependency records initially opens at Teams; smaller imports and manually modelled landscapes initially open at Applications. Both perspectives remain immediately available.
 - Empty-canvas drag and middle-button drag pan; mouse-wheel scrolling zooms at the pointer.
 - Conwaze does not intercept Firefox's `Cmd/Ctrl +`, `Cmd/Ctrl -`, or `Cmd/Ctrl 0` page-zoom shortcuts.
 - Overlay controls and the team legend can be hidden explicitly and restored through a small visible control.
+- At 200% zoom in the supported desktop Firefox environment, the shell, forms, notices, and graph controls reflow without page-level horizontal scrolling; wide data tables may scroll within their own container.
+- Interactive controls expose a consistent visible keyboard-focus indicator.
 
 #### US-08 — Explore the aggregated team graph
 

@@ -18,10 +18,18 @@ describe('Conwaze app', () => {
         name: /see how your software landscape communicates/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getAllByLabelText('Conwaze')).toHaveLength(1);
+    expect(screen.getByLabelText('Conwaze')).toBeInTheDocument();
     expect(
       screen.getAllByText('Navigate software and team boundaries'),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
+    expect(screen.getByText('Visualize')).toBeInTheDocument();
+    expect(screen.getByText('Explore')).toBeInTheDocument();
+    expect(screen.getByText('Coming soon')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Compare the current organization with optimized team boundaries.',
+      ),
+    ).not.toBeInTheDocument();
     expect(
       screen.getByText(/does not persist your landscape/i),
     ).toBeInTheDocument();
@@ -43,7 +51,9 @@ describe('Conwaze app', () => {
     expect(
       screen.getByRole('heading', { name: /build your landscape/i }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /export json/i })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: /export landscape/i }),
+    ).toBeDisabled();
     expect(screen.getByRole('tab', { name: 'Teams' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -64,7 +74,7 @@ describe('Conwaze app', () => {
       screen.getByText(/teams that own applications/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/directed dependencies/i)).toBeInTheDocument();
-    expect(screen.getByText('v0.3.0')).toBeInTheDocument();
+    expect(screen.getByText('v0.4.0')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Created by porygon-zero' }),
     ).toBeInTheDocument();
@@ -75,7 +85,7 @@ describe('Conwaze app', () => {
       name: 'Create a landscape',
     });
     const importButton = within(emptyGraph).getByRole('button', {
-      name: 'Import JSON',
+      name: 'Import landscape',
     });
     expect(createButton).not.toHaveClass('secondary');
     expect(importButton).not.toHaveClass('secondary');
@@ -133,7 +143,7 @@ describe('Conwaze app', () => {
 
   it('shows the product version and truthful data handling', () => {
     render(<App />);
-    expect(screen.getByText('v0.3.0')).toBeInTheDocument();
+    expect(screen.getByText('v0.4.0')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Created by porygon-zero' }),
     ).toHaveAttribute('href', 'https://github.com/porygon-zero');
@@ -143,10 +153,12 @@ describe('Conwaze app', () => {
     expect(screen.getByText(/do not leave your computer/i)).toBeInTheDocument();
     expect(screen.queryByText(/local · offline/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/stays only/i)).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Import JSON' })).toHaveLength(
-      2,
-    );
-    expect(screen.getByRole('button', { name: 'Export JSON' })).toBeDisabled();
+    expect(
+      screen.getAllByRole('button', { name: 'Import landscape' }),
+    ).toHaveLength(2);
+    expect(
+      screen.getByRole('button', { name: 'Export landscape' }),
+    ).toBeDisabled();
   });
 
   it('unloads the current landscape after confirmation', async () => {
@@ -156,12 +168,10 @@ describe('Conwaze app', () => {
     await user.type(screen.getByLabelText('Team name'), 'Orders');
     await user.click(screen.getByRole('button', { name: 'Add team' }));
     expect(
-      screen.getByRole('button', { name: 'Unload current landscape' }),
+      screen.getByRole('button', { name: 'Unload landscape' }),
     ).toBeVisible();
 
-    await user.click(
-      screen.getByRole('button', { name: 'Unload current landscape' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Unload landscape' }));
     expect(window.confirm).toHaveBeenCalledWith(
       'Unload the current landscape? Any work you have not exported will be lost.',
     );
@@ -172,8 +182,28 @@ describe('Conwaze app', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('Orders')).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: 'Unload current landscape' }),
+      screen.queryByRole('button', { name: 'Unload landscape' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('confirms before choosing a replacement landscape', async () => {
+    const user = userEvent.setup();
+    vi.mocked(window.confirm).mockReturnValue(false);
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Data' }));
+    await user.type(screen.getByLabelText('Team name'), 'Orders');
+    await user.click(screen.getByRole('button', { name: 'Add team' }));
+
+    const fileInput =
+      document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const click = vi.spyOn(fileInput, 'click');
+    await user.click(screen.getByRole('button', { name: 'Import landscape' }));
+
+    expect(window.confirm).toHaveBeenCalledWith(
+      'Replace the current landscape? Any work you have not exported will be lost.',
+    );
+    expect(click).not.toHaveBeenCalled();
+    expect(screen.getByText('Orders')).toBeInTheDocument();
   });
 
   it('sorts and prefix-filters each Data list without changing totals', async () => {
@@ -246,7 +276,9 @@ describe('Conwaze app', () => {
     expect(
       screen.queryByText(/safe to close|not exported/i),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /export json/i })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: /export landscape/i }),
+    ).toBeEnabled();
   });
 
   it('shows a blocked-delete domain message', async () => {

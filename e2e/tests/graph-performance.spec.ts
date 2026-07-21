@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ trace: "off" });
 
-test("lays out the realistic benchmark deterministically within two seconds", async ({
+test("opens and explores the realistic benchmark deterministically within two seconds", async ({
   page,
 }) => {
   const teams = Array.from({ length: 20 }, (_, index) => ({
@@ -53,18 +53,18 @@ test("lays out the realistic benchmark deterministically within two seconds", as
   });
   await page.goto("/");
   await page.locator('input[type="file"]').setInputFiles(file);
-  const graph = page.getByLabel("AS-IS application graph");
+  const teamGraph = page.getByLabel("AS-IS team graph");
   await page.waitForFunction(
     () => {
       const status = document
-        .querySelector('[aria-label="AS-IS application graph"]')
+        .querySelector('[aria-label="AS-IS team graph"]')
         ?.getAttribute("data-layout-status");
       return status === "ready" || status === "error";
     },
     undefined,
     { timeout: 15_000 },
   );
-  if ((await graph.getAttribute("data-layout-status")) === "error") {
+  if ((await teamGraph.getAttribute("data-layout-status")) === "error") {
     throw new Error(await page.getByRole("alert").innerText());
   }
   const elapsed = await page.evaluate(() => {
@@ -75,16 +75,40 @@ test("lays out the realistic benchmark deterministically within two seconds", as
       throw new Error("Validation timing was not recorded.");
     return performance.now() - started;
   });
-  const firstFingerprint = await graph.getAttribute("data-layout-fingerprint");
-  expect(firstFingerprint).toBeTruthy();
+  const firstTeamFingerprint = await teamGraph.getAttribute(
+    "data-layout-fingerprint",
+  );
+  expect(firstTeamFingerprint).toBeTruthy();
   expect(elapsed).toBeLessThanOrEqual(2_000);
 
-  await page.locator('input[type="file"]').setInputFiles(file);
-  await expect(graph).toHaveAttribute("data-layout-status", "ready", {
+  await page
+    .getByRole("button", { name: "Applications", exact: true })
+    .click();
+  const applicationGraph = page.getByLabel("AS-IS application graph");
+  await expect(applicationGraph).toHaveAttribute("data-layout-status", "ready", {
     timeout: 15_000,
   });
-  await expect(graph).toHaveAttribute(
+  const firstApplicationFingerprint = await applicationGraph.getAttribute(
     "data-layout-fingerprint",
-    firstFingerprint!,
+  );
+  expect(firstApplicationFingerprint).toBeTruthy();
+
+  await page.locator('input[type="file"]').setInputFiles(file);
+  await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 15_000,
+  });
+  await expect(teamGraph).toHaveAttribute(
+    "data-layout-fingerprint",
+    firstTeamFingerprint!,
+  );
+  await page
+    .getByRole("button", { name: "Applications", exact: true })
+    .click();
+  await expect(applicationGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 15_000,
+  });
+  await expect(applicationGraph).toHaveAttribute(
+    "data-layout-fingerprint",
+    firstApplicationFingerprint!,
   );
 });
