@@ -397,11 +397,11 @@ function Home({
         </button>
       </div>
       <p className="stateless-note">
-        <strong>Conwaze does not persist your landscape.</strong> Complete import
-        files are sent to the local Docker backend for validation; in this
-        supplied setup, they do not leave your computer. Export JSON if you want
-        to revisit the landscape later; Conwaze cannot verify that your browser
-        saved a download.
+        <strong>Conwaze does not persist your landscape.</strong> Complete
+        import files are sent to the local Docker backend for validation; in
+        this supplied setup, they do not leave your computer. Export JSON if you
+        want to revisit the landscape later; Conwaze cannot verify that your
+        browser saved a download.
       </p>
     </section>
   );
