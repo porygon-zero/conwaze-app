@@ -1,6 +1,6 @@
 import type { Core, NodeSingular } from 'cytoscape';
 
-export function focusApplicationNeighborhood(
+export function focusGraphNeighborhood(
   graph: Core,
   application: NodeSingular,
   container?: HTMLElement,
@@ -20,7 +20,7 @@ export function focusApplicationNeighborhood(
   );
 }
 
-export function clearApplicationNeighborhoodFocus(
+export function clearGraphNeighborhoodFocus(
   graph: Core,
   container?: HTMLElement,
 ) {
@@ -30,3 +30,6 @@ export function clearApplicationNeighborhoodFocus(
   container?.removeAttribute('data-focused-node');
   container?.removeAttribute('data-focused-node-dependencies');
 }
+
+export const focusApplicationNeighborhood = focusGraphNeighborhood;
+export const clearApplicationNeighborhoodFocus = clearGraphNeighborhoodFocus;

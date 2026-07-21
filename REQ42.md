@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.6
+**Version:** 1.9
 **Date:** 2026-07-20
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -9,7 +9,7 @@
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 2 — approved AS-IS application graph foundation; see [INCREMENT-02.md](INCREMENT-02.md).
+**Current increment:** Increment 3 — AS-IS team coupling graph accepted and complete; see [INCREMENT-03.md](INCREMENT-03.md). The next increment has not yet been approved.
 
 ## 1. Business Goals
 
@@ -57,7 +57,7 @@ release, or compatibility commitment is implied.
 
 ### 3.1 In scope
 
-- Maintain one in-memory software landscape per browser session.
+- Maintain one non-persisted software landscape per browser session; backend validation and optimization requests may contain complete landscape snapshots.
 - Create and edit teams, applications, and directed dependencies through forms and tables.
 - Import and export the complete working state as versioned, human-readable JSON.
 - Visualize application dependencies as an interactive directed graph.
@@ -67,7 +67,7 @@ release, or compatibility commitment is implied.
 - Generate a fast preliminary team proposal subject to exact team-count and team-size constraints.
 - Continue with exact optimization in the background until optimality is proven or the user cancels it.
 - Compare AS-IS and TO-BE cross-team dependency costs.
-- Run fully offline with Docker Compose as the only required host-side tool.
+- Run the current self-hosted deployment with Docker Compose as the only required host-side tool; preserve a path to a separately approved hosted deployment.
 - Include automated unit, integration, and Firefox end-to-end tests.
 - Include a fictional importable example of approximately 10–20 applications.
 
@@ -96,7 +96,7 @@ flowchart LR
     Conwaze -.->|"Future adapter"| Structurizr["Structurizr and other architecture tools"]
 ```
 
-At runtime, Conwaze sends no landscape data, telemetry, analytics, crash reports, or logs to remote services.
+The current Compose deployment uses only local services and sends no telemetry, analytics, crash reports, or remote logs. Import validation sends complete landscape candidates to the Conwaze backend. A future hosted deployment therefore transmits those candidates, and later optimization snapshots, to the hosting environment and requires a new security/privacy approval.
 
 ## 4. Product Backlog
 
@@ -192,9 +192,10 @@ As a user of a stateless application, I want clear and truthful data-handling gu
 
 Acceptance criteria:
 
-- Home states that landscape data exists only in the current browser session and that JSON export is required to revisit it later.
+- Home states that Conwaze does not persist landscapes, that complete import candidates are sent to the local Docker backend and do not leave the computer in the supplied setup, and that JSON export is required to revisit work later.
 - Conwaze does not track whether the current document has been exported, show clean/dirty status, or install a close/refresh warning.
 - Conwaze does not claim to know whether a browser download was saved.
+- A visible **Unload landscape** action asks for confirmation, atomically clears the current session, and returns Home without claiming that the discarded work was exported.
 
 #### US-07 — Explore the application graph
 
@@ -211,6 +212,7 @@ Acceptance criteria:
 - Dependency routes avoid unrelated application nodes whenever possible; the supplied example must have no such intersection and dense landscapes use deterministic best effort.
 - Hovering a dependency emphasizes it and fades all other dependency edges until hover ends.
 - Hovering an application emphasizes it, its directly connected applications, and all of its inbound and outbound dependencies while dimming the rest of the graph until hover ends.
+- Clicking an application or team node animates the viewport to fit and center that node's one-hop neighborhood with bounded zoom.
 - For `A -> B`, an edge uses B's team color near A and A's team color near B (a reversed endpoint-color gradient).
 - Protocol is shown through filters and hover details, not edge color.
 - Application hover shows name, selected-arrangement team, description, inbound count, and outbound count.
@@ -219,12 +221,13 @@ Acceptance criteria:
 - A new empty session opens Home. A valid imported session opens Graph automatically.
 - Home explains Conwaze's purpose and the Describe → Visualize → Restructure journey.
 - Home offers equally prominent **Create a landscape** and **Import JSON** actions. When the current session already contains a landscape, the create action becomes **Open current Graph**.
-- Home does not duplicate its import/export actions in the header.
-- Empty Graph explains that teams, applications, and directed dependencies create the visualization, offers **Create landscape** to open Data at Teams, and offers **Import JSON**.
+- Import and Export remain visible in the header on Home, Data, and Graph. Home also retains its prominent onboarding Import action.
+- Empty Graph explains that teams, applications, and directed dependencies create the visualization, and offers equally prominent **Create a landscape** and **Import JSON** actions matching Home; creation opens Data at Teams.
+- Empty Graph fits between the header and footer without requiring vertical scrolling at the supported desktop viewport.
 - Successful import opens Graph automatically, while manual modelling does not force a view change.
 - The graph initially fits its contents and maximizes available viewport space.
-- Empty-canvas drag and mouse-wheel scrolling pan; pinch or `Cmd/Ctrl + wheel` zooms.
-- `Cmd/Ctrl +`, `Cmd/Ctrl -`, and `Cmd/Ctrl 0` zoom in, zoom out, and fit while Graph is active.
+- Empty-canvas drag and middle-button drag pan; mouse-wheel scrolling zooms at the pointer.
+- Conwaze does not intercept Firefox's `Cmd/Ctrl +`, `Cmd/Ctrl -`, or `Cmd/Ctrl 0` page-zoom shortcuts.
 - Overlay controls and the team legend can be hidden explicitly and restored through a small visible control.
 
 #### US-08 — Explore the aggregated team graph
@@ -234,12 +237,17 @@ As a solution architect, I want applications and dependencies aggregated by team
 Acceptance criteria:
 
 - Team-node area/size is proportional to its application count, with a readable minimum size.
+- Team nodes are circular, show the team name and correctly pluralized application count, and use bounded diameters while preserving area proportionality.
+- Teams with zero applications remain visible at the minimum size and show `0 apps`.
 - Only cross-team dependencies are shown; internal dependencies produce no self-loop.
 - Directed dependencies in opposite directions remain separate aggregated edges.
 - Aggregated-edge thickness is proportional to the number of underlying recorded dependencies in that direction.
 - Aggregated edges use the same reversed endpoint-color gradient as application edges.
 - Team hover shows team name, application count, application names, cross-team inbound count, and cross-team outbound count.
+- Team hover also shows the count of internal dependency records omitted from the aggregated edges.
+- Hovering a team emphasizes it, directly connected teams, and all inbound/outbound aggregated edges while dimming the rest of the graph.
 - Aggregated-edge hover shows source team, target team, dependency count, and protocol breakdown.
+- Aggregated edges have no persistent count label in this increment; exact counts remain available on hover.
 - Hover summaries are sufficient; no click-through detail panel is required.
 
 #### US-09 — Switch graph perspectives
@@ -250,7 +258,9 @@ Acceptance criteria:
 
 - One control switches AS-IS / TO-BE.
 - One control switches Applications / Teams.
+- The Applications / Teams control sits beside the arrangement badge in graph controls; Applications is the default.
 - One graph is visible at a time.
+- Switching graph level automatically fits the new graph.
 - TO-BE views are unavailable until a proposal exists.
 
 #### US-10 — Filter and search
@@ -264,6 +274,23 @@ Acceptance criteria:
 - Multiple protocols can be selected in the protocol filter.
 - Protocol filtering keeps application nodes visible, hides nonmatching edges, and recalculates aggregated team edges from visible dependencies.
 - Searching for an application or team highlights and centers the selected match without hiding the remaining graph.
+
+#### US-10A — Navigate Data lists
+
+As a solution architect, I want predictable ordering and quick prefix filtering so that large manually maintained landscapes remain manageable.
+
+Acceptance criteria:
+
+- Team, application, and dependency tables are ordered alphabetically by name; duplicate dependency names use stable ID order.
+- Owning-team and dependency-endpoint selectors are ordered alphabetically.
+- Each table has a case-insensitive name-prefix filter that ignores surrounding whitespace.
+- Filtering changes only visible table rows; landscape totals, graph projections, import/export, and canonical state remain unchanged.
+- A filtered empty state distinguishes no matches from an empty landscape.
+- Owning-team, source-application, and target-application choices are searchable comboboxes: typing narrows the alphabetical options by case-insensitive prefix, Arrow keys move through matches, Enter selects, and Escape closes without committing.
+- Application name, owning team, and description form fields share one desktop row.
+- Dependency frequency is one optional value-per-time-unit group rather than two visually independent fields.
+- Contextual help appears beside the field label or group that it explains.
+- The Data hero summary is the single repeated count overview; step tabs and editor headings do not duplicate team, application, or dependency totals.
 
 #### US-11 — Validate clustering constraints
 
@@ -431,8 +458,8 @@ stateDiagram-v2
 | QR-04 | Responsiveness | Graph exploration remains responsive while exact optimization runs asynchronously. |
 | QR-05 | Determinism | Graph layout and proven-optimal assignment are reproducible for identical inputs and settings. |
 | QR-06 | Portability | Development, test, build, and runtime operate through Docker Compose without host language runtimes or package managers. |
-| QR-07 | Offline operation | No external runtime service or remotely hosted asset is required. |
-| QR-08 | Privacy | Landscape data never leaves the local environment; no telemetry, analytics, remote crash reporting, or remote logging is present. |
+| QR-07 | Deployment portability | The current self-hosted deployment requires no external runtime service or remotely hosted asset; hosted deployment remains a separately gated option. |
+| QR-08 | Data-handling transparency | User guidance identifies backend landscape transfer and non-persistence accurately; no telemetry, analytics, remote crash reporting, or remote logging is present. |
 | QR-09 | Data integrity | Import is atomic, referential integrity is enforced, and AS-IS always assigns every application to exactly one team. |
 | QR-10 | Usability | Invalid inputs and infeasible optimization parameters produce actionable English messages. |
 | QR-11 | Browser compatibility | The latest desktop Firefox is the supported first-iteration browser. |
@@ -452,8 +479,8 @@ No formal accessibility conformance target applies in the first iteration.
 | C-02 | The first iteration is a single-user, stateless web application. |
 | C-03 | One current landscape and at most one TO-BE proposal exist in a session. |
 | C-04 | Docker and Docker Compose are the only required host tools. |
-| C-05 | The application must operate offline after local images/dependencies are available. |
-| C-06 | No authentication, authorization, database persistence, or remote service is required. |
+| C-05 | The current self-hosted deployment operates offline after local images/dependencies are available; this does not constrain a future hosted deployment. |
+| C-06 | No authentication, authorization, database persistence, or remote service is required for the current self-hosted deployment; public hosting requires a new approved security architecture. |
 | C-07 | JSON is the only first-iteration exchange format. |
 | C-08 | All UI, messages, examples, schema documentation, and project documentation are in English. |
 | C-09 | Supported scale is 2–200 applications and 2–20 teams. |
@@ -673,3 +700,7 @@ Backlog refinement may occur continuously, but implementation scope cannot silen
 | 1.4 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added permanent Home onboarding and explicit stateless guidance; removed unverifiable export-state tracking and made success notifications transient. |
 | 1.5 | Product Owner | Refined from sponsor UAT | 2026-07-20 | Added application-neighborhood hover focus covering inbound and outbound dependencies and connected applications. |
 | 1.6 | Product Owner / maintainer | Governance clarification | 2026-07-20 | Recorded MIT licensing under porygon-zero and the boundary that Conwaze is personally maintained and not accepting external contributions. |
+| 1.7 | Product Owner / sponsor | Increment 3 discovery | 2026-07-21 | Refined AS-IS team visualization: circular area-scaled nodes including empty teams, labels with counts, internal-count hover, neighborhood focus, automatic fit, and deferred edge labels. |
+| 1.8 | Product Owner | Increment 3 implementation reconciliation | 2026-07-21 | Confirmed the approved team projection in the product, including wrapped full-name/count labels, aggregation and hover metrics, empty teams, deterministic switching, and unchanged data contract. |
+| 1.9 | Product Owner / sponsor | Increment 3 UAT correction | 2026-07-21 | Added semantic release identity, truthful backend-transfer guidance, alphabetical prefix-filterable Data lists, wheel zoom and middle-button pan, restored Firefox page-zoom shortcuts, and revised brand copy. |
+| 2.0 | Product Owner / sponsor | Increment 3 accepted | 2026-07-21 | Closed Increment 3 after team-graph validation, sponsor UX corrections, perspective caching, and the isolated two-second dense graph gate passed. |

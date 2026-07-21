@@ -10,6 +10,7 @@ import {
   type Protocol,
 } from '../domain/model';
 import { HelpTip } from '../ui/HelpTip';
+import { SearchableChooser } from '../ui/SearchableChooser';
 
 interface Props {
   document: LandscapeDocument;
@@ -27,6 +28,19 @@ export function DependencyEditor({ document, execute }: Props) {
   const [description, setDescription] = useState('');
   const [frequency, setFrequency] = useState('');
   const [unit, setUnit] = useState<FrequencyUnit>('minute');
+  const [filter, setFilter] = useState('');
+  const sortedApplications = [...document.landscape.applications].sort(
+    (left, right) => left.name.localeCompare(right.name),
+  );
+  const normalizedFilter = filter.trim().toLocaleLowerCase();
+  const visibleDependencies = [...document.landscape.dependencies]
+    .sort(
+      (left, right) =>
+        left.name.localeCompare(right.name) || left.id.localeCompare(right.id),
+    )
+    .filter((dependency) =>
+      dependency.name.toLocaleLowerCase().startsWith(normalizedFilter),
+    );
 
   const reset = () => {
     setEditing(null);
@@ -71,22 +85,6 @@ export function DependencyEditor({ document, execute }: Props) {
           <h2 id="dependencies-heading">Dependencies</h2>
           <p>Record which application knows about or calls another.</p>
         </div>
-        <div className="heading-actions">
-          <HelpTip label="About dependency direction">
-            The source application depends on or knows about the target. The
-            graph arrow points from source to target.
-          </HelpTip>
-          <HelpTip label="About dependency protocol">
-            Choose the communication mechanism used by this dependency.
-          </HelpTip>
-          <HelpTip label="About dependency frequency">
-            Frequency is optional and records numeric requests or messages per
-            selected time unit.
-          </HelpTip>
-          <span className="count">
-            {document.landscape.dependencies.length}
-          </span>
-        </div>
       </div>
       {editing && <p className="edit-mode">Editing dependency: {name}</p>}
       {!ready ? (
@@ -95,41 +93,54 @@ export function DependencyEditor({ document, execute }: Props) {
         </p>
       ) : (
         <form className="dependency-form" onSubmit={submit}>
-          <label>
-            Dependency name
+          <div className="field-control">
+            <div className="field-label">
+              <label htmlFor="dependency-name">Dependency name</label>
+            </div>
             <input
+              id="dependency-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
             />
-          </label>
-          <label>
-            Source
+          </div>
+          <SearchableChooser
+            id="dependency-source"
+            label="Source"
+            value={source}
+            options={sortedApplications.map((item) => item.name)}
+            placeholder="Choose source"
+            onChange={setSource}
+            help={
+              <HelpTip label="About dependency direction">
+                The source application depends on or knows about the target. The
+                graph arrow points from source to target.
+              </HelpTip>
+            }
+          />
+          <SearchableChooser
+            id="dependency-target"
+            label="Target"
+            value={target}
+            options={sortedApplications.map((item) => item.name)}
+            placeholder="Choose target"
+            onChange={setTarget}
+            help={
+              <HelpTip label="About dependency target">
+                The target is the application known about or called by the
+                source. The graph arrow points to it.
+              </HelpTip>
+            }
+          />
+          <div className="field-control">
+            <div className="field-label">
+              <label htmlFor="dependency-protocol">Protocol</label>
+              <HelpTip label="About dependency protocol">
+                Choose the communication mechanism used by this dependency.
+              </HelpTip>
+            </div>
             <select
-              value={source}
-              onChange={(event) => setSource(event.target.value)}
-            >
-              <option value="">Choose source</option>
-              {document.landscape.applications.map((item) => (
-                <option key={item.name}>{item.name}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Target
-            <select
-              value={target}
-              onChange={(event) => setTarget(event.target.value)}
-            >
-              <option value="">Choose target</option>
-              {document.landscape.applications.map((item) => (
-                <option key={item.name}>{item.name}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Protocol
-            <select
+              id="dependency-protocol"
               aria-label="Protocol"
               value={protocol}
               onChange={(event) => setProtocol(event.target.value as Protocol)}
@@ -138,38 +149,55 @@ export function DependencyEditor({ document, execute }: Props) {
                 <option key={item}>{item}</option>
               ))}
             </select>
-          </label>
-          <label className="wide">
-            Description <span>(optional)</span>
+          </div>
+          <div className="field-control wide">
+            <div className="field-label">
+              <label htmlFor="dependency-description">
+                Description <span>(optional)</span>
+              </label>
+            </div>
             <textarea
+              id="dependency-description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               maxLength={4000}
               rows={2}
             />
-          </label>
-          <label>
-            Frequency <span>(optional)</span>
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={frequency}
-              onChange={(event) => setFrequency(event.target.value)}
-            />
-          </label>
-          <label>
-            Per
-            <select
-              value={unit}
-              onChange={(event) => setUnit(event.target.value as FrequencyUnit)}
-            >
-              {FREQUENCY_UNITS.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <div className="form-actions">
+          </div>
+          <fieldset className="frequency-field wide">
+            <legend>
+              Frequency <span>(optional)</span>
+              <HelpTip label="About dependency frequency">
+                Records numeric requests or messages per selected time unit.
+              </HelpTip>
+            </legend>
+            <div className="frequency-inputs">
+              <label>
+                Value
+                <input
+                  type="number"
+                  min="0.0000001"
+                  step="any"
+                  value={frequency}
+                  onChange={(event) => setFrequency(event.target.value)}
+                />
+              </label>
+              <label>
+                Per time unit
+                <select
+                  value={unit}
+                  onChange={(event) =>
+                    setUnit(event.target.value as FrequencyUnit)
+                  }
+                >
+                  {FREQUENCY_UNITS.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <div className="form-actions full-row">
             <button type="submit">
               {editing ? 'Save dependency' : 'Add dependency'}
             </button>
@@ -181,6 +209,23 @@ export function DependencyEditor({ document, execute }: Props) {
           </div>
         </form>
       )}
+      <div className="list-filter">
+        <label>
+          Filter dependencies by name
+          <input
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder="Start typing a dependency name"
+          />
+        </label>
+        {normalizedFilter && (
+          <span>
+            {visibleDependencies.length} of{' '}
+            {document.landscape.dependencies.length}
+          </span>
+        )}
+      </div>
       <div className="table-wrap">
         <table>
           <thead>
@@ -194,12 +239,16 @@ export function DependencyEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
-            {document.landscape.dependencies.length === 0 && (
+            {visibleDependencies.length === 0 && (
               <tr className="empty-row">
-                <td colSpan={6}>No dependencies yet.</td>
+                <td colSpan={6}>
+                  {document.landscape.dependencies.length === 0
+                    ? 'No dependencies yet.'
+                    : 'No dependencies match this filter.'}
+                </td>
               </tr>
             )}
-            {document.landscape.dependencies.map((dependency) => (
+            {visibleDependencies.map((dependency) => (
               <tr key={dependency.id}>
                 <td>{dependency.name}</td>
                 <td>

@@ -24,6 +24,12 @@ export function App() {
   const exportable =
     session.document.landscape.teams.length > 0 &&
     session.document.landscape.applications.length > 0;
+  const hasLandscape =
+    session.document.landscape.teams.length > 0 ||
+    session.document.landscape.applications.length > 0 ||
+    session.document.landscape.dependencies.length > 0 ||
+    session.document.toBe !== null ||
+    session.document.optimization !== null;
 
   const chooseImport = () => {
     fileInput.current?.click();
@@ -60,6 +66,19 @@ export function App() {
     );
   };
 
+  const unloadCurrent = () => {
+    if (
+      !window.confirm(
+        'Unload the current landscape? Any work you have not exported will be lost.',
+      )
+    )
+      return;
+    session.unloadLandscape();
+    setImportIssues([]);
+    setDataStep('teams');
+    setView('home');
+  };
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -71,7 +90,7 @@ export function App() {
           </div>
           <div>
             <strong>Conwaze</strong>
-            <small>Architecture follows communication</small>
+            <small>Navigate software and team boundaries</small>
           </div>
         </div>
         <nav className="primary-navigation" aria-label="Primary navigation">
@@ -108,32 +127,44 @@ export function App() {
             accept="application/json,.json"
             onChange={importSelected}
           />
-          {view !== 'home' && (
-            <>
-              <button
-                type="button"
-                className="secondary"
-                onClick={chooseImport}
-                disabled={importing}
-              >
-                {importing ? 'Validating…' : 'Import JSON'}
-              </button>
-              <button
-                type="button"
-                onClick={exportCurrent}
-                disabled={!exportable}
-              >
-                Export JSON
-              </button>
-            </>
+          {hasLandscape && (
+            <button
+              type="button"
+              className="text-button danger"
+              onClick={unloadCurrent}
+            >
+              Unload current landscape
+            </button>
           )}
+          <button
+            type="button"
+            className="secondary"
+            onClick={chooseImport}
+            disabled={importing}
+          >
+            {importing ? 'Validating…' : 'Import JSON'}
+          </button>
+          <button type="button" onClick={exportCurrent} disabled={!exportable}>
+            Export JSON
+          </button>
         </div>
       </header>
 
-      <main className={view === 'graph' ? 'graph-main' : undefined}>
+      <main
+        className={
+          view === 'graph'
+            ? session.document.landscape.teams.length > 0
+              ? 'graph-main'
+              : 'empty-graph-main'
+            : undefined
+        }
+      >
         {session.message && (
-          <div className="notice" role="status">
-            <span>{session.message}</span>
+          <div
+            className={`notice ${session.message.severity}`}
+            role={session.message.severity === 'error' ? 'alert' : 'status'}
+          >
+            <span>{session.message.text}</span>
             <button
               className="text-button"
               onClick={() => session.setMessage(null)}
@@ -162,7 +193,7 @@ export function App() {
         )}
         {view === 'home' ? (
           <Home
-            hasData={exportable}
+            hasData={hasLandscape}
             onCreate={() => {
               setDataStep('teams');
               setView('data');
@@ -204,19 +235,16 @@ export function App() {
               <div role="tablist">
                 <DataStepButton
                   label="Teams"
-                  count={session.document.landscape.teams.length}
                   selected={dataStep === 'teams'}
                   onClick={() => setDataStep('teams')}
                 />
                 <DataStepButton
                   label="Applications"
-                  count={session.document.landscape.applications.length}
                   selected={dataStep === 'applications'}
                   onClick={() => setDataStep('applications')}
                 />
                 <DataStepButton
                   label="Dependencies"
-                  count={session.document.landscape.dependencies.length}
                   selected={dataStep === 'dependencies'}
                   onClick={() => setDataStep('dependencies')}
                 />
@@ -288,8 +316,14 @@ export function App() {
         )}
       </main>
       <footer>
-        <span>Conwaze increment 2</span>
-        <span>Local · Offline · Stateless</span>
+        <span>v{__APP_VERSION__}</span>
+        <a
+          href="https://github.com/porygon-zero"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Created by porygon-zero
+        </a>
       </footer>
     </div>
   );
@@ -309,7 +343,17 @@ function Home({
   return (
     <section className="home" aria-labelledby="home-title">
       <div className="home-intro">
-        <p className="eyebrow">Architecture and organization</p>
+        <div className="home-brand" aria-label="Conwaze">
+          <div className="brand-mark" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div>
+            <strong>Conwaze</strong>
+            <small>Navigate software and team boundaries</small>
+          </div>
+        </div>
         <h1 id="home-title">See how your software landscape communicates</h1>
         <p>
           Conwaze maps applications, dependencies, and team ownership so you can
@@ -353,9 +397,11 @@ function Home({
         </button>
       </div>
       <p className="stateless-note">
-        <strong>Conwaze is stateless.</strong> Your data stays only in this
-        browser session. Export JSON if you want to revisit the landscape later;
-        Conwaze cannot verify that your browser saved a download.
+        <strong>Conwaze does not persist your landscape.</strong> Complete
+        import files are sent to the local Docker backend for validation; in
+        this supplied setup, they do not leave your computer. Export JSON if you
+        want to revisit the landscape later; Conwaze cannot verify that your
+        browser saved a download.
       </p>
     </section>
   );
@@ -363,12 +409,10 @@ function Home({
 
 function DataStepButton({
   label,
-  count,
   selected,
   onClick,
 }: {
   label: string;
-  count: number;
   selected: boolean;
   onClick: () => void;
 }) {
@@ -381,7 +425,6 @@ function DataStepButton({
       onClick={onClick}
     >
       <span>{label}</span>
-      <b>{count}</b>
     </button>
   );
 }

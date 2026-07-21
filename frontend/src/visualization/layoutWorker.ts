@@ -5,17 +5,18 @@ import { APPLICATION_NODE_DIAMETER } from './graphGeometry';
 
 interface LayoutRequest {
   token: number;
-  nodes: string[];
+  nodes: Array<{ id: string; width: number; height: number }>;
   edges: Array<{ id: string; source: string; target: string }>;
 }
 
 self.onmessage = (event: MessageEvent<LayoutRequest>) => {
   const { token, nodes, edges } = event.data;
+  const nodeIds = nodes.map((node) => node.id);
   try {
     if (edges.length > 500) {
       self.postMessage({
         token,
-        positions: denseDependencyLayout(nodes, edges),
+        positions: denseDependencyLayout(nodeIds, edges),
       });
       return;
     }
@@ -30,19 +31,19 @@ self.onmessage = (event: MessageEvent<LayoutRequest>) => {
       ranker: 'longest-path',
     });
     graph.setDefaultEdgeLabel(() => ({}));
-    for (const id of nodes)
-      graph.setNode(id, {
-        width: APPLICATION_NODE_DIAMETER,
-        height: APPLICATION_NODE_DIAMETER,
+    for (const node of nodes)
+      graph.setNode(node.id, {
+        width: node.width || APPLICATION_NODE_DIAMETER,
+        height: node.height || APPLICATION_NODE_DIAMETER,
       });
     for (const edge of edges) {
       graph.setEdge(edge.source, edge.target, {}, edge.id);
     }
     layout(graph);
     const positions = Object.fromEntries(
-      nodes.map((id) => {
-        const node = graph.node(id) as { x: number; y: number };
-        return [id, { x: node.x, y: node.y }];
+      nodes.map(({ id }) => {
+        const laidOutNode = graph.node(id) as { x: number; y: number };
+        return [id, { x: laidOutNode.x, y: laidOutNode.y }];
       }),
     );
     self.postMessage({ token, positions });

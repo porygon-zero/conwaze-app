@@ -12,7 +12,10 @@ describe('landscape session notifications', () => {
     const { result } = renderHook(() => useLandscapeSession());
 
     act(() => result.current.showTransientMessage('Imported landscape.json.'));
-    expect(result.current.message).toBe('Imported landscape.json.');
+    expect(result.current.message).toEqual({
+      text: 'Imported landscape.json.',
+      severity: 'success',
+    });
 
     act(() => vi.advanceTimersByTime(5000));
     expect(result.current.message).toBeNull();
@@ -24,7 +27,10 @@ describe('landscape session notifications', () => {
 
     act(() => result.current.showPersistentMessage('Import failed.'));
     act(() => vi.advanceTimersByTime(10000));
-    expect(result.current.message).toBe('Import failed.');
+    expect(result.current.message).toEqual({
+      text: 'Import failed.',
+      severity: 'error',
+    });
 
     act(() => result.current.setMessage(null));
     expect(result.current.message).toBeNull();

@@ -25,17 +25,19 @@ const FULL_OBSTACLE_ROUTING_EDGE_LIMIT = 500;
 export function planEdgeRoutes(
   positions: Record<string, Point>,
   edges: RoutableEdge[],
+  radiusByNode: Record<string, number> = {},
 ): EdgeRoute[] {
   const avoidObstacles = edges.length <= FULL_OBSTACLE_ROUTING_EDGE_LIMIT;
   return [...edges]
     .sort((left, right) => left.id.localeCompare(right.id))
-    .map((edge) => planRoute(positions, edge, avoidObstacles));
+    .map((edge) => planRoute(positions, edge, avoidObstacles, radiusByNode));
 }
 
 function planRoute(
   positions: Record<string, Point>,
   edge: RoutableEdge,
   avoidObstacles: boolean,
+  radiusByNode: Record<string, number>,
 ): EdgeRoute {
   const source = positions[edge.source];
   const target = positions[edge.target];
@@ -56,10 +58,15 @@ function planRoute(
       ],
     };
   }
+  const largestClearance = Math.max(
+    CLEARANCE,
+    ...Object.values(radiusByNode).map((radius) => radius + 10),
+  );
   const candidates = [
     parallelOffset,
     ...Array.from({ length: 24 }, (_, index) => {
-      const distance = CLEARANCE + Math.floor(index / 2) * CLEARANCE;
+      const distance =
+        largestClearance + Math.floor(index / 2) * largestClearance;
       return (index % 2 === 0 ? 1 : -1) * distance + parallelOffset;
     }),
   ];
@@ -72,7 +79,13 @@ function planRoute(
       points: [source, control, target],
     };
     if (
-      !routeIntersectsUnrelatedNode(route, positions, edge.source, edge.target)
+      !routeIntersectsUnrelatedNode(
+        route,
+        positions,
+        edge.source,
+        edge.target,
+        radiusByNode,
+      )
     ) {
       return route;
     }
@@ -96,6 +109,7 @@ export function routeIntersectsUnrelatedNode(
   positions: Record<string, Point>,
   sourceId = route.source,
   targetId = route.target,
+  radiusByNode: Record<string, number> = {},
 ): boolean {
   if (route.points.length < 2) return false;
   return Object.entries(positions).some(([id, center]) => {
@@ -103,7 +117,12 @@ export function routeIntersectsUnrelatedNode(
     return route.points
       .slice(1)
       .some((point, index) =>
-        segmentIntersectsCircle(route.points[index], point, center, CLEARANCE),
+        segmentIntersectsCircle(
+          route.points[index],
+          point,
+          center,
+          (radiusByNode[id] ?? APPLICATION_NODE_RADIUS) + 10,
+        ),
       );
   });
 }

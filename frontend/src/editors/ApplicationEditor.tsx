@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { deleteApplication, saveApplication } from '../domain/commands';
 import { teamFor, type LandscapeDocument } from '../domain/model';
 import { HelpTip } from '../ui/HelpTip';
+import { SearchableChooser } from '../ui/SearchableChooser';
 
 interface Props {
   document: LandscapeDocument;
@@ -15,6 +16,16 @@ export function ApplicationEditor({ document, execute }: Props) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [team, setTeam] = useState('');
+  const [filter, setFilter] = useState('');
+  const sortedTeams = [...document.landscape.teams].sort((left, right) =>
+    left.name.localeCompare(right.name),
+  );
+  const normalizedFilter = filter.trim().toLocaleLowerCase();
+  const visibleApplications = [...document.landscape.applications]
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .filter((application) =>
+      application.name.toLocaleLowerCase().startsWith(normalizedFilter),
+    );
 
   const reset = () => {
     setEditing(null);
@@ -59,51 +70,52 @@ export function ApplicationEditor({ document, execute }: Props) {
           <h2 id="applications-heading">Applications</h2>
           <p>Add applications and assign each to its owning team.</p>
         </div>
-        <div className="heading-actions">
-          <HelpTip label="About application ownership">
-            Ownership determines the application color used in AS-IS graph
-            views.
-          </HelpTip>
-          <span className="count">
-            {document.landscape.applications.length}
-          </span>
-        </div>
       </div>
       {editing && <p className="edit-mode">Editing application: {editing}</p>}
       {document.landscape.teams.length === 0 ? (
         <p className="empty-hint">Create a team before adding applications.</p>
       ) : (
-        <form className="editor-form" onSubmit={submit}>
-          <label>
-            Application name
+        <form className="editor-form application-form" onSubmit={submit}>
+          <div className="field-control">
+            <div className="field-label">
+              <label htmlFor="application-name">Application name</label>
+            </div>
             <input
+              id="application-name"
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={120}
             />
-          </label>
-          <label>
-            Owning team
-            <select
-              value={team}
-              onChange={(event) => setTeam(event.target.value)}
-            >
-              <option value="">Choose a team</option>
-              {document.landscape.teams.map((item) => (
-                <option key={item.name}>{item.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="wide">
-            Description <span>(optional)</span>
+          </div>
+          <SearchableChooser
+            id="application-team"
+            label="Owning team"
+            value={team}
+            options={sortedTeams.map((item) => item.name)}
+            placeholder="Choose a team"
+            onChange={setTeam}
+            help={
+              <HelpTip label="About application ownership">
+                Ownership determines the application color used in AS-IS graph
+                views.
+              </HelpTip>
+            }
+          />
+          <div className="field-control">
+            <div className="field-label">
+              <label htmlFor="application-description">
+                Description <span>(optional)</span>
+              </label>
+            </div>
             <textarea
+              id="application-description"
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               maxLength={4000}
               rows={2}
             />
-          </label>
-          <div className="form-actions">
+          </div>
+          <div className="form-actions full-row">
             <button type="submit">
               {editing ? 'Save application' : 'Add application'}
             </button>
@@ -115,6 +127,23 @@ export function ApplicationEditor({ document, execute }: Props) {
           </div>
         </form>
       )}
+      <div className="list-filter">
+        <label>
+          Filter applications by name
+          <input
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder="Start typing an application name"
+          />
+        </label>
+        {normalizedFilter && (
+          <span>
+            {visibleApplications.length} of{' '}
+            {document.landscape.applications.length}
+          </span>
+        )}
+      </div>
       <div className="table-wrap">
         <table>
           <thead>
@@ -126,12 +155,16 @@ export function ApplicationEditor({ document, execute }: Props) {
             </tr>
           </thead>
           <tbody>
-            {document.landscape.applications.length === 0 && (
+            {visibleApplications.length === 0 && (
               <tr className="empty-row">
-                <td colSpan={4}>No applications yet.</td>
+                <td colSpan={4}>
+                  {document.landscape.applications.length === 0
+                    ? 'No applications yet.'
+                    : 'No applications match this filter.'}
+                </td>
               </tr>
             )}
-            {document.landscape.applications.map((application) => (
+            {visibleApplications.map((application) => (
               <tr key={application.name}>
                 <td>{application.name}</td>
                 <td>{teamFor(document, application.name)}</td>

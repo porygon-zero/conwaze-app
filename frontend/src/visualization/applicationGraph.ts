@@ -1,6 +1,7 @@
 import type { ElementDefinition } from 'cytoscape';
-import { teamFor, type LandscapeDocument } from '../domain/model';
+import type { LandscapeDocument } from '../domain/model';
 import { parallelRouteOffset } from './edgeRouting';
+import { APPLICATION_NODE_DIAMETER } from './graphGeometry';
 
 const TEAM_COLORS = [
   '#2563eb',
@@ -38,6 +39,7 @@ export interface ApplicationNodeData {
   inbound: number;
   outbound: number;
   color: string;
+  diameter: number;
 }
 
 export interface DependencyEdgeData {
@@ -77,23 +79,39 @@ export function projectApplicationGraph(
   const dependencies = [...document.landscape.dependencies].sort(
     (left, right) => left.id.localeCompare(right.id),
   );
+  const teamByApplication = new Map(
+    document.asIs.assignments.map((assignment) => [
+      assignment.application,
+      assignment.team,
+    ]),
+  );
+  const inboundByApplication = new Map<string, number>();
+  const outboundByApplication = new Map<string, number>();
+  for (const dependency of dependencies) {
+    inboundByApplication.set(
+      dependency.target,
+      (inboundByApplication.get(dependency.target) ?? 0) + 1,
+    );
+    outboundByApplication.set(
+      dependency.source,
+      (outboundByApplication.get(dependency.source) ?? 0) + 1,
+    );
+  }
   const parallelCounts = new Map<string, number>();
 
   const nodes: ElementDefinition[] = [...document.landscape.applications]
     .sort((left, right) => left.name.localeCompare(right.name))
     .map((application) => {
-      const team = teamFor(document, application.name);
+      const team = teamByApplication.get(application.name) ?? '';
       const data: ApplicationNodeData = {
         id: application.name,
         label: application.name,
         team,
         description: application.description ?? '',
-        inbound: dependencies.filter((item) => item.target === application.name)
-          .length,
-        outbound: dependencies.filter(
-          (item) => item.source === application.name,
-        ).length,
+        inbound: inboundByApplication.get(application.name) ?? 0,
+        outbound: outboundByApplication.get(application.name) ?? 0,
         color: colorByTeam.get(team) ?? '#64748b',
+        diameter: APPLICATION_NODE_DIAMETER,
       };
       return { group: 'nodes', data };
     });
@@ -102,8 +120,8 @@ export function projectApplicationGraph(
     const parallelKey = `${dependency.source}\u0000${dependency.target}`;
     const parallelIndex = parallelCounts.get(parallelKey) ?? 0;
     parallelCounts.set(parallelKey, parallelIndex + 1);
-    const sourceTeam = teamFor(document, dependency.source);
-    const targetTeam = teamFor(document, dependency.target);
+    const sourceTeam = teamByApplication.get(dependency.source) ?? '';
+    const targetTeam = teamByApplication.get(dependency.target) ?? '';
     const data: DependencyEdgeData = {
       id: dependency.id,
       label: dependency.name,

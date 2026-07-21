@@ -81,12 +81,12 @@ button.text-button.danger {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(255, 255, 255, 0.92);
+  background: #ffffff;
   border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 5;
-  backdrop-filter: blur(16px);
+  isolation: isolate;
 }
 .brand,
 .brand > div:last-child {
@@ -194,6 +194,27 @@ main {
   max-width: 760px;
   margin: 0 auto;
 }
+.home-brand {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 24px;
+  text-align: left;
+}
+.home-brand > div:last-child {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-brand strong {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.home-brand small {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
 .home-intro h1 {
   font-size: 48px;
   line-height: 1.08;
@@ -236,12 +257,14 @@ main {
   font-size: 14px;
   line-height: 1.5;
 }
-.home-actions {
+.home-actions,
+.graph-empty-actions {
   display: flex;
   justify-content: center;
   gap: 12px;
 }
-.home-actions button {
+.home-actions button,
+.graph-empty-actions button {
   min-width: 190px;
 }
 .stateless-note {
@@ -311,9 +334,16 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.notice.success {
   color: #24533f;
   background: #e8f7f0;
   border: 1px solid #b8e3d0;
+}
+.notice.error {
+  color: #7a271a;
+  background: #fff2f0;
+  border: 1px solid #f1c7c1;
 }
 .error-panel {
   color: #7a271a;
@@ -369,14 +399,6 @@ h1 {
   background: white;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
 }
-.data-steps button b {
-  min-width: 28px;
-  padding: 4px 7px;
-  border-radius: 8px;
-  color: var(--blue);
-  background: #eef2ff;
-  font-size: 12px;
-}
 .guided-workspace {
   max-width: 1180px;
   margin: 0 auto;
@@ -391,7 +413,7 @@ h1 {
   margin-top: 16px;
 }
 .panel {
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--panel);
@@ -410,6 +432,16 @@ h1 {
   margin: 0;
   font-size: 20px;
   letter-spacing: -0.3px;
+}
+.title-with-help {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.title-with-help .help-tip > button {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
 }
 .section-heading p {
   margin: 5px 0 0;
@@ -503,6 +535,9 @@ h1 {
   gap: 14px;
   padding: 18px 24px;
 }
+.application-form {
+  grid-template-columns: 1fr 1fr 1.5fr;
+}
 .dependency-form {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -516,6 +551,64 @@ label {
   color: #344054;
   font-size: 12px;
   font-weight: 750;
+}
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 22px;
+}
+.field-label label {
+  display: block;
+}
+.field-label .help-tip > button,
+.frequency-field .help-tip > button {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+.chooser-field,
+.field-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.searchable-chooser {
+  position: relative;
+}
+.chooser-options {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid #cfd5df;
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+.chooser-options button {
+  display: block;
+  width: 100%;
+  padding: 8px 9px;
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13px;
+}
+.chooser-options button:hover,
+.chooser-options button.active {
+  background: #eef2ff;
+}
+.chooser-empty {
+  display: block;
+  padding: 9px;
+  color: var(--muted);
+  font-size: 12px;
 }
 label span {
   color: var(--muted);
@@ -544,10 +637,54 @@ textarea {
 .wide {
   grid-column: span 2;
 }
+.full-row {
+  grid-column: 1 / -1;
+}
+.frequency-field {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #d9dee8;
+  border-radius: 9px;
+}
+.frequency-field legend {
+  padding: 0 5px;
+  color: #344054;
+  font-size: 12px;
+  font-weight: 750;
+}
+.frequency-field legend > span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.frequency-field .help-tip {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.frequency-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
 .form-actions {
   display: flex;
   gap: 8px;
   align-items: end;
+}
+.list-filter {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #edf0f5;
+  background: #ffffff;
+}
+.list-filter label {
+  width: min(380px, 100%);
+}
+.list-filter span {
+  padding-bottom: 9px;
+  color: var(--muted);
+  font-size: 12px;
 }
 .table-wrap {
   overflow-x: auto;
@@ -632,6 +769,15 @@ footer {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+footer a {
+  color: inherit;
+  text-decoration: none;
+}
+footer a:hover,
+footer a:focus-visible {
+  color: var(--blue);
+  text-decoration: underline;
+}
 
 .graph-main {
   width: 100%;
@@ -641,6 +787,14 @@ footer {
 }
 .graph-main + footer {
   display: none;
+}
+.empty-graph-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.empty-graph-main .graph-empty {
+  flex: 1;
 }
 .graph-main > .notice,
 .graph-main > .error-panel {
@@ -666,6 +820,9 @@ footer {
   position: absolute;
   inset: 0;
   cursor: grab;
+}
+.graph-workspace:not([data-layout-status='ready']) .graph-canvas {
+  visibility: hidden;
 }
 .graph-canvas:active {
   cursor: grabbing;
@@ -697,6 +854,27 @@ footer {
 }
 .graph-control-row button:hover:not(:disabled) {
   background: #dfe5ee;
+}
+.graph-level-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e3e7ee;
+}
+.graph-level-switch button {
+  min-width: auto;
+  padding: 5px 9px;
+  color: var(--muted);
+  background: transparent;
+}
+.graph-level-switch button:hover:not(:disabled) {
+  color: var(--ink);
+  background: #d8dee8;
+}
+.graph-level-switch button.active {
+  color: var(--ink);
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
 }
 .arrangement-badge {
   padding: 6px 9px;
@@ -736,6 +914,36 @@ footer {
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
   font-size: 12px;
 }
+.graph-loading {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #dbe2ea;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  font-size: 12px;
+}
+.graph-loading > span {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #dbe2ea;
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: graph-loading-spin 0.8s linear infinite;
+}
+@keyframes graph-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .graph-status {
   position: absolute;
   left: 50%;
@@ -744,12 +952,24 @@ footer {
   gap: 8px;
   padding: 9px 13px;
   border-radius: 9px;
-  color: #475569;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid #dbe2ea;
   transform: translateX(-50%);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
   font-size: 12px;
+}
+.graph-perspective-empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: 360px;
+  padding: 12px 16px;
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.94);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
 }
 .graph-error {
   color: #7a271a;
@@ -777,7 +997,7 @@ footer {
 }
 .graph-empty {
   display: flex;
-  min-height: calc(100vh - 76px);
+  min-height: 0;
   align-items: center;
   justify-content: center;
   flex-direction: column;
@@ -796,8 +1016,4 @@ footer {
 }
 .graph-empty-steps li {
   padding: 5px 0;
-}
-.graph-empty-actions {
-  display: flex;
-  gap: 10px;
 }

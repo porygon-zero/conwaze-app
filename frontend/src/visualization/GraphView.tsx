@@ -1,17 +1,26 @@
-import cytoscape, { type Core, type EventObject } from 'cytoscape';
+import cytoscape, {
+  type Core,
+  type EventObject,
+  type SingularElementArgument,
+} from 'cytoscape';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { LandscapeDocument } from '../domain/model';
+import { semanticFingerprint, type LandscapeDocument } from '../domain/model';
 import {
   projectApplicationGraph,
   type ApplicationNodeData,
   type DependencyEdgeData,
 } from './applicationGraph';
 import { planEdgeRoutes } from './edgeRouting';
-import { APPLICATION_NODE_DIAMETER } from './graphGeometry';
+import { denseDependencyLayout } from './denseLayout';
 import {
-  clearApplicationNeighborhoodFocus,
-  focusApplicationNeighborhood,
+  clearGraphNeighborhoodFocus,
+  focusGraphNeighborhood,
 } from './hoverFocus';
+import {
+  projectTeamGraph,
+  type AggregatedTeamEdgeData,
+  type TeamNodeData,
+} from './teamGraph';
 
 interface Props {
   document: LandscapeDocument;
@@ -19,11 +28,28 @@ interface Props {
   onImport: () => void;
 }
 
+type GraphLevel = 'applications' | 'teams';
+type TooltipKind =
+  | 'application'
+  | 'dependency'
+  | 'team'
+  | 'aggregated-dependency';
+type TooltipData =
+  | ApplicationNodeData
+  | DependencyEdgeData
+  | TeamNodeData
+  | AggregatedTeamEdgeData;
+
 interface TooltipState {
-  kind: 'application' | 'dependency';
+  kind: TooltipKind;
   x: number;
   y: number;
-  data: ApplicationNodeData | DependencyEdgeData;
+  data: TooltipData;
+}
+
+interface CachedLayout {
+  positions: Record<string, { x: number; y: number }>;
+  routes: Array<{ id: string; weights: number[]; distances: number[] }>;
 }
 
 const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
@@ -36,7 +62,9 @@ export function ApplicationGraph({
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<Core | null>(null);
   const tokenRef = useRef(0);
+  const layoutCacheRef = useRef(new Map<string, CachedLayout>());
   const [controlsVisible, setControlsVisible] = useState(true);
+  const [level, setLevel] = useState<GraphLevel>('applications');
   const [status, setStatus] = useState<'idle' | 'layout' | 'ready' | 'error'>(
     'idle',
   );
@@ -44,9 +72,21 @@ export function ApplicationGraph({
   const [layoutFingerprint, setLayoutFingerprint] = useState('');
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const projection = useMemo(
-    () => projectApplicationGraph(document),
+    () =>
+      level === 'applications'
+        ? projectApplicationGraph(document)
+        : projectTeamGraph(document),
+    [document, level],
+  );
+  const documentFingerprint = useMemo(
+    () => semanticFingerprint(document),
     [document],
   );
+  const layoutCacheKey = `${documentFingerprint}\u0000${level}`;
+  const dense =
+    projection.elements.filter((element) => element.group === 'edges').length >
+    500;
+  const hasTeams = document.landscape.teams.length > 0;
   const hasApplications = document.landscape.applications.length > 0;
 
   const fit = () => cyRef.current?.fit(undefined, 42);
@@ -55,25 +95,70 @@ export function ApplicationGraph({
     if (!cy) return;
     cy.zoom({
       level: clampZoom(cy.zoom() * factor),
-      renderedPosition: {
-        x: cy.width() / 2,
-        y: cy.height() / 2,
-      },
+      renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 },
     });
   };
 
   useEffect(() => {
-    if (!hasApplications || !containerRef.current) {
-      return;
-    }
+    if (!hasTeams || !containerRef.current) return;
 
-    const statusFrame = requestAnimationFrame(() => {
-      setStatus('layout');
-      setError('');
-    });
+    const cachedLayout = layoutCacheRef.current.get(layoutCacheKey);
+    containerRef.current.dataset.layoutSource = cachedLayout
+      ? 'cache'
+      : 'calculated';
+    const statusFrame = cachedLayout
+      ? null
+      : requestAnimationFrame(() => {
+          setStatus('layout');
+          setError('');
+        });
+    const layoutNodes = projection.elements
+      .filter((element) => element.group === 'nodes')
+      .map((element) => ({
+        id: String(element.data.id),
+        width: Number(element.data.diameter),
+        height: Number(element.data.diameter),
+      }))
+      .sort((left, right) => left.id.localeCompare(right.id));
+    const layoutEdges = projection.elements
+      .filter((element) => element.group === 'edges')
+      .map((element) => ({
+        id: String(element.data.id),
+        source: String(element.data.source),
+        target: String(element.data.target),
+      }))
+      .sort((left, right) => left.id.localeCompare(right.id));
+    const initialPositions =
+      cachedLayout?.positions ??
+      (dense
+        ? denseDependencyLayout(
+            layoutNodes.map((node) => node.id),
+            layoutEdges,
+          )
+        : null);
+    const cachedRoutes = new Map(
+      cachedLayout?.routes.map((route) => [route.id, route]) ?? [],
+    );
     const cy = cytoscape({
       container: containerRef.current,
-      elements: projection.elements,
+      elements: projection.elements.map((element) => {
+        if (element.group === 'nodes' && initialPositions)
+          return {
+            ...element,
+            position: initialPositions[String(element.data.id)],
+          };
+        const cachedRoute = cachedRoutes.get(String(element.data.id));
+        return cachedRoute
+          ? {
+              ...element,
+              data: {
+                ...element.data,
+                routeWeights: cachedRoute.weights,
+                routeDistances: cachedRoute.distances,
+              },
+            }
+          : element;
+      }),
       layout: { name: 'preset' },
       minZoom: 0.15,
       maxZoom: 3,
@@ -83,8 +168,10 @@ export function ApplicationGraph({
         {
           selector: 'node',
           style: {
-            width: `${APPLICATION_NODE_DIAMETER}px`,
-            height: `${APPLICATION_NODE_DIAMETER}px`,
+            width: (element: SingularElementArgument) =>
+              `${Number(element.data('diameter'))}px`,
+            height: (element: SingularElementArgument) =>
+              `${Number(element.data('diameter'))}px`,
             shape: 'ellipse',
             label: 'data(label)',
             'background-color': 'data(color)',
@@ -93,8 +180,12 @@ export function ApplicationGraph({
             'font-weight': 600,
             'text-halign': 'center',
             'text-valign': 'center',
-            'text-wrap': 'ellipsis',
-            'text-max-width': `${APPLICATION_NODE_DIAMETER - 20}px`,
+            'text-wrap': (element: SingularElementArgument) =>
+              element.data('applicationCount') === undefined
+                ? 'ellipsis'
+                : 'wrap',
+            'text-max-width': (element: SingularElementArgument) =>
+              `${Number(element.data('diameter')) - 20}px`,
             'border-width': 2,
             'border-color': '#ffffff',
           },
@@ -102,7 +193,8 @@ export function ApplicationGraph({
         {
           selector: 'edge',
           style: {
-            width: 3,
+            width: (element: SingularElementArgument) =>
+              Number(element.data('width') ?? 3),
             'curve-style': 'segments',
             'segment-weights': (element) =>
               element.data('routeWeights') as number[],
@@ -120,21 +212,25 @@ export function ApplicationGraph({
             opacity: 0.86,
           },
         },
-        {
-          selector: 'edge.route-muted',
-          style: { opacity: 0.08 },
-        },
-        {
-          selector: '.graph-muted',
-          style: { opacity: 0.1 },
-        },
+        { selector: 'edge.route-muted', style: { opacity: 0.08 } },
+        { selector: '.graph-muted', style: { opacity: 0.1 } },
         {
           selector: 'edge.route-focused',
-          style: { width: 6, opacity: 1, 'z-index': 999 },
+          style: {
+            width: (element: SingularElementArgument) =>
+              Math.max(6, Number(element.data('width') ?? 3) + 3),
+            opacity: 1,
+            'z-index': 999,
+          },
         },
         {
           selector: 'edge.route-neighborhood',
-          style: { width: 5, opacity: 1, 'z-index': 998 },
+          style: {
+            width: (element: SingularElementArgument) =>
+              Math.max(5, Number(element.data('width') ?? 3) + 2),
+            opacity: 1,
+            'z-index': 998,
+          },
         },
         {
           selector: 'node.node-focused',
@@ -145,17 +241,16 @@ export function ApplicationGraph({
     });
     cyRef.current = cy;
 
-    const showTooltip =
-      (kind: TooltipState['kind']) => (event: EventObject) => {
-        const position =
-          event.renderedPosition ?? event.target.renderedPosition();
-        setTooltip({
-          kind,
-          x: position.x + 18,
-          y: position.y + 18,
-          data: event.target.data() as ApplicationNodeData | DependencyEdgeData,
-        });
-      };
+    const showTooltip = (kind: TooltipKind) => (event: EventObject) => {
+      const position =
+        event.renderedPosition ?? event.target.renderedPosition();
+      setTooltip({
+        kind,
+        x: position.x + 18,
+        y: position.y + 18,
+        data: event.target.data() as TooltipData,
+      });
+    };
     const hideTooltip = () => setTooltip(null);
     const exposeViewport = () => {
       if (!containerRef.current) return;
@@ -165,9 +260,12 @@ export function ApplicationGraph({
       containerRef.current.dataset.panY = pan.y.toFixed(2);
     };
     cy.on('mouseover', 'node', (event) => {
-      const node = event.target;
-      focusApplicationNeighborhood(cy, node, containerRef.current ?? undefined);
-      showTooltip('application')(event);
+      focusGraphNeighborhood(
+        cy,
+        event.target,
+        containerRef.current ?? undefined,
+      );
+      showTooltip(level === 'applications' ? 'application' : 'team')(event);
     });
     cy.on('mouseover', 'edge', (event) => {
       cy.edges().addClass('route-muted');
@@ -176,16 +274,26 @@ export function ApplicationGraph({
         'data-focused-edge',
         String(event.target.id()),
       );
-      showTooltip('dependency')(event);
+      showTooltip(
+        level === 'applications' ? 'dependency' : 'aggregated-dependency',
+      )(event);
     });
     cy.on('mouseout', 'node', () => {
-      clearApplicationNeighborhoodFocus(cy, containerRef.current ?? undefined);
+      clearGraphNeighborhoodFocus(cy, containerRef.current ?? undefined);
       hideTooltip();
     });
     cy.on('mouseout', 'edge', () => {
       cy.edges().removeClass('route-muted route-focused');
       containerRef.current?.removeAttribute('data-focused-edge');
       hideTooltip();
+    });
+    cy.on('tap', 'node', (event) => {
+      const node = event.target;
+      containerRef.current?.setAttribute('data-viewport-focus', node.id());
+      cy.animate({
+        fit: { eles: node.closedNeighborhood(), padding: 90 },
+        duration: 350,
+      });
     });
     cy.on('pan zoom', () => {
       hideTooltip();
@@ -194,130 +302,150 @@ export function ApplicationGraph({
     exposeViewport();
 
     const token = ++tokenRef.current;
-    const worker = new Worker(new URL('./layoutWorker.ts', import.meta.url), {
-      type: 'module',
-    });
-    worker.onmessage = (
-      event: MessageEvent<{
-        token: number;
-        positions?: Record<string, { x: number; y: number }>;
-        error?: string;
-      }>,
-    ) => {
-      if (event.data.token !== token || token !== tokenRef.current) return;
-      if (event.data.error || !event.data.positions) {
+    const worker = initialPositions
+      ? null
+      : new Worker(new URL('./layoutWorker.ts', import.meta.url), {
+          type: 'module',
+        });
+    if (worker)
+      worker.onmessage = (
+        event: MessageEvent<{
+          token: number;
+          positions?: Record<string, { x: number; y: number }>;
+          error?: string;
+        }>,
+      ) => {
+        if (event.data.token !== token || token !== tokenRef.current) return;
+        if (event.data.error || !event.data.positions) {
+          setError(
+            event.data.error ?? 'The graph layout could not be calculated.',
+          );
+          setStatus('error');
+          return;
+        }
+        const positions = event.data.positions;
+        const routes =
+          cy.edges().length <= 500
+            ? planEdgeRoutes(
+                positions,
+                cy.edges().map((edge) => ({
+                  id: edge.id(),
+                  source: String(edge.data('source')),
+                  target: String(edge.data('target')),
+                  parallelIndex: Number(edge.data('parallelIndex')),
+                })),
+                Object.fromEntries(
+                  cy
+                    .nodes()
+                    .map((node) => [
+                      node.id(),
+                      Number(node.data('diameter')) / 2,
+                    ]),
+                ),
+              )
+            : [];
+        cy.batch(() => {
+          for (const [id, position] of Object.entries(positions))
+            cy.getElementById(id).position(position);
+          for (const route of routes)
+            cy.getElementById(route.id).data({
+              routeWeights: route.weights,
+              routeDistances: route.distances,
+            });
+        });
+        cy.fit(undefined, 42);
+        layoutCacheRef.current.set(layoutCacheKey, { positions, routes });
+        setLayoutFingerprint(
+          JSON.stringify(
+            Object.entries(positions).sort(([left], [right]) =>
+              left.localeCompare(right),
+            ),
+          ),
+        );
+        requestAnimationFrame(() => setStatus('ready'));
+      };
+    if (worker)
+      worker.onerror = (event) => {
         setError(
-          event.data.error ?? 'The graph layout could not be calculated.',
+          event.message
+            ? `The graph layout worker failed: ${event.message}`
+            : 'The graph layout worker could not be started.',
         );
         setStatus('error');
-        return;
-      }
-      const positions = event.data.positions;
-      const routes =
-        document.landscape.dependencies.length <= 500
-          ? planEdgeRoutes(
-              positions,
-              document.landscape.dependencies.map((dependency) => {
-                const edge = cy.getElementById(dependency.id);
-                return {
-                  id: dependency.id,
-                  source: dependency.source,
-                  target: dependency.target,
-                  parallelIndex: Number(edge.data('parallelIndex')),
-                };
-              }),
-            )
-          : [];
-      cy.batch(() => {
-        for (const [id, position] of Object.entries(positions)) {
-          cy.getElementById(id).position(position);
-        }
-        for (const route of routes) {
-          cy.getElementById(route.id).data({
-            routeWeights: route.weights,
-            routeDistances: route.distances,
-          });
-        }
-      });
+      };
+    if (initialPositions) {
       cy.fit(undefined, 42);
-      setLayoutFingerprint(
-        JSON.stringify(
-          Object.entries(positions).sort(([left], [right]) =>
-            left.localeCompare(right),
+      if (!cachedLayout)
+        layoutCacheRef.current.set(layoutCacheKey, {
+          positions: initialPositions,
+          routes: [],
+        });
+      requestAnimationFrame(() => {
+        setLayoutFingerprint(
+          JSON.stringify(
+            Object.entries(initialPositions).sort(([left], [right]) =>
+              left.localeCompare(right),
+            ),
           ),
-        ),
-      );
-      setStatus('ready');
-    };
-    worker.onerror = (event) => {
-      setError(
-        event.message
-          ? `The graph layout worker failed: ${event.message}`
-          : 'The graph layout worker could not be started.',
-      );
-      setStatus('error');
-    };
-    worker.postMessage({
-      token,
-      nodes: document.landscape.applications
-        .map((item) => item.name)
-        .sort((left, right) => left.localeCompare(right)),
-      edges: document.landscape.dependencies
-        .map((item) => ({
-          id: item.id,
-          source: item.source,
-          target: item.target,
-        }))
-        .sort((left, right) => left.id.localeCompare(right.id)),
-    });
+        );
+        setStatus('ready');
+      });
+    } else
+      worker?.postMessage({ token, nodes: layoutNodes, edges: layoutEdges });
 
     const container = containerRef.current;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
-      if (event.ctrlKey || event.metaKey) {
-        const rect = container.getBoundingClientRect();
-        cy.zoom({
-          level: clampZoom(cy.zoom() * (event.deltaY < 0 ? 1.12 : 0.89)),
-          renderedPosition: {
-            x: event.clientX - rect.left,
-            y: event.clientY - rect.top,
-          },
-        });
-      } else {
-        cy.panBy({ x: -event.deltaX, y: -event.deltaY });
-      }
+      const rect = container.getBoundingClientRect();
+      cy.zoom({
+        level: clampZoom(cy.zoom() * (event.deltaY < 0 ? 1.12 : 0.89)),
+        renderedPosition: {
+          x: event.clientX - rect.left,
+          y: event.clientY - rect.top,
+        },
+      });
+    };
+    let middleDrag: { x: number; y: number } | null = null;
+    const onMouseDown = (event: MouseEvent) => {
+      if (event.button !== 1) return;
+      event.preventDefault();
+      middleDrag = { x: event.clientX, y: event.clientY };
+    };
+    const onMouseMove = (event: MouseEvent) => {
+      if (!middleDrag) return;
+      cy.panBy({
+        x: event.clientX - middleDrag.x,
+        y: event.clientY - middleDrag.y,
+      });
+      middleDrag = { x: event.clientX, y: event.clientY };
+    };
+    const onMouseUp = (event: MouseEvent) => {
+      if (event.button === 1) middleDrag = null;
+    };
+    const preventAuxClick = (event: MouseEvent) => {
+      if (event.button === 1) event.preventDefault();
     };
     container.addEventListener('wheel', onWheel, { passive: false });
+    container.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    container.addEventListener('auxclick', preventAuxClick);
 
     return () => {
       tokenRef.current += 1;
-      cancelAnimationFrame(statusFrame);
+      if (statusFrame !== null) cancelAnimationFrame(statusFrame);
       container.removeEventListener('wheel', onWheel);
-      worker.terminate();
+      container.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      container.removeEventListener('auxclick', preventAuxClick);
+      worker?.terminate();
       cy.destroy();
       cyRef.current = null;
     };
-  }, [document, hasApplications, projection.elements]);
+  }, [dense, hasTeams, layoutCacheKey, level, projection.elements]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey)) return;
-      if (event.key === '+' || event.key === '=') {
-        event.preventDefault();
-        zoomBy(1.2);
-      } else if (event.key === '-') {
-        event.preventDefault();
-        zoomBy(0.83);
-      } else if (event.key === '0') {
-        event.preventDefault();
-        fit();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  if (!hasApplications) {
+  if (!hasTeams) {
     return (
       <section className="graph-empty" aria-labelledby="empty-graph-title">
         <p className="eyebrow">AS-IS application graph</p>
@@ -330,9 +458,9 @@ export function ApplicationGraph({
         </ol>
         <div className="graph-empty-actions">
           <button type="button" onClick={onOpenLandscape}>
-            Create landscape
+            Create a landscape
           </button>
-          <button type="button" className="secondary" onClick={onImport}>
+          <button type="button" onClick={onImport}>
             Import JSON
           </button>
         </div>
@@ -343,7 +471,16 @@ export function ApplicationGraph({
   return (
     <section
       className="graph-workspace"
-      aria-label="AS-IS application graph"
+      aria-label={`AS-IS ${level === 'applications' ? 'application' : 'team'} graph`}
+      data-graph-level={level}
+      data-node-count={
+        projection.elements.filter((element) => element.group === 'nodes')
+          .length
+      }
+      data-edge-count={
+        projection.elements.filter((element) => element.group === 'edges')
+          .length
+      }
       data-layout-status={status}
       data-layout-fingerprint={layoutFingerprint}
     >
@@ -352,8 +489,20 @@ export function ApplicationGraph({
         className="graph-canvas"
         data-testid="graph-canvas"
       />
+      {level === 'applications' && !hasApplications && (
+        <div className="graph-perspective-empty">
+          No applications yet. Switch to Teams to view empty teams.
+        </div>
+      )}
       {status === 'layout' && (
-        <div className="graph-status">Arranging graph…</div>
+        <div
+          className="graph-loading"
+          role="status"
+          aria-label="Graph layout progress"
+        >
+          <span aria-hidden="true" />
+          Arranging graph…
+        </div>
       )}
       {status === 'error' && (
         <div className="graph-status graph-error" role="alert">
@@ -365,6 +514,24 @@ export function ApplicationGraph({
         <aside className="graph-controls" aria-label="Graph controls">
           <div className="graph-control-row">
             <span className="arrangement-badge">AS-IS</span>
+            <div className="graph-level-switch" aria-label="Graph level">
+              <button
+                type="button"
+                className={level === 'applications' ? 'active' : ''}
+                aria-pressed={level === 'applications'}
+                onClick={() => setLevel('applications')}
+              >
+                Applications
+              </button>
+              <button
+                type="button"
+                className={level === 'teams' ? 'active' : ''}
+                aria-pressed={level === 'teams'}
+                onClick={() => setLevel('teams')}
+              >
+                Teams
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => zoomBy(0.83)}
@@ -419,6 +586,46 @@ function GraphTooltip({ tooltip }: { tooltip: TooltipState }) {
         {data.description && <span>{data.description}</span>}
         <span>
           Inbound: {data.inbound} · Outbound: {data.outbound}
+        </span>
+      </div>
+    );
+  }
+  if (tooltip.kind === 'team') {
+    const data = tooltip.data as TeamNodeData;
+    return (
+      <div className="graph-tooltip" style={style} role="tooltip">
+        <strong>{data.team}</strong>
+        <span>
+          {data.applicationCount}{' '}
+          {data.applicationCount === 1 ? 'application' : 'applications'}
+        </span>
+        <span>
+          Applications:{' '}
+          {data.applications.length ? data.applications.join(', ') : 'None'}
+        </span>
+        <span>
+          Cross-team inbound: {data.inbound} · outbound: {data.outbound}
+        </span>
+        <span>Internal dependencies: {data.internal}</span>
+      </div>
+    );
+  }
+  if (tooltip.kind === 'aggregated-dependency') {
+    const data = tooltip.data as AggregatedTeamEdgeData;
+    return (
+      <div className="graph-tooltip" style={style} role="tooltip">
+        <strong>
+          {data.sourceTeam} → {data.targetTeam}
+        </strong>
+        <span>
+          {data.dependencyCount}{' '}
+          {data.dependencyCount === 1 ? 'dependency' : 'dependencies'}
+        </span>
+        <span>
+          Protocols:{' '}
+          {data.protocols
+            .map((item) => `${item.protocol}: ${item.count}`)
+            .join(' · ')}
         </span>
       </div>
     );

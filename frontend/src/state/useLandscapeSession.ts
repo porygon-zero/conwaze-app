@@ -3,10 +3,14 @@ import { DomainError } from '../domain/commands';
 import { emptyLandscape, type LandscapeDocument } from '../domain/model';
 
 type Command = (document: LandscapeDocument) => LandscapeDocument;
+export interface SessionMessage {
+  text: string;
+  severity: 'success' | 'error';
+}
 
 export function useLandscapeSession() {
   const [document, setDocument] = useState<LandscapeDocument>(emptyLandscape);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<SessionMessage | null>(null);
   const messageTimer = useRef<number | null>(null);
 
   useEffect(
@@ -20,7 +24,7 @@ export function useLandscapeSession() {
   const showTransientMessage = useCallback((next: string) => {
     if (messageTimer.current !== null)
       window.clearTimeout(messageTimer.current);
-    setMessage(next);
+    setMessage({ text: next, severity: 'success' });
     messageTimer.current = window.setTimeout(() => {
       setMessage(null);
       messageTimer.current = null;
@@ -32,7 +36,7 @@ export function useLandscapeSession() {
       window.clearTimeout(messageTimer.current);
       messageTimer.current = null;
     }
-    setMessage(next);
+    setMessage({ text: next, severity: 'error' });
   }, []);
 
   const execute = useCallback(
@@ -59,6 +63,11 @@ export function useLandscapeSession() {
     setMessage(null);
   }, []);
 
+  const unloadLandscape = useCallback(() => {
+    setDocument(emptyLandscape());
+    setMessage(null);
+  }, []);
+
   return {
     document,
     message,
@@ -67,5 +76,6 @@ export function useLandscapeSession() {
     showPersistentMessage,
     execute,
     replaceFromImport,
+    unloadLandscape,
   };
 }
