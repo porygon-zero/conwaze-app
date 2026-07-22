@@ -7,12 +7,12 @@ from fastapi.responses import JSONResponse
 
 from conwaze.contracts import validate_document
 
-app = FastAPI(title="Conwaze API", version="0.4.0", docs_url=None, redoc_url=None)
+app = FastAPI(title="Conwaze API", version="0.5.0", docs_url=None, redoc_url=None)
 
 
 @app.get("/api/v1/health")
 def health() -> dict[str, str]:
-    return {"status": "healthy", "version": "0.4.0"}
+    return {"status": "healthy", "version": "0.5.0"}
 
 
 @app.post("/api/v1/landscapes/validate")

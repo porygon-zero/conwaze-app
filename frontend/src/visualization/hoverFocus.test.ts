@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clearApplicationNeighborhoodFocus,
   focusApplicationNeighborhood,
+  nextPinnedZoomMode,
 } from './hoverFocus';
 
 describe('application neighborhood hover focus', () => {
@@ -44,5 +45,14 @@ describe('application neighborhood hover focus', () => {
       graph.elements('.graph-muted, .node-focused, .route-neighborhood'),
     ).toHaveLength(0);
     expect(container.dataset.focusedNode).toBeUndefined();
+  });
+});
+
+describe('pinned node zoom cycle', () => {
+  it('starts each node at its neighborhood and alternates repeated clicks', () => {
+    expect(nextPinnedZoomMode(null, 'a', 'node')).toBe('neighborhood');
+    expect(nextPinnedZoomMode('a', 'a', 'neighborhood')).toBe('node');
+    expect(nextPinnedZoomMode('a', 'a', 'node')).toBe('neighborhood');
+    expect(nextPinnedZoomMode('a', 'b', 'node')).toBe('neighborhood');
   });
 });

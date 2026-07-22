@@ -1,5 +1,16 @@
 import type { Core, NodeSingular } from 'cytoscape';
 
+export type PinnedZoomMode = 'neighborhood' | 'node';
+
+export function nextPinnedZoomMode(
+  pinnedNodeId: string | null,
+  selectedNodeId: string,
+  currentMode: PinnedZoomMode,
+): PinnedZoomMode {
+  if (pinnedNodeId !== selectedNodeId) return 'neighborhood';
+  return currentMode === 'neighborhood' ? 'node' : 'neighborhood';
+}
+
 export function focusGraphNeighborhood(
   graph: Core,
   application: NodeSingular,

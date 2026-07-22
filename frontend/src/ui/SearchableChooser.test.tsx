@@ -18,6 +18,20 @@ function Harness() {
   );
 }
 
+function UpwardHarness() {
+  return (
+    <SearchableChooser
+      id="application"
+      label="Find application"
+      value=""
+      options={['Catalog', 'Checkout']}
+      placeholder="Choose an application"
+      onChange={() => undefined}
+      listPlacement="up"
+    />
+  );
+}
+
 describe('SearchableChooser', () => {
   it('narrows options by prefix and selects with the keyboard', async () => {
     const user = userEvent.setup();
@@ -48,5 +62,15 @@ describe('SearchableChooser', () => {
     expect(screen.getByText('No matches')).toBeInTheDocument();
     await user.tab();
     expect(chooser).toHaveValue('');
+  });
+
+  it('can place its option list above the field', async () => {
+    const user = userEvent.setup();
+    render(<UpwardHarness />);
+    await user.click(
+      screen.getByRole('combobox', { name: 'Find application' }),
+    );
+    expect(screen.getByRole('listbox')).toHaveClass('chooser-options-up');
+    expect(screen.getByRole('listbox').parentElement).toBe(document.body);
   });
 });

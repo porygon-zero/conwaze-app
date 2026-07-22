@@ -265,7 +265,7 @@ test("guides an empty graph back into landscape creation", async ({ page }) => {
       () => document.documentElement.scrollHeight <= window.innerHeight,
     ),
   ).toBe(true);
-  await expect(page.getByText("v0.4.0")).toBeVisible();
+  await expect(page.getByText("v0.5.0")).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Created by porygon-zero" }),
   ).toBeVisible();
@@ -303,7 +303,26 @@ test("explores the AS-IS application graph and hides its overlays", async ({
     },
   );
   await expect(page.getByLabel("Graph controls")).toBeVisible();
-  await expect(page.getByLabel("AS-IS team colors")).toContainText("Commerce");
+  const arrangement = page.getByLabel("Graph arrangement");
+  await expect(
+    arrangement.getByRole("button", { name: "AS-IS" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    arrangement.getByRole("button", { name: "TO-BE" }),
+  ).toBeDisabled();
+  const arrangementHelp = page.getByRole("button", {
+    name: "About TO-BE arrangement",
+  });
+  await arrangementHelp.focus();
+  await expect(
+    page.getByRole("tooltip", {
+      name: "TO-BE team-boundary proposals are coming soon.",
+    }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Graph filters")).toContainText("Commerce");
+  await expect(
+    page.getByLabel("Commerce").locator("..").locator(".team-color"),
+  ).toBeVisible();
   const applicationsButton = page.getByRole("button", {
     name: "Applications",
     exact: true,
@@ -354,6 +373,26 @@ test("explores the AS-IS application graph and hides its overlays", async ({
     nodeBox!.y + firstNode[1].y * nodeZoom + nodePanY,
   );
   await expect(canvas).toHaveAttribute("data-viewport-focus", firstNode[0]);
+  await expect(canvas).toHaveAttribute("data-pinned-node", firstNode[0]);
+  await expect(canvas).toHaveAttribute(
+    "data-pinned-zoom-mode",
+    "neighborhood",
+  );
+  await page.mouse.move(nodeBox!.x + nodeBox!.width - 20, nodeBox!.y + 20);
+  await expect(canvas).toHaveAttribute("data-focused-node", firstNode[0]);
+
+  const focusedZoom = Number(await canvas.getAttribute("data-zoom"));
+  const focusedPanX = Number(await canvas.getAttribute("data-pan-x"));
+  const focusedPanY = Number(await canvas.getAttribute("data-pan-y"));
+  await page.mouse.click(
+    nodeBox!.x + firstNode[1].x * focusedZoom + focusedPanX,
+    nodeBox!.y + firstNode[1].y * focusedZoom + focusedPanY,
+  );
+  await expect(canvas).toHaveAttribute("data-pinned-zoom-mode", "node");
+
+  await page.mouse.click(nodeBox!.x + nodeBox!.width - 20, nodeBox!.y + 20);
+  await expect(canvas).not.toHaveAttribute("data-pinned-node");
+  await expect(canvas).not.toHaveAttribute("data-focused-node");
   const initialZoom = await canvas.getAttribute("data-zoom");
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -370,6 +409,68 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   await expect(page.getByLabel("Graph controls")).toHaveCount(0);
   await page.getByRole("button", { name: "Show controls" }).click();
   await expect(page.getByLabel("Graph controls")).toBeVisible();
+});
+
+test("searches and filters both graph perspectives", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("/work/examples/fictional-microservices.json");
+
+  const graph = page.getByLabel("AS-IS application graph");
+  await expect(graph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
+  const search = page.getByRole("combobox", { name: "Find application" });
+  await search.fill("Ord");
+  const searchOptions = page.getByRole("listbox");
+  await expect(searchOptions).toBeVisible();
+  expect(
+    await searchOptions.evaluate(
+      (list, input) =>
+        list.getBoundingClientRect().bottom <=
+        (input as HTMLElement).getBoundingClientRect().top,
+      await search.elementHandle(),
+    ),
+  ).toBe(true);
+  await expect(
+    page.getByRole("option", { name: "Order API" }),
+  ).toHaveCSS("border-top-width", "0px");
+  await page.getByRole("option", { name: "Order API" }).click();
+  await expect(page.getByText("Focused Order API.")).toBeVisible();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-search-match",
+    "Order API",
+  );
+  await page.getByRole("button", { name: "Clear find" }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByTestId("graph-canvas")).not.toHaveAttribute(
+    "data-search-match",
+  );
+
+  await expect(page.getByLabel("Graph filters")).toContainText(
+    "Selections combine to create a smaller subgraph.",
+  );
+  await page.getByLabel("Commerce").check();
+  await expect(page.getByLabel("Commerce").locator("..")).toHaveCSS(
+    "display",
+    "flex",
+  );
+  await expect(graph).toHaveAttribute("data-node-count", "3");
+  await expect(graph).toHaveAttribute("data-edge-count", "1");
+
+  await page.getByLabel("REST (HTTP)").check();
+  await page.getByRole("button", { name: "Teams", exact: true }).first().click();
+  const teamGraph = page.getByLabel("AS-IS team graph");
+  await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
+  await expect(teamGraph).toHaveAttribute("data-node-count", "0");
+  await expect(teamGraph).toHaveAttribute("data-edge-count", "0");
+
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(teamGraph).toHaveAttribute("data-node-count", "4");
+  await expect(teamGraph).toHaveAttribute("data-edge-count", "7");
 });
 
 test("keeps empty teams visible in the team perspective", async ({ page }) => {

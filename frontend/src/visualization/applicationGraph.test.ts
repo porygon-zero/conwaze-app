@@ -91,4 +91,58 @@ describe('AS-IS application graph projection', () => {
     expect(nodeA).toMatchObject({ team: 'Blue team', inbound: 0, outbound: 2 });
     expect(nodeB).toMatchObject({ team: 'Red team', inbound: 2, outbound: 0 });
   });
+
+  it('filters teams and protocols without changing the canonical document', () => {
+    const protocolFiltered = projectApplicationGraph(landscape, {
+      teams: [],
+      protocols: ['AMQP'],
+    });
+    expect(
+      protocolFiltered.elements
+        .filter((element) => element.group === 'nodes')
+        .map((element) => element.data.id),
+    ).toEqual(['A', 'B']);
+    expect(
+      protocolFiltered.elements
+        .filter((element) => element.group === 'edges')
+        .map((element) => element.data.id),
+    ).toEqual(['dependency-2']);
+
+    const teamFiltered = projectApplicationGraph(landscape, {
+      teams: ['Blue team'],
+      protocols: [],
+    });
+    expect(teamFiltered.elements.map((element) => element.data.id)).toEqual([
+      'A',
+    ]);
+    expect(landscape.landscape.dependencies).toHaveLength(2);
+  });
+
+  it('removes applications disconnected by a protocol filter', () => {
+    const projection = projectApplicationGraph(
+      {
+        ...landscape,
+        landscape: {
+          ...landscape.landscape,
+          applications: [
+            ...landscape.landscape.applications,
+            { name: 'Disconnected' },
+          ],
+        },
+        asIs: {
+          assignments: [
+            ...landscape.asIs.assignments,
+            { application: 'Disconnected', team: 'Blue team' },
+          ],
+        },
+      },
+      { teams: [], protocols: ['AMQP'] },
+    );
+
+    expect(
+      projection.elements
+        .filter((element) => element.group === 'nodes')
+        .map((element) => element.data.id),
+    ).toEqual(['A', 'B']);
+  });
 });

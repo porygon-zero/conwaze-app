@@ -44,15 +44,17 @@ docker compose down
 - Atomically import and export the versioned Conwaze JSON format.
 - Explore a deterministic AS-IS application graph with equal circular applications, obstacle-aware directed gradient routes, dependency and application-neighborhood hover focus, zoom, and pan.
 - Switch to a team graph with area-scaled circular team nodes, separately directed aggregated dependencies, protocol/count summaries, internal and cross-team metrics, and matching neighborhood focus.
+- Focus either graph by selected teams or protocols, clear filters without changing landscape data, and find an exact application or team name to center it.
 - Run the current self-hosted deployment through hardened Docker containers bound to loopback.
 
-Graph filtering/search, TO-BE views, and optimization are planned for later sponsor-approved increments.
+TO-BE views and optimization are planned for later sponsor-approved increments.
 
 ## Documentation
 
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
 - [Completed Increment 4 UX and brand refinement](INCREMENT-04.md)
+- [Completed Increment 5 graph focus and filtering](INCREMENT-05.md)
 - [Completed Increment 3 and acceptance evidence](INCREMENT-03.md)
 - [Completed Increment 2](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)

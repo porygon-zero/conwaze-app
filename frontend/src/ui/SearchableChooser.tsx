@@ -1,4 +1,13 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 interface Props {
   id: string;
@@ -8,6 +17,7 @@ interface Props {
   placeholder: string;
   onChange: (value: string) => void;
   help?: ReactNode;
+  listPlacement?: 'down' | 'up';
 }
 
 export function SearchableChooser({
@@ -18,11 +28,14 @@ export function SearchableChooser({
   placeholder,
   onChange,
   help,
+  listPlacement = 'down',
 }: Props) {
   const listId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [listStyle, setListStyle] = useState<CSSProperties>({});
   const query = draft ?? value;
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const matches = options.filter((option) =>
@@ -34,6 +47,36 @@ export function SearchableChooser({
     setOpen(false);
     setActiveIndex(-1);
   };
+  useLayoutEffect(() => {
+    if (!open) return;
+
+    const positionList = () => {
+      const rect = inputRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const gap = 4;
+      const availableHeight =
+        listPlacement === 'up'
+          ? rect.top - gap
+          : window.innerHeight - rect.bottom - gap;
+      setListStyle({
+        position: 'fixed',
+        left: rect.left,
+        width: rect.width,
+        maxHeight: Math.min(210, Math.max(80, availableHeight)),
+        ...(listPlacement === 'up'
+          ? { bottom: window.innerHeight - rect.top + gap }
+          : { top: rect.bottom + gap }),
+      });
+    };
+
+    positionList();
+    window.addEventListener('resize', positionList);
+    window.addEventListener('scroll', positionList, true);
+    return () => {
+      window.removeEventListener('resize', positionList);
+      window.removeEventListener('scroll', positionList, true);
+    };
+  }, [listPlacement, open]);
   const keyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -69,6 +112,7 @@ export function SearchableChooser({
       </div>
       <div className="searchable-chooser">
         <input
+          ref={inputRef}
           id={id}
           role="combobox"
           aria-autocomplete="list"
@@ -96,28 +140,35 @@ export function SearchableChooser({
             setActiveIndex(-1);
           }}
         />
-        {open && (
-          <div id={listId} role="listbox" className="chooser-options">
-            {matches.length === 0 ? (
-              <span className="chooser-empty">No matches</span>
-            ) : (
-              matches.map((option, index) => (
-                <button
-                  id={`${listId}-${index}`}
-                  key={option}
-                  type="button"
-                  role="option"
-                  aria-selected={option === value}
-                  className={index === activeIndex ? 'active' : ''}
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() => select(option)}
-                >
-                  {option}
-                </button>
-              ))
-            )}
-          </div>
-        )}
+        {open &&
+          createPortal(
+            <div
+              id={listId}
+              role="listbox"
+              className={`chooser-options chooser-options-${listPlacement}`}
+              style={listStyle}
+            >
+              {matches.length === 0 ? (
+                <span className="chooser-empty">No matches</span>
+              ) : (
+                matches.map((option, index) => (
+                  <button
+                    id={`${listId}-${index}`}
+                    key={option}
+                    type="button"
+                    role="option"
+                    aria-selected={option === value}
+                    className={index === activeIndex ? 'active' : ''}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => select(option)}
+                  >
+                    {option}
+                  </button>
+                ))
+              )}
+            </div>,
+            document.body,
+          )}
       </div>
     </div>
   );

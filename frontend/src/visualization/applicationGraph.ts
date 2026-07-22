@@ -1,5 +1,5 @@
 import type { ElementDefinition } from 'cytoscape';
-import type { LandscapeDocument } from '../domain/model';
+import type { LandscapeDocument, Protocol } from '../domain/model';
 import { parallelRouteOffset } from './edgeRouting';
 import { APPLICATION_NODE_DIAMETER } from './graphGeometry';
 
@@ -62,6 +62,11 @@ export interface ApplicationGraphProjection {
   legend: TeamLegendItem[];
 }
 
+export interface GraphFilters {
+  teams: string[];
+  protocols: Protocol[];
+}
+
 export function teamLegend(document: LandscapeDocument): TeamLegendItem[] {
   return [...document.landscape.teams]
     .sort((left, right) => left.name.localeCompare(right.name))
@@ -73,11 +78,16 @@ export function teamLegend(document: LandscapeDocument): TeamLegendItem[] {
 
 export function projectApplicationGraph(
   document: LandscapeDocument,
+  filters: GraphFilters = { teams: [], protocols: [] },
 ): ApplicationGraphProjection {
-  const legend = teamLegend(document);
-  const colorByTeam = new Map(legend.map((item) => [item.name, item.color]));
-  const dependencies = [...document.landscape.dependencies].sort(
-    (left, right) => left.id.localeCompare(right.id),
+  const completeLegend = teamLegend(document);
+  const selectedTeams = new Set(filters.teams);
+  const selectedProtocols = new Set(filters.protocols);
+  const legend = completeLegend.filter(
+    (item) => selectedTeams.size === 0 || selectedTeams.has(item.name),
+  );
+  const colorByTeam = new Map(
+    completeLegend.map((item) => [item.name, item.color]),
   );
   const teamByApplication = new Map(
     document.asIs.assignments.map((assignment) => [
@@ -85,6 +95,32 @@ export function projectApplicationGraph(
       assignment.team,
     ]),
   );
+  const teamVisibleApplications = new Set(
+    document.landscape.applications.flatMap((application) => {
+      const team = teamByApplication.get(application.name) ?? '';
+      return selectedTeams.size === 0 || selectedTeams.has(team)
+        ? [application.name]
+        : [];
+    }),
+  );
+  const dependencies = document.landscape.dependencies
+    .filter(
+      (dependency) =>
+        teamVisibleApplications.has(dependency.source) &&
+        teamVisibleApplications.has(dependency.target) &&
+        (selectedProtocols.size === 0 ||
+          selectedProtocols.has(dependency.protocol)),
+    )
+    .sort((left, right) => left.id.localeCompare(right.id));
+  const visibleApplications =
+    selectedProtocols.size === 0
+      ? teamVisibleApplications
+      : new Set(
+          dependencies.flatMap((dependency) => [
+            dependency.source,
+            dependency.target,
+          ]),
+        );
   const inboundByApplication = new Map<string, number>();
   const outboundByApplication = new Map<string, number>();
   for (const dependency of dependencies) {
@@ -100,6 +136,7 @@ export function projectApplicationGraph(
   const parallelCounts = new Map<string, number>();
 
   const nodes: ElementDefinition[] = [...document.landscape.applications]
+    .filter((application) => visibleApplications.has(application.name))
     .sort((left, right) => left.name.localeCompare(right.name))
     .map((application) => {
       const team = teamByApplication.get(application.name) ?? '';

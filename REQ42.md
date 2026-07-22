@@ -1,15 +1,15 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.12
-**Date:** 2026-07-20
+**Version:** 1.14
+**Date:** 2026-07-22
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
 **Initial user and acceptance authority:** Solution Architect (project sponsor)
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 4 — product experience and brand refinement accepted and complete; see [INCREMENT-04.md](INCREMENT-04.md) and [PR #5](https://github.com/porygon-zero/conwaze-app/pull/5). Hosted CI was not run because no workflow is tracked; complete local gates and primary-user acceptance are recorded.
+**Current increment:** Increment 5 - graph focus and filtering accepted and complete as release `0.5.0`; see [INCREMENT-05.md](INCREMENT-05.md) and [PR #8](https://github.com/porygon-zero/conwaze-app/pull/8). The PR is open and mergeable, with manual merge retained by the primary user; the increment is not yet merged or deployed.
 
 ## 1. Business Goals
 
@@ -213,7 +213,7 @@ Acceptance criteria:
 - Dependency routes avoid unrelated application nodes whenever possible; the supplied example must have no such intersection and dense landscapes use deterministic best effort.
 - Hovering a dependency emphasizes it and fades all other dependency edges until hover ends.
 - Hovering an application emphasizes it, its directly connected applications, and all of its inbound and outbound dependencies while dimming the rest of the graph until hover ends.
-- Clicking an application or team node animates the viewport to fit and center that node's one-hop neighborhood with bounded zoom.
+- Clicking an application or team node pins its hover-style one-hop emphasis and fits that neighborhood with bounded zoom. Repeated clicks alternate between fitting the node and its neighborhood; clicking another node transfers focus, while clicking a non-node clears pinned emphasis without changing Find state.
 - For `A -> B`, an edge uses B's team color near A and A's team color near B (a reversed endpoint-color gradient).
 - Protocol is shown through filters and hover details, not edge color.
 - Application hover shows name, selected-arrangement team, description, inbound count, and outbound count.
@@ -276,7 +276,8 @@ Acceptance criteria:
 - Multiple teams can be selected in the team filter.
 - Nonmatching applications and all incident edges are hidden.
 - Multiple protocols can be selected in the protocol filter.
-- Protocol filtering keeps application nodes visible, hides nonmatching edges, and recalculates aggregated team edges from visible dependencies.
+- Protocol filtering shows the subgraph induced by matching dependencies: nonmatching edges and applications with no matching incident dependency are hidden, and team nodes/aggregated edges are recalculated from visible dependencies.
+- User-facing protocol labels lead with the protocol style, including **REST (HTTP)**, **GraphQL (HTTP)**, and **SOAP (HTTP)**; the versioned JSON values remain unchanged for compatibility.
 - Searching for an application or team highlights and centers the selected match without hiding the remaining graph.
 
 #### US-10A — Navigate Data lists

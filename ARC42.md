@@ -1,14 +1,14 @@
 # Conwaze — arc42 Solution Design
 
 **Status:** Approved baseline
-**Version:** 1.8
-**Date:** 2026-07-20
-**Requirements baseline:** [REQ42.md](REQ42.md), version 1.9
+**Version:** 1.9
+**Date:** 2026-07-22
+**Requirements baseline:** [REQ42.md](REQ42.md), version 1.13
 **Architecture owner:** Solution Architect
 
 This document follows the twelve-section arc42 structure. It proposes a design; it does not authorize implementation until the stakeholder approves it.
 
-**Current implementation scope:** Increment 2's AS-IS application graph is accepted. Increment 3 adds the approved AS-IS team projection and shared Applications/Teams perspective lifecycle. The graph spike validated Cytoscape rendering and a deterministic hybrid worker layout after ELK and unbounded Dagre both failed the two-second dense benchmark; see ADR-003 and AR-05.
+**Current implementation scope:** Increment 5 adds filter-aware AS-IS application/team projections, visible-name graph search, and persistent click focus to the accepted Increment 4 product. TO-BE remains unavailable. The graph spike validated Cytoscape rendering and a deterministic hybrid worker layout after ELK and unbounded Dagre both failed the two-second dense benchmark; see ADR-003 and AR-05.
 
 ## 1. Introduction and Goals
 
@@ -208,11 +208,11 @@ If cancelled during any phase, the most recent feasible incumbent is retained as
 - Team nodes are circles labelled with team name and application count. Pure geometry derives diameter from application-count-proportional area with explicit readable minimum and bounded maximum clamps.
 - Aggregated edges carry exact record count and a protocol-count value object. Protocol summaries use catalogue order; application lists and deterministic graph identifiers use lexicographic order.
 - Applications / Teams is ephemeral presentation state beside the arrangement badge. Switching level cancels superseded layout work and fits after the selected deterministic layout becomes ready; it never changes or serializes canonical landscape state.
-- Completed positions and ordinary-graph route controls are cached per semantic landscape fingerprint and graph level. Returning to an unchanged Applications or Teams perspective initializes directly from that cache and fits without showing arrangement progress; edits/imports produce a new fingerprint and therefore recalculate naturally.
+- Completed positions and ordinary-graph route controls are cached per semantic landscape fingerprint, graph level, and selected team/protocol filters. Returning to an unchanged visible projection initializes directly from that cache; edits, imports, or filter changes produce a different key and recalculate naturally.
 - The renderer accepts a discriminated application/team projection while keeping perspective-specific geometry, labels, and summaries explicit. Shared viewport, worker layout, routing, controls, tooltip placement, and temporary focus classes are reused without introducing a speculative generic graph abstraction.
 - Hovering a team focuses its one-hop inbound/outbound aggregated neighborhood and dims unrelated elements. Internal records remain absent as self-loops but appear in the team summary.
-- Protocol filters recalculate the aggregated graph; team filters remove nodes and incident edges.
-- Search changes viewport/highlight only and never changes the graph projection.
+- Protocol filters induce a dependency subgraph and remove applications/teams with no matching incident record; team filters remove nonselected nodes and incident edges before protocol filtering. User-facing labels may differ from stable versioned protocol values.
+- Exact-name search resolves only against visible application/team nodes, then changes viewport/highlight without changing the graph projection.
 - Manual Data navigation is ephemeral presentation state: Teams, Applications, and Dependencies are freely selectable steps over the same canonical Landscape aggregate. Switching steps never mutates or filters domain data.
 - Data tables and related selectors derive alphabetically sorted presentation views. Each table applies a local case-insensitive name-prefix filter; these views never reorder, filter, or serialize canonical landscape state.
 - Relationship choices use one shared ARIA combobox adapter with input focus, prefix-filtered listbox options, active-option keyboard navigation, exact canonical selection, and invalid-free-text cleanup. Protocol and frequency-unit catalogues remain native selects.
