@@ -4,9 +4,18 @@ import cytoscape, {
   type SingularElementArgument,
 } from 'cytoscape';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { semanticFingerprint, type LandscapeDocument } from '../domain/model';
+import {
+  PROTOCOLS,
+  semanticFingerprint,
+  type LandscapeDocument,
+  type Protocol,
+} from '../domain/model';
+import { protocolLabel } from '../ui/protocolLabels';
+import { SearchableChooser } from '../ui/SearchableChooser';
+import { HelpTip } from '../ui/HelpTip';
 import {
   projectApplicationGraph,
+  teamLegend,
   type ApplicationNodeData,
   type DependencyEdgeData,
 } from './applicationGraph';
@@ -15,6 +24,8 @@ import { denseDependencyLayout } from './denseLayout';
 import {
   clearGraphNeighborhoodFocus,
   focusGraphNeighborhood,
+  nextPinnedZoomMode,
+  type PinnedZoomMode,
 } from './hoverFocus';
 import {
   projectTeamGraph,
@@ -73,24 +84,46 @@ export function ApplicationGraph({
   const [error, setError] = useState('');
   const [layoutFingerprint, setLayoutFingerprint] = useState('');
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [selectedProtocols, setSelectedProtocols] = useState<Protocol[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchStatus, setSearchStatus] = useState('');
   const projection = useMemo(
     () =>
       level === 'applications'
-        ? projectApplicationGraph(document)
-        : projectTeamGraph(document),
-    [document, level],
+        ? projectApplicationGraph(document, {
+            teams: selectedTeams,
+            protocols: selectedProtocols,
+          })
+        : projectTeamGraph(document, {
+            teams: selectedTeams,
+            protocols: selectedProtocols,
+          }),
+    [document, level, selectedProtocols, selectedTeams],
   );
   const documentFingerprint = useMemo(
     () => semanticFingerprint(document),
     [document],
   );
-  const layoutCacheKey = `${documentFingerprint}\u0000${level}`;
+  const filterFingerprint = `${selectedTeams.join('\u0001')}\u0000${selectedProtocols.join('\u0001')}`;
+  const layoutCacheKey = `${documentFingerprint}\u0000${level}\u0000${filterFingerprint}`;
   const dense =
     document.landscape.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
       500;
   const hasTeams = document.landscape.teams.length > 0;
   const hasApplications = document.landscape.applications.length > 0;
+  const searchOptions = projection.elements.flatMap((element) => {
+    if (element.group !== 'nodes') return [];
+    return [
+      {
+        id: String(element.data.id),
+        label: String(
+          level === 'applications' ? element.data.label : element.data.team,
+        ),
+      },
+    ];
+  });
 
   const fit = () => cyRef.current?.fit(undefined, 42);
   const zoomBy = (factor: number) => {
@@ -100,6 +133,49 @@ export function ApplicationGraph({
       level: clampZoom(cy.zoom() * factor),
       renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 },
     });
+  };
+  const clearSearchFocus = () => {
+    cyRef.current?.elements().removeClass('search-match');
+    containerRef.current?.removeAttribute('data-search-match');
+    setSearchStatus('');
+  };
+  const clearSearch = () => {
+    clearSearchFocus();
+    setSearchQuery('');
+    cyRef.current?.fit(undefined, 42);
+  };
+  const toggleTeam = (team: string) => {
+    clearSearchFocus();
+    setSelectedTeams((current) =>
+      current.includes(team)
+        ? current.filter((item) => item !== team)
+        : [...current, team],
+    );
+  };
+  const toggleProtocol = (protocol: Protocol) => {
+    clearSearchFocus();
+    setSelectedProtocols((current) =>
+      current.includes(protocol)
+        ? current.filter((item) => item !== protocol)
+        : [...current, protocol],
+    );
+  };
+  const focusSearchMatch = (selectedQuery = searchQuery) => {
+    const query = selectedQuery.trim().toLocaleLowerCase();
+    const match = searchOptions.find(
+      (option) => option.label.toLocaleLowerCase() === query,
+    );
+    const cy = cyRef.current;
+    if (!match || !cy) {
+      setSearchStatus(query ? 'No visible match.' : 'Enter an exact name.');
+      return;
+    }
+    const node = cy.getElementById(match.id);
+    cy.elements().removeClass('search-match');
+    node.addClass('search-match');
+    containerRef.current?.setAttribute('data-search-match', match.id);
+    cy.animate({ fit: { eles: node, padding: 120 }, duration: 350 });
+    setSearchStatus(`Focused ${match.label}.`);
   };
 
   useEffect(() => {
@@ -239,10 +315,21 @@ export function ApplicationGraph({
           selector: 'node.node-focused',
           style: { opacity: 1, 'border-width': 5, 'z-index': 999 },
         },
+        {
+          selector: 'node.search-match',
+          style: {
+            opacity: 1,
+            'border-width': 7,
+            'border-color': '#f59e0b',
+            'z-index': 1000,
+          },
+        },
         { selector: 'node:active', style: { 'overlay-opacity': 0 } },
       ],
     });
     cyRef.current = cy;
+    let pinnedNodeId: string | null = null;
+    let pinnedZoomMode: PinnedZoomMode = 'neighborhood';
 
     const showTooltip = (kind: TooltipKind) => (event: EventObject) => {
       const position =
@@ -263,40 +350,74 @@ export function ApplicationGraph({
       containerRef.current.dataset.panY = pan.y.toFixed(2);
     };
     cy.on('mouseover', 'node', (event) => {
-      focusGraphNeighborhood(
-        cy,
-        event.target,
-        containerRef.current ?? undefined,
-      );
+      if (!pinnedNodeId)
+        focusGraphNeighborhood(
+          cy,
+          event.target,
+          containerRef.current ?? undefined,
+        );
       showTooltip(level === 'applications' ? 'application' : 'team')(event);
     });
     cy.on('mouseover', 'edge', (event) => {
-      cy.edges().addClass('route-muted');
-      event.target.removeClass('route-muted').addClass('route-focused');
-      containerRef.current?.setAttribute(
-        'data-focused-edge',
-        String(event.target.id()),
-      );
+      if (!pinnedNodeId) {
+        cy.edges().addClass('route-muted');
+        event.target.removeClass('route-muted').addClass('route-focused');
+        containerRef.current?.setAttribute(
+          'data-focused-edge',
+          String(event.target.id()),
+        );
+      }
       showTooltip(
         level === 'applications' ? 'dependency' : 'aggregated-dependency',
       )(event);
     });
     cy.on('mouseout', 'node', () => {
-      clearGraphNeighborhoodFocus(cy, containerRef.current ?? undefined);
+      if (!pinnedNodeId)
+        clearGraphNeighborhoodFocus(cy, containerRef.current ?? undefined);
       hideTooltip();
     });
     cy.on('mouseout', 'edge', () => {
-      cy.edges().removeClass('route-muted route-focused');
-      containerRef.current?.removeAttribute('data-focused-edge');
+      if (!pinnedNodeId) {
+        cy.edges().removeClass('route-muted route-focused');
+        containerRef.current?.removeAttribute('data-focused-edge');
+      }
       hideTooltip();
     });
     cy.on('tap', 'node', (event) => {
       const node = event.target;
+      pinnedZoomMode = nextPinnedZoomMode(
+        pinnedNodeId,
+        node.id(),
+        pinnedZoomMode,
+      );
+      pinnedNodeId = node.id();
+      clearGraphNeighborhoodFocus(cy, containerRef.current ?? undefined);
+      cy.edges().removeClass('route-muted route-focused');
+      containerRef.current?.removeAttribute('data-focused-edge');
+      focusGraphNeighborhood(cy, node, containerRef.current ?? undefined);
       containerRef.current?.setAttribute('data-viewport-focus', node.id());
+      containerRef.current?.setAttribute('data-pinned-node', node.id());
+      containerRef.current?.setAttribute(
+        'data-pinned-zoom-mode',
+        pinnedZoomMode,
+      );
       cy.animate({
-        fit: { eles: node.closedNeighborhood(), padding: 90 },
+        fit: {
+          eles: pinnedZoomMode === 'node' ? node : node.closedNeighborhood(),
+          padding: pinnedZoomMode === 'node' ? 120 : 90,
+        },
         duration: 350,
       });
+    });
+    cy.on('tap', (event) => {
+      if (event.target !== cy && event.target.isNode?.()) return;
+      pinnedNodeId = null;
+      pinnedZoomMode = 'neighborhood';
+      clearGraphNeighborhoodFocus(cy, containerRef.current ?? undefined);
+      cy.edges().removeClass('route-muted route-focused');
+      containerRef.current?.removeAttribute('data-focused-edge');
+      containerRef.current?.removeAttribute('data-pinned-node');
+      containerRef.current?.removeAttribute('data-pinned-zoom-mode');
     });
     cy.on('pan zoom', () => {
       hideTooltip();
@@ -515,14 +636,40 @@ export function ApplicationGraph({
       )}
       {controlsVisible ? (
         <aside className="graph-controls" aria-label="Graph controls">
+          <button
+            type="button"
+            className="text-button graph-hide-controls"
+            onClick={() => setControlsVisible(false)}
+          >
+            Hide controls
+          </button>
           <div className="graph-control-row">
-            <span className="arrangement-badge">AS-IS</span>
+            <div className="graph-switch-with-help">
+              <div
+                className="graph-level-switch"
+                aria-label="Graph arrangement"
+              >
+                <button type="button" className="active" aria-pressed="true">
+                  AS-IS
+                </button>
+                <button type="button" disabled aria-pressed="false">
+                  TO-BE
+                </button>
+              </div>
+              <HelpTip label="About TO-BE arrangement">
+                TO-BE team-boundary proposals are coming soon.
+              </HelpTip>
+            </div>
             <div className="graph-level-switch" aria-label="Graph level">
               <button
                 type="button"
                 className={level === 'applications' ? 'active' : ''}
                 aria-pressed={level === 'applications'}
-                onClick={() => setLevel('applications')}
+                onClick={() => {
+                  setLevel('applications');
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
               >
                 Applications
               </button>
@@ -530,7 +677,11 @@ export function ApplicationGraph({
                 type="button"
                 className={level === 'teams' ? 'active' : ''}
                 aria-pressed={level === 'teams'}
-                onClick={() => setLevel('teams')}
+                onClick={() => {
+                  setLevel('teams');
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
               >
                 Teams
               </button>
@@ -552,17 +703,109 @@ export function ApplicationGraph({
             <button type="button" onClick={fit}>
               Fit
             </button>
-            <button type="button" onClick={() => setControlsVisible(false)}>
-              Hide controls
-            </button>
           </div>
-          <div className="team-legend" aria-label="AS-IS team colors">
-            {projection.legend.map((team) => (
-              <span key={team.name}>
-                <i style={{ backgroundColor: team.color }} /> {team.name}
-              </span>
-            ))}
+          <div className="graph-exploration-controls">
+            <div className="graph-search">
+              <SearchableChooser
+                id="graph-search"
+                label={`Find ${level === 'applications' ? 'application' : 'team'}`}
+                value={searchQuery}
+                options={searchOptions.map((option) => option.label)}
+                placeholder={`Choose ${level === 'applications' ? 'application' : 'team'}`}
+                listPlacement="up"
+                onChange={(value) => {
+                  setSearchQuery(value);
+                  focusSearchMatch(value);
+                }}
+              />
+              {searchStatus && (
+                <span className="graph-search-status" role="status">
+                  {searchStatus}
+                </span>
+              )}
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="text-button graph-clear-search"
+                  onClick={clearSearch}
+                >
+                  Clear find
+                </button>
+              )}
+            </div>
           </div>
+          <section className="graph-filter-panel" aria-label="Graph filters">
+            <div className="graph-filter-heading">
+              <div>
+                <strong>Filters</strong>
+                <span>Selections combine to create a smaller subgraph.</span>
+              </div>
+              {selectedTeams.length + selectedProtocols.length > 0 && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    clearSearchFocus();
+                    setSelectedTeams([]);
+                    setSelectedProtocols([]);
+                  }}
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+            <div className="graph-filter-groups">
+              <fieldset>
+                <legend>
+                  Teams
+                  <span>
+                    {selectedTeams.length
+                      ? `${selectedTeams.length} selected`
+                      : 'All teams'}
+                  </span>
+                </legend>
+                <div>
+                  {teamLegend(document).map((team) => (
+                    <label key={team.name}>
+                      <input
+                        type="checkbox"
+                        checked={selectedTeams.includes(team.name)}
+                        onChange={() => toggleTeam(team.name)}
+                      />
+                      <i
+                        className="team-color"
+                        style={{ backgroundColor: team.color }}
+                        aria-hidden="true"
+                      />
+                      {team.name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>
+                  Protocols
+                  <span>
+                    {selectedProtocols.length
+                      ? `${selectedProtocols.length} selected`
+                      : 'All protocols'}
+                  </span>
+                </legend>
+                <div>
+                  {PROTOCOLS.map((protocol) => (
+                    <label key={protocol}>
+                      <input
+                        type="checkbox"
+                        checked={selectedProtocols.includes(protocol)}
+                        onChange={() => toggleProtocol(protocol)}
+                      />
+                      {protocolLabel(protocol)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          </section>
         </aside>
       ) : (
         <button
@@ -627,7 +870,7 @@ function GraphTooltip({ tooltip }: { tooltip: TooltipState }) {
         <span>
           Protocols:{' '}
           {data.protocols
-            .map((item) => `${item.protocol}: ${item.count}`)
+            .map((item) => `${protocolLabel(item.protocol)}: ${item.count}`)
             .join(' · ')}
         </span>
       </div>
@@ -640,7 +883,7 @@ function GraphTooltip({ tooltip }: { tooltip: TooltipState }) {
       <span>
         {data.source} → {data.target}
       </span>
-      <span>Protocol: {data.protocol}</span>
+      <span>Protocol: {protocolLabel(data.protocol as Protocol)}</span>
       {data.description && <span>{data.description}</span>}
       {data.frequency && <span>Frequency: {data.frequency}</span>}
     </div>

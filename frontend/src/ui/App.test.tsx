@@ -74,7 +74,7 @@ describe('Conwaze app', () => {
       screen.getByText(/teams that own applications/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/directed dependencies/i)).toBeInTheDocument();
-    expect(screen.getByText('v0.4.0')).toBeInTheDocument();
+    expect(screen.getByText('v0.5.0')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Created by porygon-zero' }),
     ).toBeInTheDocument();
@@ -143,7 +143,7 @@ describe('Conwaze app', () => {
 
   it('shows the product version and truthful data handling', () => {
     render(<App />);
-    expect(screen.getByText('v0.4.0')).toBeInTheDocument();
+    expect(screen.getByText('v0.5.0')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Created by porygon-zero' }),
     ).toHaveAttribute('href', 'https://github.com/porygon-zero');

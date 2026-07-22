@@ -4,7 +4,11 @@ import {
   type LandscapeDocument,
   type Protocol,
 } from '../domain/model';
-import { teamLegend, type TeamLegendItem } from './applicationGraph';
+import {
+  teamLegend,
+  type GraphFilters,
+  type TeamLegendItem,
+} from './applicationGraph';
 import { parallelRouteOffset } from './edgeRouting';
 import { aggregatedEdgeWidth, teamNodeDiameter } from './teamGraphGeometry';
 
@@ -70,14 +74,43 @@ const directedKey = (source: string, target: string) =>
 
 export function projectTeamGraph(
   document: LandscapeDocument,
+  filters: GraphFilters = { teams: [], protocols: [] },
 ): TeamGraphProjection {
-  const legend = teamLegend(document);
-  const colorByTeam = new Map(legend.map((item) => [item.name, item.color]));
+  const completeLegend = teamLegend(document);
+  const selectedTeams = new Set(filters.teams);
+  const selectedProtocols = new Set(filters.protocols);
+  const colorByTeam = new Map(
+    completeLegend.map((item) => [item.name, item.color]),
+  );
   const teamByApplication = new Map(
     document.asIs.assignments.map((assignment) => [
       assignment.application,
       assignment.team,
     ]),
+  );
+  const dependencies = [...document.landscape.dependencies]
+    .filter((dependency) => {
+      const sourceTeam = teamByApplication.get(dependency.source) ?? '';
+      const targetTeam = teamByApplication.get(dependency.target) ?? '';
+      return (
+        (selectedTeams.size === 0 ||
+          (selectedTeams.has(sourceTeam) && selectedTeams.has(targetTeam))) &&
+        (selectedProtocols.size === 0 ||
+          selectedProtocols.has(dependency.protocol))
+      );
+    })
+    .sort((left, right) => left.id.localeCompare(right.id));
+  const protocolTeams = new Set(
+    dependencies.flatMap((dependency) => {
+      const sourceTeam = teamByApplication.get(dependency.source) ?? '';
+      const targetTeam = teamByApplication.get(dependency.target) ?? '';
+      return sourceTeam === targetTeam ? [] : [sourceTeam, targetTeam];
+    }),
+  );
+  const legend = completeLegend.filter(
+    (item) =>
+      (selectedTeams.size === 0 || selectedTeams.has(item.name)) &&
+      (selectedProtocols.size === 0 || protocolTeams.has(item.name)),
   );
   const metricsByTeam = new Map<string, MutableTeamMetrics>(
     legend.map((item) => [
@@ -95,9 +128,6 @@ export function projectTeamGraph(
   }
 
   const aggregatedByDirection = new Map<string, MutableAggregatedEdge>();
-  const dependencies = [...document.landscape.dependencies].sort(
-    (left, right) => left.id.localeCompare(right.id),
-  );
   for (const dependency of dependencies) {
     const sourceTeam = teamByApplication.get(dependency.source) ?? '';
     const targetTeam = teamByApplication.get(dependency.target) ?? '';

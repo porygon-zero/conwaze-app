@@ -10,6 +10,7 @@ import {
   type Protocol,
 } from '../domain/model';
 import { HelpTip } from '../ui/HelpTip';
+import { protocolLabel } from '../ui/protocolLabels';
 import { SearchableChooser } from '../ui/SearchableChooser';
 
 interface Props {
@@ -146,7 +147,9 @@ export function DependencyEditor({ document, execute }: Props) {
               onChange={(event) => setProtocol(event.target.value as Protocol)}
             >
               {PROTOCOLS.map((item) => (
-                <option key={item}>{item}</option>
+                <option key={item} value={item}>
+                  {protocolLabel(item)}
+                </option>
               ))}
             </select>
           </div>
@@ -257,7 +260,9 @@ export function DependencyEditor({ document, execute }: Props) {
                   </span>
                 </td>
                 <td>
-                  <span className="tag">{dependency.protocol}</span>
+                  <span className="tag">
+                    {protocolLabel(dependency.protocol)}
+                  </span>
                 </td>
                 <td>
                   {dependency.frequency

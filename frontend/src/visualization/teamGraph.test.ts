@@ -142,4 +142,49 @@ describe('AS-IS team graph projection', () => {
 
     expect(second).toEqual(first);
   });
+
+  it('recalculates aggregation from the selected protocols and teams', () => {
+    const protocolFiltered = projectTeamGraph(landscape, {
+      teams: [],
+      protocols: ['Kafka'],
+    });
+    expect(edges(protocolFiltered)).toMatchObject([
+      {
+        sourceTeam: 'Commerce',
+        targetTeam: 'Platform',
+        dependencyCount: 1,
+        protocols: [{ protocol: 'Kafka', count: 1 }],
+      },
+    ]);
+    expect(
+      protocolFiltered.elements
+        .filter((element) => element.group === 'nodes')
+        .map((element) => element.data.team),
+    ).toEqual(['Commerce', 'Platform']);
+
+    const teamFiltered = projectTeamGraph(landscape, {
+      teams: ['Commerce'],
+      protocols: [],
+    });
+    expect(
+      teamFiltered.elements
+        .filter((element) => element.group === 'nodes')
+        .map((element) => element.data.team),
+    ).toEqual(['Commerce']);
+    expect(edges(teamFiltered)).toEqual([]);
+    expect(node(teamFiltered, 'team:Commerce')).toMatchObject({
+      inbound: 0,
+      outbound: 0,
+      internal: 1,
+    });
+  });
+
+  it('omits teams connected only by matching internal dependencies', () => {
+    const projection = projectTeamGraph(landscape, {
+      teams: ['Commerce'],
+      protocols: ['HTTP/REST'],
+    });
+
+    expect(projection.elements).toEqual([]);
+  });
 });
