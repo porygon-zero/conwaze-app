@@ -1,13 +1,13 @@
 # Conwaze - Increment 5 Plan And Evidence
 
-**Status:** Accepted, ready for Git handoff
-**Version:** 1.0
+**Status:** Accepted and complete; manual merge pending
+**Version:** 1.1
 **Release:** 0.5.0
 **Owner:** Product Owner
 **Date:** 2026-07-22
 **Working title:** Focus the graph
 
-**Lifecycle state:** HANDOFF
+**Lifecycle state:** DONE - accepted work is in [PR #8](https://github.com/porygon-zero/conwaze-app/pull/8), awaiting the primary user's manual merge
 **Change class:** Standard - graph filtering changes visible projections, aggregation, layout inputs, interactions, accessibility, performance, and documentation.
 **Authorization source:** The primary user selected graph filter/search as the next increment after merged Increment 4 on 2026-07-22.
 **Implementation readiness:** Ready and implemented. The scope is the existing US-10 contract.
@@ -89,3 +89,10 @@ Help solution architects reduce graph noise and navigate directly to a known app
 - Release identity: frontend, backend, and E2E manifests plus npm lockfile roots and assertions are synchronized at `0.5.0`.
 - Repository-hosted automation: not run. No workflow is tracked on `master`; the pre-existing untracked `.github/` working-tree content is unrelated and excluded from this increment. Complete local container gates are required before handoff.
 - Final requirements-led review corrected backend health/API release metadata, Data-table protocol labels, internal-only protocol-filter team nodes, baseline document headers, and Reset filters terminology. Affected frontend, backend, and Firefox gates pass after correction.
+
+## Approval And Handoff
+
+- The primary user approved Increment 5 on 2026-07-22 after reviewing the final running product.
+- Accepted implementation commit `fe6810b` was pushed to `codex/increment-05-graph-focus` and opened as [PR #8](https://github.com/porygon-zero/conwaze-app/pull/8) against `master`.
+- GitHub reports the PR clean and mergeable. No hosted checks are reported because `master` has no tracked workflow; the complete local container evidence above applies to the accepted revision.
+- Increment delivery is complete. The primary user retains manual merge ownership; this record does not claim that PR #8 or release `0.5.0` has been merged or deployed.

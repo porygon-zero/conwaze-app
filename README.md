@@ -54,7 +54,7 @@ TO-BE views and optimization are planned for later sponsor-approved increments.
 - [Requirements](REQ42.md)
 - [Solution architecture](ARC42.md)
 - [Completed Increment 4 UX and brand refinement](INCREMENT-04.md)
-- [Increment 5 graph filter and search](INCREMENT-05.md)
+- [Completed Increment 5 graph focus and filtering](INCREMENT-05.md)
 - [Completed Increment 3 and acceptance evidence](INCREMENT-03.md)
 - [Completed Increment 2](INCREMENT-02.md)
 - [Completed Increment 1](INCREMENT-01.md)

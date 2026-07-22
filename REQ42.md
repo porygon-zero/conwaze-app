@@ -1,7 +1,7 @@
 # Conwaze — req42 Requirements Baseline
 
 **Status:** Approved baseline
-**Version:** 1.13
+**Version:** 1.14
 **Date:** 2026-07-22
 **Language:** English
 **Requirements owner:** Product Owner after initial baseline handoff
@@ -9,7 +9,7 @@
 
 This document organizes the current product knowledge using the twelve req42 artifact areas. It is a living requirements baseline rather than a frozen specification.
 
-**Current increment:** Increment 5 - graph focus and filtering accepted, release `0.5.0`, and ready for Git handoff; see [INCREMENT-05.md](INCREMENT-05.md). Increment 4 remains merged through [PR #5](https://github.com/porygon-zero/conwaze-app/pull/5).
+**Current increment:** Increment 5 - graph focus and filtering accepted and complete as release `0.5.0`; see [INCREMENT-05.md](INCREMENT-05.md) and [PR #8](https://github.com/porygon-zero/conwaze-app/pull/8). The PR is open and mergeable, with manual merge retained by the primary user; the increment is not yet merged or deployed.
 
 ## 1. Business Goals
 
