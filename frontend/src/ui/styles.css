@@ -1433,3 +1433,31 @@ textarea:focus-visible,
     max-height: calc(100% - 24px);
   }
 }
+
+/* PROTOTYPE ONLY — in-Graph proposal-flow variants. */
+.proposal-prototype { position: fixed; z-index: 40; top: 82px; right: 18px; bottom: 72px; width: min(410px, calc(100vw - 36px)); overflow: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 16px; box-shadow: 0 20px 55px rgb(15 23 42 / 22%); padding: 18px; color: #172033; }
+.proposal-prototype > header, .prototype-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.proposal-prototype h2, .proposal-prototype h3, .proposal-prototype p { margin-top: 0; }
+.proposal-prototype h2 { margin-bottom: 0; font-size: 1.3rem; }
+.prototype-kicker { color: #52627a; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.prototype-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0; padding: 8px 10px; background: #f1f5f9; border-radius: 8px; font-size: .78rem; font-weight: 700; }
+.prototype-state select { width: auto; padding: 5px 28px 5px 8px; }
+.prototype-section { padding: 16px 0; border-top: 1px solid #e2e8f0; }
+.prototype-section h3 { font-size: .95rem; }
+.prototype-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.prototype-fields label:first-child { grid-column: 1 / -1; }
+.prototype-fields label { font-size: .76rem; font-weight: 700; }
+.prototype-fields input { width: 100%; margin-top: 4px; }
+.prototype-feasible { color: #166534; font-size: .78rem; background: #f0fdf4; padding: 9px; border-radius: 7px; }
+.prototype-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.prototype-metrics div { display: flex; flex-direction: column; padding: 10px; background: #f1f5f9; border-radius: 9px; }
+.prototype-metrics span, .prototype-metrics small { font-size: .68rem; color: #64748b; }
+.prototype-metrics strong { font-size: 1.35rem; }.prototype-metrics .good { background: #ecfdf5; }.prototype-metrics .good strong { color: #047857; }
+.prototype-status { margin: 14px 0; padding: 12px; border-left: 4px solid #2563eb; border-radius: 6px; background: #eff6ff; }.prototype-status p { margin: 5px 0 10px; font-size: .8rem; }.prototype-status.warning { border-color: #d97706; background: #fffbeb; }.prototype-status.error { border-color: #dc2626; background: #fef2f2; }.prototype-status.success { border-color: #059669; background: #ecfdf5; }
+.proposal-prototype details { border-top: 1px solid #e2e8f0; padding: 10px 0; font-size: .82rem; }.proposal-prototype summary { cursor: pointer; font-weight: 700; }.proposal-prototype li { margin: 4px 0; }
+.prototype-steps { display: flex; gap: 24px; padding: 0; list-style-position: inside; font-size: .78rem; }.prototype-steps .done { color: #166534; }.prototype-steps .active { color: #1d4ed8; font-weight: 800; }
+.prototype-tabs { display: flex; gap: 4px; border-bottom: 1px solid #cbd5e1; }.prototype-tabs button { color: #475569; background: transparent; border-radius: 0; }.prototype-tabs button.active { color: #1d4ed8; border-bottom: 3px solid #2563eb; }
+.prototype-full { width: 100%; }.prototype-inline-constraints { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: .78rem; }
+.variant-b { width: min(470px, calc(100vw - 36px)); }.variant-b .prototype-metrics { position: sticky; top: -18px; z-index: 1; background: #fff; padding: 12px 0; }.variant-c { width: min(340px, calc(100vw - 36px)); }.variant-c .prototype-state { order: 2; }
+.prototype-switcher { position: fixed; z-index: 60; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 999px; color: #fff; background: #111827; box-shadow: 0 10px 30px rgb(0 0 0 / 30%); }.prototype-switcher button { min-width: 34px; padding: 6px 10px; background: #334155; }.prototype-switcher strong { min-width: 180px; text-align: center; font-size: .78rem; }
+@media (max-width: 700px) { .proposal-prototype { top: 10px; right: 10px; bottom: 66px; width: calc(100vw - 20px); border-radius: 12px; }.prototype-switcher { bottom: 10px; }.prototype-switcher strong { min-width: 130px; }.prototype-fields { grid-template-columns: 1fr; }.prototype-fields label:first-child { grid-column: auto; } }
