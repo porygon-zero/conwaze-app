@@ -335,6 +335,7 @@ export function App() {
               key={`${graphEntryRevision}-${session.document.optimization?.proposalRevision ?? 'as-is'}`}
               document={session.document}
               initialLevel={graphEntryLevel}
+              onLevelChange={setGraphEntryLevel}
               onOpenLandscape={() => {
                 setDataStep('teams');
                 setView('data');

@@ -82,6 +82,7 @@ export interface OptimizationMetadata {
   landscapeFingerprint?: string;
   createdAt?: string;
   algorithm?: { name: string; version: string };
+  schemaVersion?: 1;
   teamSizeSquaredSum?: number;
   assignmentVector?: number[];
 }
@@ -97,6 +98,7 @@ export interface PreliminaryProposal {
   landscapeFingerprint: string;
   createdAt: string;
   algorithm: { name: string; version: string };
+  schemaVersion: 1;
   constraints: ProposalConstraints;
   status: 'preliminary';
   teams: Team[];

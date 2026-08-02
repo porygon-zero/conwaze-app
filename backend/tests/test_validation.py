@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 from copy import deepcopy
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -85,15 +87,8 @@ def test_rejects_unknown_schema_version_and_preserves_multiple_schema_errors() -
 
 
 def test_generates_a_verified_preliminary_proposal() -> None:
-    document = valid_document()
-    document["landscape"]["applications"].extend(
-        [{"name": "Catalog API"}, {"name": "Shipping API"}]
-    )
-    document["asIs"]["assignments"].extend(
-        [
-            {"application": "Catalog API", "team": "Orders"},
-            {"application": "Shipping API", "team": "Payments"},
-        ]
+    document = json.loads(
+        Path("/app/examples/preliminary-hand-checkable.json").read_text(encoding="utf-8")
     )
 
     response = client.post(
@@ -108,12 +103,16 @@ def test_generates_a_verified_preliminary_proposal() -> None:
         },
     )
 
-    assert response.status_code == 200
-    proposal = response.json()["proposal"]
+    assert response.status_code == 202
+    job_response = client.get(f"/api/v1/optimization-jobs/{response.json()['jobId']}")
+    assert job_response.status_code == 200
+    assert job_response.json()["state"] == "preliminary"
+    proposal = job_response.json()["proposal"]
     assert proposal["status"] == "preliminary"
     assert proposal["landscapeFingerprint"]
     assert proposal["proposalRevision"]
     assert proposal["algorithm"] == {"name": "conwaze-preliminary", "version": "1"}
+    assert proposal["schemaVersion"] == 1
     assert proposal["constraints"] == {
         "teamCount": 2,
         "minimumTeamSize": 2,
@@ -133,5 +132,10 @@ def test_generates_a_verified_preliminary_proposal() -> None:
         sum(item["team"] == team["name"] for item in proposal["assignments"])
         for team in proposal["teams"]
     ) == [2, 2]
-    assert proposal["objective"]["crossTeamDependencyCount"] == 1
+    team_by_application = {item["application"]: item["team"] for item in proposal["assignments"]}
+    expected_cut = sum(
+        team_by_application[item["source"]] != team_by_application[item["target"]]
+        for item in document["landscape"]["dependencies"]
+    )
+    assert proposal["objective"]["crossTeamDependencyCount"] == expected_cut
     assert proposal["objective"]["teamSizeSquaredSum"] == 8

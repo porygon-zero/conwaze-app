@@ -5,6 +5,7 @@ import type {
   ProposalConstraints,
 } from '../domain/model';
 import { generatePreliminaryProposal } from '../optimization/preliminaryClient';
+import { proposalConstraintsAreFeasible } from '../domain/proposal';
 
 interface Props {
   document: LandscapeDocument;
@@ -20,13 +21,10 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
     maximumTeamSize: Math.max(1, applicationCount),
   });
   const [generating, setGenerating] = useState(false);
-  const feasible =
-    Object.values(constraints).every(Number.isInteger) &&
-    constraints.teamCount > 0 &&
-    constraints.minimumTeamSize > 0 &&
-    constraints.maximumTeamSize >= constraints.minimumTeamSize &&
-    constraints.teamCount * constraints.minimumTeamSize <= applicationCount &&
-    constraints.teamCount * constraints.maximumTeamSize >= applicationCount;
+  const feasible = proposalConstraintsAreFeasible(
+    applicationCount,
+    constraints,
+  );
 
   const update = (field: keyof ProposalConstraints, value: string) =>
     setConstraints((current) => ({ ...current, [field]: Number(value) }));

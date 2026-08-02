@@ -98,26 +98,35 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await page.goto("/");
   await page
     .locator('input[type="file"]')
-    .setInputFiles("/work/examples/fictional-microservices.json");
+    .setInputFiles("/work/examples/preliminary-hand-checkable.json");
   await expect(page.getByLabel("TO-BE proposal")).toBeVisible();
-  await page.getByLabel("Proposed teams").fill("4");
-  await page.getByLabel("Minimum applications per team").fill("3");
-  await page.getByLabel("Maximum applications per team").fill("3");
+  await page.getByLabel("Proposed teams").fill("2");
+  await page.getByLabel("Minimum applications per team").fill("2");
+  await page.getByLabel("Maximum applications per team").fill("2");
+  await page
+    .getByRole("button", { name: "Teams", exact: true })
+    .first()
+    .click();
+  const jobResponsePromise = page.waitForResponse(
+    (response) =>
+      response.request().method() === "GET" &&
+      /\/api\/v1\/optimization-jobs\/[^/]+$/.test(response.url()),
+  );
   await page.getByRole("button", { name: "Generate proposal" }).click();
+  const job = await (await jobResponsePromise).json();
 
   await expect(
     page.getByText("Preliminary — not proven optimal"),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "TO-BE", exact: true }),
-  ).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(page.getByLabel("TO-BE application graph")).toBeVisible();
-  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
-    "data-layout-source",
-    /calculated|cache/,
+  ).toHaveAttribute("aria-pressed", "true");
+  const graph = page.getByLabel("TO-BE team graph");
+  await expect(graph).toBeVisible();
+  await expect(graph).toHaveAttribute("data-node-count", "2");
+  await expect(graph).toHaveAttribute(
+    "data-proposal-revision",
+    job.proposal.proposalRevision,
   );
 });
 
@@ -130,13 +139,9 @@ test("imports the complex example with uneven ownership and coupling", async ({
     .setInputFiles("/work/examples/complex-enterprise-landscape.json");
 
   const teamGraph = page.getByLabel("AS-IS team graph");
-  await expect(teamGraph).toHaveAttribute(
-    "data-layout-status",
-    "ready",
-    {
-      timeout: 10_000,
-    },
-  );
+  await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
   await expect(teamGraph).toHaveAttribute("data-node-count", "10");
   await expect(teamGraph).toHaveAttribute("data-edge-count", "58");
   await expect(
@@ -154,9 +159,13 @@ test("imports the complex example with uneven ownership and coupling", async ({
   );
 
   await page.getByRole("button", { name: "Data" }).click();
-  const teamRows = page.locator('section[aria-labelledby="teams-heading"] tbody tr');
+  const teamRows = page.locator(
+    'section[aria-labelledby="teams-heading"] tbody tr',
+  );
   const teamNames = await teamRows.locator("td:first-child").allTextContents();
-  expect(teamNames).toEqual([...teamNames].sort((left, right) => left.localeCompare(right)));
+  expect(teamNames).toEqual(
+    [...teamNames].sort((left, right) => left.localeCompare(right)),
+  );
   await page.getByLabel("Filter teams by name").fill("plat");
   await expect(teamRows).toHaveCount(1);
   await expect(teamRows.first()).toContainText("Platform");
@@ -245,9 +254,7 @@ test("unloads the current landscape after confirmation", async ({ page }) => {
   await page.getByRole("button", { name: "Add team" }).click();
 
   page.once("dialog", (dialog) => dialog.accept());
-  await page
-    .getByRole("button", { name: "Unload landscape" })
-    .click();
+  await page.getByRole("button", { name: "Unload landscape" }).click();
   await expect(
     page.getByRole("heading", {
       name: "See how your software landscape communicates",
@@ -269,14 +276,18 @@ test("introduces Conwaze on a permanent Home view", async ({ page }) => {
   ).toBeVisible();
   await expect(page.getByText(/does not persist your landscape/)).toBeVisible();
   await expect(
-    page.getByText(/Complete import files are sent to the local Docker backend/),
+    page.getByText(
+      /Complete import files are sent to the local Docker backend/,
+    ),
   ).toBeVisible();
   await expect(page.getByText(/they do not leave your computer/)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Create a landscape" }),
   ).toBeVisible();
   await expect(
-    page.locator(".header-actions").getByRole("button", { name: "Import landscape" }),
+    page
+      .locator(".header-actions")
+      .getByRole("button", { name: "Import landscape" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Export landscape" }),
@@ -378,7 +389,10 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   );
   expect(teamFingerprint).toBeTruthy();
   await applicationsButton.click();
-  await expect(applicationCanvas).toHaveAttribute("data-layout-source", "cache");
+  await expect(applicationCanvas).toHaveAttribute(
+    "data-layout-source",
+    "cache",
+  );
   await expect(page.getByLabel("Graph layout progress")).toHaveCount(0);
   await teamsButton.click();
   await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
@@ -405,10 +419,7 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   );
   await expect(canvas).toHaveAttribute("data-viewport-focus", firstNode[0]);
   await expect(canvas).toHaveAttribute("data-pinned-node", firstNode[0]);
-  await expect(canvas).toHaveAttribute(
-    "data-pinned-zoom-mode",
-    "neighborhood",
-  );
+  await expect(canvas).toHaveAttribute("data-pinned-zoom-mode", "neighborhood");
   await page.mouse.move(nodeBox!.x + nodeBox!.width - 20, nodeBox!.y + 20);
   await expect(canvas).toHaveAttribute("data-focused-node", firstNode[0]);
 
@@ -464,9 +475,10 @@ test("searches and filters both graph perspectives", async ({ page }) => {
       await search.elementHandle(),
     ),
   ).toBe(true);
-  await expect(
-    page.getByRole("option", { name: "Order API" }),
-  ).toHaveCSS("border-top-width", "0px");
+  await expect(page.getByRole("option", { name: "Order API" })).toHaveCSS(
+    "border-top-width",
+    "0px",
+  );
   await page.getByRole("option", { name: "Order API" }).click();
   await expect(page.getByText("Focused Order API.")).toBeVisible();
   await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
@@ -491,7 +503,10 @@ test("searches and filters both graph perspectives", async ({ page }) => {
   await expect(graph).toHaveAttribute("data-edge-count", "1");
 
   await page.getByLabel("REST (HTTP)").check();
-  await page.getByRole("button", { name: "Teams", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Teams", exact: true })
+    .first()
+    .click();
   const teamGraph = page.getByLabel("AS-IS team graph");
   await expect(teamGraph).toHaveAttribute("data-layout-status", "ready", {
     timeout: 10_000,
@@ -549,10 +564,14 @@ test("reflows the supported desktop experience at effective 200 percent zoom", a
   await page.getByRole("button", { name: "Create a landscape" }).click();
   await expectNoPageOverflow();
   await page.getByRole("tab", { name: "Applications" }).click();
-  await expect(page.getByText("Create a team before adding applications.")).toBeVisible();
+  await expect(
+    page.getByText("Create a team before adding applications."),
+  ).toBeVisible();
   await expectNoPageOverflow();
 
   await page.getByRole("button", { name: "Graph" }).click();
-  await expect(page.getByRole("button", { name: "Import landscape" }).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Import landscape" }).first(),
+  ).toBeVisible();
   await expectNoPageOverflow();
 });

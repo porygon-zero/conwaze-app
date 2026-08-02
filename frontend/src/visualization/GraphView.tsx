@@ -36,6 +36,7 @@ import {
 interface Props {
   document: LandscapeDocument;
   initialLevel?: GraphLevel;
+  onLevelChange?: (level: GraphLevel) => void;
   onOpenLandscape: () => void;
   onImport: () => void;
 }
@@ -70,6 +71,7 @@ const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
 export function ApplicationGraph({
   document,
   initialLevel = 'applications',
+  onLevelChange,
   onOpenLandscape,
   onImport,
 }: Props) {
@@ -92,7 +94,7 @@ export function ApplicationGraph({
   const [selectedProtocols, setSelectedProtocols] = useState<Protocol[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
-  const activeDocument = useMemo<LandscapeDocument>(() => {
+  const arrangementProjectionDocument = useMemo<LandscapeDocument>(() => {
     if (arrangement !== 'to-be' || !document.toBe) return document;
     return {
       ...document,
@@ -103,28 +105,29 @@ export function ApplicationGraph({
   const projection = useMemo(
     () =>
       level === 'applications'
-        ? projectApplicationGraph(activeDocument, {
+        ? projectApplicationGraph(arrangementProjectionDocument, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           })
-        : projectTeamGraph(activeDocument, {
+        : projectTeamGraph(arrangementProjectionDocument, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           }),
-    [activeDocument, level, selectedProtocols, selectedTeams],
+    [arrangementProjectionDocument, level, selectedProtocols, selectedTeams],
   );
   const documentFingerprint = useMemo(
-    () => semanticFingerprint(activeDocument),
-    [activeDocument],
+    () => semanticFingerprint(arrangementProjectionDocument),
+    [arrangementProjectionDocument],
   );
   const filterFingerprint = `${selectedTeams.join('\u0001')}\u0000${selectedProtocols.join('\u0001')}`;
   const layoutCacheKey = `${documentFingerprint}\u0000${level}\u0000${filterFingerprint}`;
   const dense =
-    activeDocument.landscape.dependencies.length > 500 ||
+    arrangementProjectionDocument.landscape.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
       500;
-  const hasTeams = activeDocument.landscape.teams.length > 0;
-  const hasApplications = activeDocument.landscape.applications.length > 0;
+  const hasTeams = arrangementProjectionDocument.landscape.teams.length > 0;
+  const hasApplications =
+    arrangementProjectionDocument.landscape.applications.length > 0;
   const searchOptions = projection.elements.flatMap((element) => {
     if (element.group !== 'nodes') return [];
     return [
@@ -619,6 +622,7 @@ export function ApplicationGraph({
       }
       data-layout-status={status}
       data-layout-fingerprint={layoutFingerprint}
+      data-proposal-revision={document.optimization?.proposalRevision}
     >
       <div
         ref={containerRef}
@@ -702,6 +706,7 @@ export function ApplicationGraph({
                 aria-pressed={level === 'applications'}
                 onClick={() => {
                   setLevel('applications');
+                  onLevelChange?.('applications');
                   setSearchQuery('');
                   setSearchStatus('');
                 }}
@@ -714,6 +719,7 @@ export function ApplicationGraph({
                 aria-pressed={level === 'teams'}
                 onClick={() => {
                   setLevel('teams');
+                  onLevelChange?.('teams');
                   setSearchQuery('');
                   setSearchStatus('');
                 }}
@@ -800,7 +806,7 @@ export function ApplicationGraph({
                   </span>
                 </legend>
                 <div>
-                  {teamLegend(activeDocument).map((team) => (
+                  {teamLegend(arrangementProjectionDocument).map((team) => (
                     <label key={team.name}>
                       <input
                         type="checkbox"

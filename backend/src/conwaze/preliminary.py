@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import random
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
@@ -23,26 +24,35 @@ def generate_preliminary_proposal(
 
     sizes = [minimum] * team_count
     remaining = len(applications) - sum(sizes)
-    for index in range(team_count):
-        added = min(remaining, maximum - sizes[index])
-        sizes[index] += added
-        remaining -= added
+    while remaining:
+        for index in range(team_count):
+            if remaining == 0:
+                break
+            if sizes[index] < maximum:
+                sizes[index] += 1
+                remaining -= 1
 
     team_names = [f"Proposed Team {index + 1}" for index in range(team_count)]
-    assignments: list[dict[str, str]] = []
-    offset = 0
-    for team, size in zip(team_names, sizes, strict=True):
-        assignments.extend(
-            {"application": application, "team": team}
-            for application in applications[offset : offset + size]
+    candidates: list[tuple[tuple[int, int, list[int]], list[dict[str, str]]]] = []
+    generator = random.SystemRandom()
+    for _ in range(16):
+        shuffled = generator.sample(applications, len(applications))
+        candidate: list[dict[str, str]] = []
+        offset = 0
+        for team, size in zip(team_names, sizes, strict=True):
+            candidate.extend(
+                {"application": application, "team": team}
+                for application in shuffled[offset : offset + size]
+            )
+            offset += size
+        team_by_application = {item["application"]: item["team"] for item in candidate}
+        cut = sum(
+            team_by_application[item["source"]] != team_by_application[item["target"]]
+            for item in document["landscape"]["dependencies"]
         )
-        offset += size
-
-    team_by_application = {item["application"]: item["team"] for item in assignments}
-    cross_team_count = sum(
-        team_by_application[item["source"]] != team_by_application[item["target"]]
-        for item in document["landscape"]["dependencies"]
-    )
+        vector = [team_names.index(team_by_application[name]) for name in applications]
+        candidates.append(((cut, sum(size * size for size in sizes), vector), candidate))
+    score, assignments = min(candidates, key=lambda item: item[0])
     canonical_snapshot = {
         "schemaVersion": document["schemaVersion"],
         "landscape": document["landscape"],
@@ -57,15 +67,14 @@ def generate_preliminary_proposal(
         "landscapeFingerprint": fingerprint,
         "createdAt": datetime.now(UTC).isoformat(),
         "algorithm": {"name": "conwaze-preliminary", "version": "1"},
+        "schemaVersion": document["schemaVersion"],
         "constraints": constraints,
         "status": "preliminary",
         "teams": [{"name": name} for name in team_names],
         "assignments": assignments,
         "objective": {
-            "crossTeamDependencyCount": cross_team_count,
-            "teamSizeSquaredSum": sum(size * size for size in sizes),
-            "assignmentVector": [
-                team_names.index(team_by_application[name]) for name in applications
-            ],
+            "crossTeamDependencyCount": score[0],
+            "teamSizeSquaredSum": score[1],
+            "assignmentVector": score[2],
         },
     }

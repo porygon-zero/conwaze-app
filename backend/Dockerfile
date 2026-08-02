@@ -15,5 +15,6 @@ FROM base AS test
 USER root
 RUN pip install --no-cache-dir '/app/backend[dev]'
 COPY backend/tests /app/backend/tests
+COPY examples /app/examples
 USER conwaze
 CMD ["pytest", "/app/backend/tests"]

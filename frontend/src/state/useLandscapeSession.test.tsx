@@ -58,6 +58,7 @@ describe('proposal evidence', () => {
       landscapeFingerprint: 'fingerprint-1',
       createdAt: '2026-08-02T10:00:00Z',
       algorithm: { name: 'conwaze-preliminary', version: '1' },
+      schemaVersion: 1,
       constraints: {
         teamCount: 1,
         minimumTeamSize: 2,

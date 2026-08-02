@@ -14,15 +14,23 @@ export async function generatePreliminaryProposal(
     body: JSON.stringify({ landscape, constraints }),
   });
   const body = (await response.json()) as {
-    proposal?: PreliminaryProposal;
-    error?: string;
-    errors?: Array<{ message: string }>;
+    jobId?: string;
+    code?: string;
+    message?: string;
+    details?: Array<{ message: string }>;
   };
-  if (!response.ok || !body.proposal)
+  if (!response.ok || !body.jobId)
     throw new Error(
-      body.error ??
-        body.errors?.[0]?.message ??
+      body.message ??
+        body.details?.[0]?.message ??
         'The proposal could not be generated.',
     );
-  return body.proposal;
+  const jobResponse = await fetch(`/api/v1/optimization-jobs/${body.jobId}`);
+  const job = (await jobResponse.json()) as {
+    proposal?: PreliminaryProposal;
+    message?: string;
+  };
+  if (!jobResponse.ok || !job.proposal)
+    throw new Error(job.message ?? 'The proposal could not be generated.');
+  return job.proposal;
 }

@@ -85,6 +85,7 @@ export function useLandscapeSession() {
           landscapeFingerprint: proposal.landscapeFingerprint,
           createdAt: proposal.createdAt,
           algorithm: proposal.algorithm,
+          schemaVersion: proposal.schemaVersion,
           teamSizeSquaredSum: proposal.objective.teamSizeSquaredSum,
           assignmentVector: proposal.objective.assignmentVector,
         },
