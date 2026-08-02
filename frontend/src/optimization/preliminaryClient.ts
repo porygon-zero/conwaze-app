@@ -25,12 +25,22 @@ export async function generatePreliminaryProposal(
         body.details?.[0]?.message ??
         'The proposal could not be generated.',
     );
-  const jobResponse = await fetch(`/api/v1/optimization-jobs/${body.jobId}`);
-  const job = (await jobResponse.json()) as {
-    proposal?: PreliminaryProposal;
-    message?: string;
-  };
-  if (!jobResponse.ok || !job.proposal)
-    throw new Error(job.message ?? 'The proposal could not be generated.');
-  return job.proposal;
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    const jobResponse = await fetch(`/api/v1/optimization-jobs/${body.jobId}`);
+    const job = (await jobResponse.json()) as {
+      state?: string;
+      proposal?: PreliminaryProposal;
+      message?: string;
+      error?: { message?: string };
+    };
+    if (!jobResponse.ok)
+      throw new Error(job.message ?? 'The proposal could not be generated.');
+    if (job.proposal) return job.proposal;
+    if (job.state === 'failed')
+      throw new Error(
+        job.error?.message ?? 'The proposal could not be generated.',
+      );
+    await new Promise((resolve) => window.setTimeout(resolve, 50));
+  }
+  throw new Error('The proposal did not finish in time.');
 }

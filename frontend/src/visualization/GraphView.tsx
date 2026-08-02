@@ -623,6 +623,11 @@ export function ApplicationGraph({
       data-layout-status={status}
       data-layout-fingerprint={layoutFingerprint}
       data-proposal-revision={document.optimization?.proposalRevision}
+      data-team-memberships={JSON.stringify(
+        [...arrangementProjectionDocument.asIs.assignments].sort(
+          (left, right) => left.application.localeCompare(right.application),
+        ),
+      )}
     >
       <div
         ref={containerRef}

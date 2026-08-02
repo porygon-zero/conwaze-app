@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from pathlib import Path
+from time import sleep
 
 from fastapi.testclient import TestClient
 
@@ -105,6 +106,11 @@ def test_generates_a_verified_preliminary_proposal() -> None:
 
     assert response.status_code == 202
     job_response = client.get(f"/api/v1/optimization-jobs/{response.json()['jobId']}")
+    for _ in range(100):
+        if job_response.json()["state"] != "running":
+            break
+        sleep(0.05)
+        job_response = client.get(f"/api/v1/optimization-jobs/{response.json()['jobId']}")
     assert job_response.status_code == 200
     assert job_response.json()["state"] == "preliminary"
     proposal = job_response.json()["proposal"]

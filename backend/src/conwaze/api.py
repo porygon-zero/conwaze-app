@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from concurrent.futures import Future, ProcessPoolExecutor
+from multiprocessing import get_context
+from threading import Lock
 from typing import Annotated, Any
 from uuid import uuid4
 
@@ -7,10 +10,12 @@ from fastapi import Body, FastAPI
 from fastapi.responses import JSONResponse
 
 from conwaze.contracts import validate_document
-from conwaze.preliminary import generate_preliminary_proposal
+from conwaze.preliminary import generate_preliminary_proposal, validate_constraints
 
 app = FastAPI(title="Conwaze API", version="0.5.0", docs_url=None, redoc_url=None)
 JOBS: dict[str, dict[str, Any]] = {}
+JOBS_LOCK = Lock()
+WORKERS = ProcessPoolExecutor(max_workers=1, mp_context=get_context("spawn"))
 
 
 def error_response(code: str, message: str, status_code: int = 422) -> JSONResponse:
@@ -59,17 +64,38 @@ def start_optimization_job(payload: Annotated[Any, Body()]) -> JSONResponse:
             "invalid_constraints", "Positive integer proposal constraints are required."
         )
     try:
-        proposal = generate_preliminary_proposal(document, constraints)
+        validate_constraints(len(document["landscape"]["applications"]), constraints)
     except ValueError as error:
         return error_response("infeasible_constraints", str(error))
     job_id = str(uuid4())
-    JOBS[job_id] = {"jobId": job_id, "state": "preliminary", "proposal": proposal}
-    return JSONResponse(status_code=202, content={"jobId": job_id, "state": "preliminary"})
+    with JOBS_LOCK:
+        JOBS[job_id] = {"jobId": job_id, "state": "running"}
+    future = WORKERS.submit(generate_preliminary_proposal, document, constraints)
+
+    def retain_result(completed: Future[dict[str, Any]]) -> None:
+        try:
+            snapshot = {
+                "jobId": job_id,
+                "state": "preliminary",
+                "proposal": completed.result(),
+            }
+        except Exception:
+            snapshot = {
+                "jobId": job_id,
+                "state": "failed",
+                "error": {"code": "optimization_failed", "message": "Optimization failed."},
+            }
+        with JOBS_LOCK:
+            JOBS[job_id] = snapshot
+
+    future.add_done_callback(retain_result)
+    return JSONResponse(status_code=202, content={"jobId": job_id, "state": "running"})
 
 
 @app.get("/api/v1/optimization-jobs/{job_id}")
 def optimization_job(job_id: str) -> JSONResponse:
-    job = JOBS.get(job_id)
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
     if job is None:
         return error_response("job_not_found", "The optimization job was not found.", 404)
     return JSONResponse(status_code=200, content=job)

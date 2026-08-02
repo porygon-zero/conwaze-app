@@ -107,11 +107,16 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
     .getByRole("button", { name: "Teams", exact: true })
     .first()
     .click();
-  const jobResponsePromise = page.waitForResponse(
-    (response) =>
-      response.request().method() === "GET" &&
-      /\/api\/v1\/optimization-jobs\/[^/]+$/.test(response.url()),
-  );
+  const jobResponsePromise = page.waitForResponse(async (response) => {
+    if (
+      response.request().method() !== "GET" ||
+      !/\/api\/v1\/optimization-jobs\/[^/]+$/.test(response.url())
+    )
+      return false;
+    return (
+      ((await response.json()) as { state?: string }).state === "preliminary"
+    );
+  });
   await page.getByRole("button", { name: "Generate proposal" }).click();
   const job = await (await jobResponsePromise).json();
 
@@ -127,6 +132,14 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await expect(graph).toHaveAttribute(
     "data-proposal-revision",
     job.proposal.proposalRevision,
+  );
+  await expect(graph).toHaveAttribute(
+    "data-team-memberships",
+    JSON.stringify(
+      [...job.proposal.assignments].sort((left, right) =>
+        left.application.localeCompare(right.application),
+      ),
+    ),
   );
 });
 
