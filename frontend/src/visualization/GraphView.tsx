@@ -41,6 +41,7 @@ interface Props {
 }
 
 type GraphLevel = 'applications' | 'teams';
+type GraphArrangement = 'as-is' | 'to-be';
 type TooltipKind =
   | 'application'
   | 'dependency'
@@ -78,6 +79,9 @@ export function ApplicationGraph({
   const layoutCacheRef = useRef(new Map<string, CachedLayout>());
   const [controlsVisible, setControlsVisible] = useState(true);
   const [level, setLevel] = useState<GraphLevel>(initialLevel);
+  const [arrangement, setArrangement] = useState<GraphArrangement>(
+    document.toBe ? 'to-be' : 'as-is',
+  );
   const [status, setStatus] = useState<'idle' | 'layout' | 'ready' | 'error'>(
     'idle',
   );
@@ -88,31 +92,39 @@ export function ApplicationGraph({
   const [selectedProtocols, setSelectedProtocols] = useState<Protocol[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
+  const activeDocument = useMemo<LandscapeDocument>(() => {
+    if (arrangement !== 'to-be' || !document.toBe) return document;
+    return {
+      ...document,
+      landscape: { ...document.landscape, teams: document.toBe.teams },
+      asIs: { assignments: document.toBe.assignments },
+    };
+  }, [arrangement, document]);
   const projection = useMemo(
     () =>
       level === 'applications'
-        ? projectApplicationGraph(document, {
+        ? projectApplicationGraph(activeDocument, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           })
-        : projectTeamGraph(document, {
+        : projectTeamGraph(activeDocument, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           }),
-    [document, level, selectedProtocols, selectedTeams],
+    [activeDocument, level, selectedProtocols, selectedTeams],
   );
   const documentFingerprint = useMemo(
-    () => semanticFingerprint(document),
-    [document],
+    () => semanticFingerprint(activeDocument),
+    [activeDocument],
   );
   const filterFingerprint = `${selectedTeams.join('\u0001')}\u0000${selectedProtocols.join('\u0001')}`;
   const layoutCacheKey = `${documentFingerprint}\u0000${level}\u0000${filterFingerprint}`;
   const dense =
-    document.landscape.dependencies.length > 500 ||
+    activeDocument.landscape.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
       500;
-  const hasTeams = document.landscape.teams.length > 0;
-  const hasApplications = document.landscape.applications.length > 0;
+  const hasTeams = activeDocument.landscape.teams.length > 0;
+  const hasApplications = activeDocument.landscape.applications.length > 0;
   const searchOptions = projection.elements.flatMap((element) => {
     if (element.group !== 'nodes') return [];
     return [
@@ -595,7 +607,7 @@ export function ApplicationGraph({
   return (
     <section
       className="graph-workspace"
-      aria-label={`AS-IS ${level === 'applications' ? 'application' : 'team'} graph`}
+      aria-label={`${arrangement === 'as-is' ? 'AS-IS' : 'TO-BE'} ${level === 'applications' ? 'application' : 'team'} graph`}
       data-graph-level={level}
       data-node-count={
         projection.elements.filter((element) => element.group === 'nodes')
@@ -649,15 +661,38 @@ export function ApplicationGraph({
                 className="graph-level-switch"
                 aria-label="Graph arrangement"
               >
-                <button type="button" className="active" aria-pressed="true">
+                <button
+                  type="button"
+                  className={arrangement === 'as-is' ? 'active' : ''}
+                  aria-pressed={arrangement === 'as-is'}
+                  onClick={() => {
+                    setArrangement('as-is');
+                    setSelectedTeams([]);
+                    setSearchQuery('');
+                    setSearchStatus('');
+                  }}
+                >
                   AS-IS
                 </button>
-                <button type="button" disabled aria-pressed="false">
+                <button
+                  type="button"
+                  disabled={!document.toBe}
+                  className={arrangement === 'to-be' ? 'active' : ''}
+                  aria-pressed={arrangement === 'to-be'}
+                  onClick={() => {
+                    setArrangement('to-be');
+                    setSelectedTeams([]);
+                    setSearchQuery('');
+                    setSearchStatus('');
+                  }}
+                >
                   TO-BE
                 </button>
               </div>
               <HelpTip label="About TO-BE arrangement">
-                TO-BE team-boundary proposals are coming soon.
+                {document.toBe
+                  ? 'Switch between the current and preliminary proposed arrangements.'
+                  : 'Generate a preliminary proposal from the proposal panel.'}
               </HelpTip>
             </div>
             <div className="graph-level-switch" aria-label="Graph level">
@@ -765,7 +800,7 @@ export function ApplicationGraph({
                   </span>
                 </legend>
                 <div>
-                  {teamLegend(document).map((team) => (
+                  {teamLegend(activeDocument).map((team) => (
                     <label key={team.name}>
                       <input
                         type="checkbox"

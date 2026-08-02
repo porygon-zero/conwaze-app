@@ -72,7 +72,7 @@ test("imports a valid landscape and rejects an invalid one atomically", async ({
   const chooser = page.locator('input[type="file"]');
 
   await chooser.setInputFiles("/work/examples/fictional-microservices.json");
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator('.notice[role="status"]')).toContainText(
     "Imported fictional-microservices.json.",
   );
   await expect(page.getByLabel("AS-IS application graph")).toBeVisible();
@@ -90,6 +90,35 @@ test("imports a valid landscape and rejects an invalid one atomically", async ({
     "Your current landscape was not changed.",
   );
   expect(await summary.innerText()).toBe(before);
+});
+
+test("generates and opens a verified preliminary TO-BE proposal", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("/work/examples/fictional-microservices.json");
+  await expect(page.getByLabel("TO-BE proposal")).toBeVisible();
+  await page.getByLabel("Proposed teams").fill("4");
+  await page.getByLabel("Minimum applications per team").fill("3");
+  await page.getByLabel("Maximum applications per team").fill("3");
+  await page.getByRole("button", { name: "Generate proposal" }).click();
+
+  await expect(
+    page.getByText("Preliminary — not proven optimal"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "TO-BE", exact: true }),
+  ).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByLabel("TO-BE application graph")).toBeVisible();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-layout-source",
+    /calculated|cache/,
+  );
 });
 
 test("imports the complex example with uneven ownership and coupling", async ({
@@ -146,7 +175,9 @@ test("exports an importable JSON round trip", async ({ page }) => {
   const download = await downloadPromise;
   const path = await download.path();
   expect(path).not.toBeNull();
-  await expect(page.getByRole("status")).toContainText("Download started");
+  await expect(page.locator('.notice[role="status"]')).toContainText(
+    "Download started",
+  );
 
   await page.locator('input[type="file"]').setInputFiles(path!);
   await expect(page.locator(".notice")).toContainText("Imported");
@@ -200,7 +231,7 @@ test("replaces the in-memory landscape without tracking export status", async ({
     .click();
   const chooser = await chooserPromise;
   await chooser.setFiles("/work/examples/fictional-microservices.json");
-  await expect(page.getByRole("status")).toContainText(
+  await expect(page.locator('.notice[role="status"]')).toContainText(
     "Imported fictional-microservices.json.",
   );
   await page.getByRole("button", { name: "Data" }).click();
@@ -316,7 +347,7 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   await arrangementHelp.focus();
   await expect(
     page.getByRole("tooltip", {
-      name: "TO-BE team-boundary proposals are coming soon.",
+      name: "Generate a preliminary proposal from the proposal panel.",
     }),
   ).toBeVisible();
   await expect(page.getByLabel("Graph filters")).toContainText("Commerce");

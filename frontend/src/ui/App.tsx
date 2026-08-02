@@ -10,7 +10,7 @@ import {
 } from '../exchange/jsonExchange';
 import { useLandscapeSession } from '../state/useLandscapeSession';
 import { ApplicationGraph } from '../visualization/GraphView';
-import { ProposalFlowPrototype } from './ProposalFlowPrototype';
+import { ProposalPanel } from './ProposalPanel';
 
 type View = 'home' | 'data' | 'graph';
 type DataStep = 'teams' | 'applications' | 'dependencies';
@@ -19,9 +19,6 @@ type GraphLevel = 'applications' | 'teams';
 const DENSE_IMPORT_DEPENDENCY_THRESHOLD = 200;
 
 export function App() {
-  const proposalPrototype =
-    import.meta.env.DEV &&
-    new URLSearchParams(window.location.search).has('proposal-prototype');
   const session = useLandscapeSession();
   const [importIssues, setImportIssues] = useState<ImportIssue[]>([]);
   const [importing, setImporting] = useState(false);
@@ -335,7 +332,7 @@ export function App() {
         ) : (
           <>
             <ApplicationGraph
-              key={graphEntryRevision}
+              key={`${graphEntryRevision}-${session.document.optimization?.proposalRevision ?? 'as-is'}`}
               document={session.document}
               initialLevel={graphEntryLevel}
               onOpenLandscape={() => {
@@ -344,7 +341,11 @@ export function App() {
               }}
               onImport={chooseImport}
             />
-            {proposalPrototype && <ProposalFlowPrototype />}
+            <ProposalPanel
+              document={session.document}
+              onAccepted={session.applyPreliminaryProposal}
+              onError={session.showPersistentMessage}
+            />
           </>
         )}
       </main>
