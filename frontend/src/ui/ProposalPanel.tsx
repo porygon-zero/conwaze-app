@@ -5,7 +5,10 @@ import type {
   ProposalConstraints,
 } from '../domain/model';
 import { generatePreliminaryProposal } from '../optimization/preliminaryClient';
-import { proposalConstraintsAreFeasible } from '../domain/proposal';
+import {
+  defaultProposalConstraints,
+  proposalConstraintsAreFeasible,
+} from '../domain/proposal';
 
 interface Props {
   document: LandscapeDocument;
@@ -17,10 +20,13 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
   const applicationCount = document.landscape.applications.length;
   const [constraintDraft, setConstraintDraft] = useState<
     Record<keyof ProposalConstraints, string>
-  >({
-    teamCount: String(Math.min(2, applicationCount)),
-    minimumTeamSize: '1',
-    maximumTeamSize: String(Math.max(1, applicationCount)),
+  >(() => {
+    const defaults = defaultProposalConstraints(document);
+    return {
+      teamCount: String(defaults.teamCount),
+      minimumTeamSize: String(defaults.minimumTeamSize),
+      maximumTeamSize: String(defaults.maximumTeamSize),
+    };
   });
   const constraints: ProposalConstraints = {
     teamCount: Number(constraintDraft.teamCount),
