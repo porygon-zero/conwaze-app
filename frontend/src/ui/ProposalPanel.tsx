@@ -15,11 +15,18 @@ interface Props {
 
 export function ProposalPanel({ document, onAccepted, onError }: Props) {
   const applicationCount = document.landscape.applications.length;
-  const [constraints, setConstraints] = useState<ProposalConstraints>({
-    teamCount: Math.min(2, applicationCount),
-    minimumTeamSize: 1,
-    maximumTeamSize: Math.max(1, applicationCount),
+  const [constraintDraft, setConstraintDraft] = useState<
+    Record<keyof ProposalConstraints, string>
+  >({
+    teamCount: String(Math.min(2, applicationCount)),
+    minimumTeamSize: '1',
+    maximumTeamSize: String(Math.max(1, applicationCount)),
   });
+  const constraints: ProposalConstraints = {
+    teamCount: Number(constraintDraft.teamCount),
+    minimumTeamSize: Number(constraintDraft.minimumTeamSize),
+    maximumTeamSize: Number(constraintDraft.maximumTeamSize),
+  };
   const [generating, setGenerating] = useState(false);
   const feasible = proposalConstraintsAreFeasible(
     applicationCount,
@@ -27,7 +34,7 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
   );
 
   const update = (field: keyof ProposalConstraints, value: string) =>
-    setConstraints((current) => ({ ...current, [field]: Number(value) }));
+    setConstraintDraft((current) => ({ ...current, [field]: value }));
   const generate = async () => {
     setGenerating(true);
     try {
@@ -68,7 +75,7 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
               <input
                 type="number"
                 min="1"
-                value={constraints.teamCount}
+                value={constraintDraft.teamCount}
                 onChange={(event) => update('teamCount', event.target.value)}
               />
             </label>
@@ -77,7 +84,7 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
               <input
                 type="number"
                 min="1"
-                value={constraints.minimumTeamSize}
+                value={constraintDraft.minimumTeamSize}
                 onChange={(event) =>
                   update('minimumTeamSize', event.target.value)
                 }
@@ -88,7 +95,7 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
               <input
                 type="number"
                 min="1"
-                value={constraints.maximumTeamSize}
+                value={constraintDraft.maximumTeamSize}
                 onChange={(event) =>
                   update('maximumTeamSize', event.target.value)
                 }

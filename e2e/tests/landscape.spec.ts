@@ -100,7 +100,10 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
     .locator('input[type="file"]')
     .setInputFiles("/work/examples/preliminary-hand-checkable.json");
   await expect(page.getByLabel("TO-BE proposal")).toBeVisible();
-  await page.getByLabel("Proposed teams").fill("2");
+  const proposedTeams = page.getByLabel("Proposed teams");
+  await proposedTeams.clear();
+  await expect(proposedTeams).toHaveValue("");
+  await proposedTeams.fill("2");
   await page.getByLabel("Minimum applications per team").fill("2");
   await page.getByLabel("Maximum applications per team").fill("2");
   await page
