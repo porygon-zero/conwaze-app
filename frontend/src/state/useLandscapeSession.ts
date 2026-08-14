@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DomainError } from '../domain/commands';
-import { emptyLandscape, type LandscapeDocument } from '../domain/model';
+import {
+  emptyLandscape,
+  type LandscapeDocument,
+  type PreliminaryProposal,
+} from '../domain/model';
 
 type Command = (document: LandscapeDocument) => LandscapeDocument;
 export interface SessionMessage {
@@ -68,6 +72,29 @@ export function useLandscapeSession() {
     setMessage(null);
   }, []);
 
+  const applyPreliminaryProposal = useCallback(
+    (proposal: PreliminaryProposal) => {
+      setDocument((current) => ({
+        ...current,
+        toBe: { teams: proposal.teams, assignments: proposal.assignments },
+        optimization: {
+          ...proposal.constraints,
+          status: proposal.status,
+          crossTeamDependencyCount: proposal.objective.crossTeamDependencyCount,
+          proposalRevision: proposal.proposalRevision,
+          landscapeFingerprint: proposal.landscapeFingerprint,
+          createdAt: proposal.createdAt,
+          algorithm: proposal.algorithm,
+          schemaVersion: proposal.schemaVersion,
+          teamSizeSquaredSum: proposal.objective.teamSizeSquaredSum,
+          assignmentVector: proposal.objective.assignmentVector,
+        },
+      }));
+      setMessage(null);
+    },
+    [],
+  );
+
   return {
     document,
     message,
@@ -77,5 +104,6 @@ export function useLandscapeSession() {
     execute,
     replaceFromImport,
     unloadLandscape,
+    applyPreliminaryProposal,
   };
 }

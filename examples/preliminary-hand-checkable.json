@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "landscape": {
+    "teams": [
+      { "name": "Commerce" },
+      { "name": "Operations" }
+    ],
+    "applications": [
+      { "name": "Catalog API" },
+      { "name": "Order API" },
+      { "name": "Payment API" },
+      { "name": "Shipping API" }
+    ],
+    "dependencies": [
+      {
+        "id": "orders-payments",
+        "name": "Charge order",
+        "source": "Order API",
+        "target": "Payment API",
+        "protocol": "HTTP/REST"
+      },
+      {
+        "id": "catalog-shipping",
+        "name": "Check availability",
+        "source": "Catalog API",
+        "target": "Shipping API",
+        "protocol": "HTTP/REST"
+      }
+    ]
+  },
+  "asIs": {
+    "assignments": [
+      { "application": "Catalog API", "team": "Commerce" },
+      { "application": "Order API", "team": "Commerce" },
+      { "application": "Payment API", "team": "Operations" },
+      { "application": "Shipping API", "team": "Operations" }
+    ]
+  },
+  "toBe": null,
+  "optimization": null
+}

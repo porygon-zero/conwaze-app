@@ -10,6 +10,7 @@ import {
 } from '../exchange/jsonExchange';
 import { useLandscapeSession } from '../state/useLandscapeSession';
 import { ApplicationGraph } from '../visualization/GraphView';
+import { ProposalPanel } from './ProposalPanel';
 
 type View = 'home' | 'data' | 'graph';
 type DataStep = 'teams' | 'applications' | 'dependencies';
@@ -329,16 +330,24 @@ export function App() {
             </div>
           </>
         ) : (
-          <ApplicationGraph
-            key={graphEntryRevision}
-            document={session.document}
-            initialLevel={graphEntryLevel}
-            onOpenLandscape={() => {
-              setDataStep('teams');
-              setView('data');
-            }}
-            onImport={chooseImport}
-          />
+          <>
+            <ApplicationGraph
+              key={`${graphEntryRevision}-${session.document.optimization?.proposalRevision ?? 'as-is'}`}
+              document={session.document}
+              initialLevel={graphEntryLevel}
+              onLevelChange={setGraphEntryLevel}
+              onOpenLandscape={() => {
+                setDataStep('teams');
+                setView('data');
+              }}
+              onImport={chooseImport}
+            />
+            <ProposalPanel
+              document={session.document}
+              onAccepted={session.applyPreliminaryProposal}
+              onError={session.showPersistentMessage}
+            />
+          </>
         )}
       </main>
       <footer>

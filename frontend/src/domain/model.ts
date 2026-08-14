@@ -78,6 +78,36 @@ export interface OptimizationMetadata {
   maximumTeamSize: number;
   status: 'preliminary' | 'best-known' | 'cancelled' | 'optimal';
   crossTeamDependencyCount?: number;
+  proposalRevision?: string;
+  landscapeFingerprint?: string;
+  createdAt?: string;
+  algorithm?: { name: string; version: string };
+  schemaVersion?: 1;
+  teamSizeSquaredSum?: number;
+  assignmentVector?: number[];
+}
+
+export interface ProposalConstraints {
+  teamCount: number;
+  minimumTeamSize: number;
+  maximumTeamSize: number;
+}
+
+export interface PreliminaryProposal {
+  proposalRevision: string;
+  landscapeFingerprint: string;
+  createdAt: string;
+  algorithm: { name: string; version: string };
+  schemaVersion: 1;
+  constraints: ProposalConstraints;
+  status: 'preliminary';
+  teams: Team[];
+  assignments: Assignment[];
+  objective: {
+    crossTeamDependencyCount: number;
+    teamSizeSquaredSum: number;
+    assignmentVector: number[];
+  };
 }
 
 export interface LandscapeDocument {
