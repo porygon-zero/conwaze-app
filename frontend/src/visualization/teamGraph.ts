@@ -1,9 +1,6 @@
 import type { ElementDefinition } from 'cytoscape';
-import {
-  PROTOCOLS,
-  type LandscapeDocument,
-  type Protocol,
-} from '../domain/model';
+import { PROTOCOLS, type Protocol } from '../domain/model';
+import type { GraphProjectionInput } from './arrangementProjection';
 import {
   teamLegend,
   type GraphFilters,
@@ -73,22 +70,22 @@ const directedKey = (source: string, target: string) =>
   JSON.stringify([source, target]);
 
 export function projectTeamGraph(
-  document: LandscapeDocument,
+  input: GraphProjectionInput,
   filters: GraphFilters = { teams: [], protocols: [] },
 ): TeamGraphProjection {
-  const completeLegend = teamLegend(document);
+  const completeLegend = teamLegend(input);
   const selectedTeams = new Set(filters.teams);
   const selectedProtocols = new Set(filters.protocols);
   const colorByTeam = new Map(
     completeLegend.map((item) => [item.name, item.color]),
   );
   const teamByApplication = new Map(
-    document.asIs.assignments.map((assignment) => [
+    input.assignments.map((assignment) => [
       assignment.application,
       assignment.team,
     ]),
   );
-  const dependencies = [...document.landscape.dependencies]
+  const dependencies = [...input.dependencies]
     .filter((dependency) => {
       const sourceTeam = teamByApplication.get(dependency.source) ?? '';
       const targetTeam = teamByApplication.get(dependency.target) ?? '';
@@ -119,7 +116,7 @@ export function projectTeamGraph(
     ]),
   );
 
-  for (const application of document.landscape.applications) {
+  for (const application of input.applications) {
     const team = teamByApplication.get(application.name) ?? '';
     metricsByTeam.get(team)?.applications.push(application.name);
   }

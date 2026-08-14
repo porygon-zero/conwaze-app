@@ -154,13 +154,20 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
     page.getByText("Preliminary — not proven optimal"),
   ).toBeVisible();
   const comparison = page.getByLabel("Proposal comparison");
-  await expect(comparison).toContainText("AS-IS cross-team dependencies");
-  await expect(comparison).toContainText("TO-BE cross-team dependencies");
-  await expect(comparison).toContainText("Cross-team dependency change");
+  await expect(comparison.locator("dd").nth(0)).toHaveText("2");
+  await expect(comparison.locator("dd").nth(1)).toHaveText("0");
+  await expect(comparison.locator("dd").nth(2)).toHaveText(
+    "−2 2 fewer cross-team dependencies (100% reduction)",
+  );
   const memberships = page.getByRole("region", {
     name: "Proposed-team memberships",
   });
-  await expect(memberships.getByRole("group")).toHaveCount(2);
+  const membershipRows = memberships.getByRole("group");
+  await expect(membershipRows).toHaveCount(2);
+  await expect(membershipRows.nth(0)).not.toHaveAttribute("open", "");
+  await expect(membershipRows.nth(1)).not.toHaveAttribute("open", "");
+  await expect(memberships).toContainText("Proposed Team 1 · 2 applications");
+  await expect(memberships).toContainText("Proposed Team 2 · 2 applications");
   await page.getByRole("button", { name: "Expand all" }).click();
   await expect(memberships).toContainText("Catalog API, Shipping API");
   await expect(memberships).toContainText("Order API, Payment API");
@@ -192,18 +199,50 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await expect(toBeCanvas).toHaveAttribute("data-pan-x", panXBeforeProposal!);
   await expect(toBeCanvas).toHaveAttribute("data-pan-y", panYBeforeProposal!);
 
+  const toBeBox = await toBeCanvas.boundingBox();
+  expect(toBeBox).not.toBeNull();
+  await page.mouse.click(toBeBox!.x + 5, toBeBox!.y + 5);
+  await expect(toBeCanvas).not.toHaveAttribute("data-pinned-node", /.+/);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  const exploredZoom = await toBeCanvas.getAttribute("data-zoom");
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await expect(page.getByTestId("graph-canvas")).not.toHaveAttribute(
+    "data-pinned-node",
+    /.+/,
+  );
+  await page.getByRole("button", { name: "TO-BE", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await page.getByRole("button", { name: "TO-BE", exact: true }).click();
+
   await page.getByLabel("Proposed Team 1").check();
   await page.getByRole("button", { name: "AS-IS", exact: true }).click();
   await expect(page.getByLabel("AS-IS application graph")).toBeVisible();
   await expect(page.getByLabel("REST (HTTP)")).toBeChecked();
-  await page.getByRole("combobox", { name: "Find application" }).fill("Catalog API");
+  await page
+    .getByRole("combobox", { name: "Find application" })
+    .fill("Catalog API");
   await page.getByRole("option", { name: "Catalog API" }).click();
   await page.getByRole("button", { name: "TO-BE", exact: true }).click();
   await expect(
     page.getByRole("combobox", { name: "Find application" }),
   ).toHaveValue("");
   await expect(page.getByLabel("Proposed Team 1")).toBeChecked();
-  await page.getByRole("button", { name: "Teams", exact: true }).first().click();
+  await page
+    .getByRole("button", { name: "Teams", exact: true })
+    .first()
+    .click();
   await expect(page.getByLabel("TO-BE team graph")).toBeVisible();
   await page.getByRole("button", { name: "AS-IS", exact: true }).click();
   await expect(page.getByLabel("AS-IS team graph")).toBeVisible();
@@ -262,9 +301,7 @@ test("reports percentage change as Not applicable from a zero AS-IS baseline", a
 
   const comparison = page.getByLabel("Proposal comparison");
   await expect(comparison).toContainText("AS-IS cross-team dependencies0");
-  await expect(comparison).toContainText(
-    "percentage change: Not applicable",
-  );
+  await expect(comparison).toContainText("percentage change: Not applicable");
 });
 
 test("exports an importable JSON round trip", async ({ page }) => {

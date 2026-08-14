@@ -6,7 +6,6 @@ import cytoscape, {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PROTOCOLS,
-  semanticFingerprint,
   type LandscapeDocument,
   type Protocol,
 } from '../domain/model';
@@ -20,7 +19,7 @@ import {
   type DependencyEdgeData,
 } from './applicationGraph';
 import {
-  projectArrangementDocument,
+  graphProjectionInput,
   type GraphArrangement,
 } from './arrangementProjection';
 import { planEdgeRoutes } from './edgeRouting';
@@ -111,35 +110,34 @@ export function ApplicationGraph({
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
   const selectedTeams = selectedTeamsByArrangement[arrangement];
-  const arrangementProjectionDocument = useMemo<LandscapeDocument>(() => {
-    return projectArrangementDocument(document, arrangement);
+  const projectionInput = useMemo(() => {
+    return graphProjectionInput(document, arrangement);
   }, [arrangement, document]);
   const projection = useMemo(
     () =>
       level === 'applications'
-        ? projectApplicationGraph(arrangementProjectionDocument, {
+        ? projectApplicationGraph(projectionInput, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           })
-        : projectTeamGraph(arrangementProjectionDocument, {
+        : projectTeamGraph(projectionInput, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           }),
-    [arrangementProjectionDocument, level, selectedProtocols, selectedTeams],
+    [projectionInput, level, selectedProtocols, selectedTeams],
   );
   const documentFingerprint = useMemo(
-    () => semanticFingerprint(arrangementProjectionDocument),
-    [arrangementProjectionDocument],
+    () => JSON.stringify(projectionInput),
+    [projectionInput],
   );
   const filterFingerprint = `${selectedTeams.join('\u0001')}\u0000${selectedProtocols.join('\u0001')}`;
   const layoutCacheKey = `${documentFingerprint}\u0000${level}\u0000${filterFingerprint}`;
   const dense =
-    arrangementProjectionDocument.landscape.dependencies.length > 500 ||
+    projectionInput.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
       500;
-  const hasTeams = arrangementProjectionDocument.landscape.teams.length > 0;
-  const hasApplications =
-    arrangementProjectionDocument.landscape.applications.length > 0;
+  const hasTeams = projectionInput.teams.length > 0;
+  const hasApplications = projectionInput.applications.length > 0;
   const searchOptions = projection.elements.flatMap((element) => {
     if (element.group !== 'nodes') return [];
     return [
@@ -645,7 +643,7 @@ export function ApplicationGraph({
     container.addEventListener('auxclick', preventAuxClick);
 
     return () => {
-      if (!viewportRef.current) captureViewport();
+      captureViewport();
       if (viewportCaptureTimer !== null)
         window.clearTimeout(viewportCaptureTimer);
       tokenRef.current += 1;
@@ -701,8 +699,8 @@ export function ApplicationGraph({
       data-layout-fingerprint={layoutFingerprint}
       data-proposal-revision={document.optimization?.proposalRevision}
       data-team-memberships={JSON.stringify(
-        [...arrangementProjectionDocument.asIs.assignments].sort(
-          (left, right) => left.application.localeCompare(right.application),
+        [...projectionInput.assignments].sort((left, right) =>
+          left.application.localeCompare(right.application),
         ),
       )}
     >
@@ -887,7 +885,7 @@ export function ApplicationGraph({
                     </span>
                   </legend>
                   <div>
-                    {teamLegend(arrangementProjectionDocument).map((team) => (
+                    {teamLegend(projectionInput).map((team) => (
                       <label key={team.name}>
                         <input
                           type="checkbox"

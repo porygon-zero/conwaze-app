@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyLandscape } from '../domain/model';
 import { projectApplicationGraph } from './applicationGraph';
-import { projectArrangementDocument } from './arrangementProjection';
+import { graphProjectionInput } from './arrangementProjection';
 import { projectTeamGraph } from './teamGraph';
 
 describe('arrangement graph projections', () => {
@@ -33,8 +33,11 @@ describe('arrangement graph projections', () => {
       ],
     };
 
-    const asIs = projectArrangementDocument(document, 'as-is');
-    const toBe = projectArrangementDocument(document, 'to-be');
+    const asIs = graphProjectionInput(document, 'as-is');
+    const toBe = graphProjectionInput(document, 'to-be');
+
+    expect(asIs.assignments).toEqual(document.asIs.assignments);
+    expect(toBe.assignments).toEqual(document.toBe.assignments);
 
     expect(
       projectApplicationGraph(asIs)

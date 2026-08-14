@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LandscapeDocument } from '../domain/model';
+import { graphProjectionInput } from './arrangementProjection';
 import {
   projectApplicationGraph,
   teamLegend,
@@ -43,26 +44,32 @@ const landscape: LandscapeDocument = {
   toBe: null,
   optimization: null,
 };
+const projectionInput = graphProjectionInput(landscape, 'as-is');
 
 describe('AS-IS application graph projection', () => {
   it('is deterministic for unordered input', () => {
-    const first = projectApplicationGraph(landscape);
-    const second = projectApplicationGraph({
-      ...landscape,
-      landscape: {
-        ...landscape.landscape,
-        teams: [...landscape.landscape.teams].reverse(),
-        applications: [...landscape.landscape.applications].reverse(),
-        dependencies: [...landscape.landscape.dependencies].reverse(),
-      },
-    });
+    const first = projectApplicationGraph(projectionInput);
+    const second = projectApplicationGraph(
+      graphProjectionInput(
+        {
+          ...landscape,
+          landscape: {
+            ...landscape.landscape,
+            teams: [...landscape.landscape.teams].reverse(),
+            applications: [...landscape.landscape.applications].reverse(),
+            dependencies: [...landscape.landscape.dependencies].reverse(),
+          },
+        },
+        'as-is',
+      ),
+    );
     expect(second).toEqual(first);
   });
 
   it('uses the target color at the source and source color at the arrowhead', () => {
-    const projection = projectApplicationGraph(landscape);
+    const projection = projectApplicationGraph(projectionInput);
     const colors = new Map(
-      teamLegend(landscape).map((team) => [team.name, team.color]),
+      teamLegend(projectionInput).map((team) => [team.name, team.color]),
     );
     const edge = projection.elements.find(
       (element) =>
@@ -74,7 +81,7 @@ describe('AS-IS application graph projection', () => {
   });
 
   it('retains parallel dependencies and calculates hover counts', () => {
-    const projection = projectApplicationGraph(landscape);
+    const projection = projectApplicationGraph(projectionInput);
     const edges = projection.elements.filter(
       (element) => element.group === 'edges',
     );
@@ -93,7 +100,7 @@ describe('AS-IS application graph projection', () => {
   });
 
   it('filters teams and protocols without changing the canonical document', () => {
-    const protocolFiltered = projectApplicationGraph(landscape, {
+    const protocolFiltered = projectApplicationGraph(projectionInput, {
       teams: [],
       protocols: ['AMQP'],
     });
@@ -108,7 +115,7 @@ describe('AS-IS application graph projection', () => {
         .map((element) => element.data.id),
     ).toEqual(['dependency-2']);
 
-    const teamFiltered = projectApplicationGraph(landscape, {
+    const teamFiltered = projectApplicationGraph(projectionInput, {
       teams: ['Blue team'],
       protocols: [],
     });
@@ -120,22 +127,25 @@ describe('AS-IS application graph projection', () => {
 
   it('removes applications disconnected by a protocol filter', () => {
     const projection = projectApplicationGraph(
-      {
-        ...landscape,
-        landscape: {
-          ...landscape.landscape,
-          applications: [
-            ...landscape.landscape.applications,
-            { name: 'Disconnected' },
-          ],
+      graphProjectionInput(
+        {
+          ...landscape,
+          landscape: {
+            ...landscape.landscape,
+            applications: [
+              ...landscape.landscape.applications,
+              { name: 'Disconnected' },
+            ],
+          },
+          asIs: {
+            assignments: [
+              ...landscape.asIs.assignments,
+              { application: 'Disconnected', team: 'Blue team' },
+            ],
+          },
         },
-        asIs: {
-          assignments: [
-            ...landscape.asIs.assignments,
-            { application: 'Disconnected', team: 'Blue team' },
-          ],
-        },
-      },
+        'as-is',
+      ),
       { teams: [], protocols: ['AMQP'] },
     );
 

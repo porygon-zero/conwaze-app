@@ -1,15 +1,33 @@
-import type { LandscapeDocument } from '../domain/model';
+import type {
+  Application,
+  Assignment,
+  Dependency,
+  LandscapeDocument,
+  Team,
+} from '../domain/model';
 
 export type GraphArrangement = 'as-is' | 'to-be';
 
-export function projectArrangementDocument(
+export interface GraphProjectionInput {
+  teams: Team[];
+  applications: Application[];
+  dependencies: Dependency[];
+  assignments: Assignment[];
+}
+
+export function graphProjectionInput(
   document: LandscapeDocument,
   arrangement: GraphArrangement,
-): LandscapeDocument {
-  if (arrangement !== 'to-be' || !document.toBe) return document;
+): GraphProjectionInput {
+  const selectedArrangement =
+    arrangement === 'to-be' && document.toBe ? document.toBe : document.asIs;
   return {
-    ...document,
-    landscape: { ...document.landscape, teams: document.toBe.teams },
-    asIs: { assignments: document.toBe.assignments },
+    teams:
+      arrangement === 'to-be' && document.toBe
+        ? document.toBe.teams
+        : document.landscape.teams,
+    applications: document.landscape.applications,
+    dependencies: document.landscape.dependencies,
+    assignments: selectedArrangement.assignments,
   };
 }
