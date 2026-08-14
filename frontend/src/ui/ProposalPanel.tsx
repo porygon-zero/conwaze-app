@@ -9,6 +9,11 @@ import {
   defaultProposalConstraints,
   proposalConstraintsAreFeasible,
 } from '../domain/proposal';
+import {
+  crossTeamDependencyCount,
+  proposalComparison,
+  proposalMemberships,
+} from '../domain/proposalPresentation';
 
 interface Props {
   document: LandscapeDocument;
@@ -34,6 +39,7 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
     maximumTeamSize: Number(constraintDraft.maximumTeamSize),
   };
   const [generating, setGenerating] = useState(false);
+  const [membershipsExpanded, setMembershipsExpanded] = useState(false);
   const feasible = proposalConstraintsAreFeasible(
     applicationCount,
     constraints,
@@ -55,6 +61,17 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
       setGenerating(false);
     }
   };
+  const comparison =
+    document.toBe && document.optimization
+      ? proposalComparison(
+          crossTeamDependencyCount(document, document.asIs.assignments),
+          document.optimization.crossTeamDependencyCount ??
+            crossTeamDependencyCount(document, document.toBe.assignments),
+        )
+      : null;
+  const memberships = document.toBe
+    ? proposalMemberships(document.toBe.teams, document.toBe.assignments)
+    : [];
 
   return (
     <aside className="proposal-panel" aria-label="TO-BE proposal">
@@ -71,6 +88,54 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
             Feasible for {document.optimization.teamCount} proposed teams. Exact
             optimization is not included in this release.
           </p>
+          {comparison && (
+            <dl
+              className="proposal-comparison"
+              aria-label="Proposal comparison"
+            >
+              <div>
+                <dt>AS-IS cross-team dependencies</dt>
+                <dd>{comparison.asIsCrossTeamDependencyCount}</dd>
+              </div>
+              <div>
+                <dt>TO-BE cross-team dependencies</dt>
+                <dd>{comparison.toBeCrossTeamDependencyCount}</dd>
+              </div>
+              <div>
+                <dt>Cross-team dependency change</dt>
+                <dd>
+                  <strong>{comparison.signedChange}</strong>{' '}
+                  {comparison.changeDescription}
+                </dd>
+              </div>
+            </dl>
+          )}
+          <section
+            className="proposal-memberships"
+            aria-labelledby="membership-title"
+          >
+            <div className="proposal-membership-heading">
+              <h3 id="membership-title">Proposed-team memberships</h3>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => setMembershipsExpanded(true)}
+              >
+                Expand all
+              </button>
+            </div>
+            {memberships.map((membership) => (
+              <details key={membership.team} open={membershipsExpanded}>
+                <summary>
+                  {membership.team} · {membership.applications.length}{' '}
+                  {membership.applications.length === 1
+                    ? 'application'
+                    : 'applications'}
+                </summary>
+                <p>{membership.applications.join(', ') || 'No applications'}</p>
+              </details>
+            ))}
+          </section>
         </section>
       ) : (
         <section className="proposal-section">

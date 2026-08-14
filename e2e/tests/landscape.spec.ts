@@ -113,10 +113,30 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await proposedTeams.fill("2");
   await page.getByLabel("Minimum applications per team").fill("2");
   await page.getByLabel("Maximum applications per team").fill("2");
-  await page
-    .getByRole("button", { name: "Teams", exact: true })
-    .first()
-    .click();
+  await page.getByLabel("REST (HTTP)").check();
+  const asIsGraph = page.getByLabel("AS-IS application graph");
+  await expect(asIsGraph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
+  const asIsCanvas = page.getByTestId("graph-canvas");
+  const [firstNode] = JSON.parse(
+    (await asIsGraph.getAttribute("data-layout-fingerprint"))!,
+  ) as [string, { x: number; y: number }][];
+  const asIsBox = await asIsCanvas.boundingBox();
+  expect(asIsBox).not.toBeNull();
+  await page.mouse.click(
+    asIsBox!.x +
+      firstNode[1].x * Number(await asIsCanvas.getAttribute("data-zoom")) +
+      Number(await asIsCanvas.getAttribute("data-pan-x")),
+    asIsBox!.y +
+      firstNode[1].y * Number(await asIsCanvas.getAttribute("data-zoom")) +
+      Number(await asIsCanvas.getAttribute("data-pan-y")),
+  );
+  await expect(asIsCanvas).toHaveAttribute("data-pinned-node", firstNode[0]);
+  await page.waitForTimeout(500);
+  const zoomBeforeProposal = await asIsCanvas.getAttribute("data-zoom");
+  const panXBeforeProposal = await asIsCanvas.getAttribute("data-pan-x");
+  const panYBeforeProposal = await asIsCanvas.getAttribute("data-pan-y");
   const jobResponsePromise = page.waitForResponse(async (response) => {
     if (
       response.request().method() !== "GET" ||
@@ -133,12 +153,33 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await expect(
     page.getByText("Preliminary — not proven optimal"),
   ).toBeVisible();
+  const comparison = page.getByLabel("Proposal comparison");
+  await expect(comparison.locator("dd").nth(0)).toHaveText("2");
+  await expect(comparison.locator("dd").nth(1)).toHaveText("0");
+  await expect(comparison.locator("dd").nth(2)).toHaveText(
+    "−2 2 fewer cross-team dependencies (100% reduction)",
+  );
+  const memberships = page.getByRole("region", {
+    name: "Proposed-team memberships",
+  });
+  const membershipRows = memberships.getByRole("group");
+  await expect(membershipRows).toHaveCount(2);
+  await expect(membershipRows.nth(0)).not.toHaveAttribute("open", "");
+  await expect(membershipRows.nth(1)).not.toHaveAttribute("open", "");
+  await expect(memberships).toContainText("Proposed Team 1 · 2 applications");
+  await expect(memberships).toContainText("Proposed Team 2 · 2 applications");
+  await page.getByRole("button", { name: "Expand all" }).click();
+  await expect(memberships).toContainText("Catalog API, Shipping API");
+  await expect(memberships).toContainText("Order API, Payment API");
   await expect(
     page.getByRole("button", { name: "TO-BE", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  const graph = page.getByLabel("TO-BE team graph");
+  const graph = page.getByLabel("TO-BE application graph");
   await expect(graph).toBeVisible();
-  await expect(graph).toHaveAttribute("data-node-count", "2");
+  await expect(graph).toHaveAttribute("data-layout-status", "ready", {
+    timeout: 10_000,
+  });
+  await expect(graph).toHaveAttribute("data-node-count", "4");
   await expect(graph).toHaveAttribute(
     "data-proposal-revision",
     job.proposal.proposalRevision,
@@ -151,6 +192,60 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
       ),
     ),
   );
+  await expect(page.getByLabel("REST (HTTP)")).toBeChecked();
+  const toBeCanvas = page.getByTestId("graph-canvas");
+  await expect(toBeCanvas).toHaveAttribute("data-pinned-node", firstNode[0]);
+  await expect(toBeCanvas).toHaveAttribute("data-zoom", zoomBeforeProposal!);
+  await expect(toBeCanvas).toHaveAttribute("data-pan-x", panXBeforeProposal!);
+  await expect(toBeCanvas).toHaveAttribute("data-pan-y", panYBeforeProposal!);
+
+  const toBeBox = await toBeCanvas.boundingBox();
+  expect(toBeBox).not.toBeNull();
+  await page.mouse.click(toBeBox!.x + 5, toBeBox!.y + 5);
+  await expect(toBeCanvas).not.toHaveAttribute("data-pinned-node", /.+/);
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  const exploredZoom = await toBeCanvas.getAttribute("data-zoom");
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await expect(page.getByTestId("graph-canvas")).not.toHaveAttribute(
+    "data-pinned-node",
+    /.+/,
+  );
+  await page.getByRole("button", { name: "TO-BE", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByTestId("graph-canvas")).toHaveAttribute(
+    "data-zoom",
+    exploredZoom!,
+  );
+  await page.getByRole("button", { name: "TO-BE", exact: true }).click();
+
+  await page.getByLabel("Proposed Team 1").check();
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByLabel("AS-IS application graph")).toBeVisible();
+  await expect(page.getByLabel("REST (HTTP)")).toBeChecked();
+  await page
+    .getByRole("combobox", { name: "Find application" })
+    .fill("Catalog API");
+  await page.getByRole("option", { name: "Catalog API" }).click();
+  await page.getByRole("button", { name: "TO-BE", exact: true }).click();
+  await expect(
+    page.getByRole("combobox", { name: "Find application" }),
+  ).toHaveValue("");
+  await expect(page.getByLabel("Proposed Team 1")).toBeChecked();
+  await page
+    .getByRole("button", { name: "Teams", exact: true })
+    .first()
+    .click();
+  await expect(page.getByLabel("TO-BE team graph")).toBeVisible();
+  await page.getByRole("button", { name: "AS-IS", exact: true }).click();
+  await expect(page.getByLabel("AS-IS team graph")).toBeVisible();
 });
 
 test("imports the complex example with uneven ownership and coupling", async ({
@@ -193,6 +288,20 @@ test("imports the complex example with uneven ownership and coupling", async ({
   await expect(teamRows).toHaveCount(1);
   await expect(teamRows.first()).toContainText("Platform");
   await expect(page.getByRole("tab", { name: "Teams" })).toBeVisible();
+});
+
+test("reports percentage change as Not applicable from a zero AS-IS baseline", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("/work/examples/preliminary-zero-as-is.json");
+  await page.getByRole("button", { name: "Generate proposal" }).click();
+
+  const comparison = page.getByLabel("Proposal comparison");
+  await expect(comparison).toContainText("AS-IS cross-team dependencies0");
+  await expect(comparison).toContainText("percentage change: Not applicable");
 });
 
 test("exports an importable JSON round trip", async ({ page }) => {
@@ -471,7 +580,13 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   await page.mouse.up({ button: "middle" });
   await expect(canvas).not.toHaveAttribute("data-pan-x", panBeforeDrag!);
   await page.getByRole("button", { name: "Hide controls" }).click();
-  await expect(page.getByLabel("Graph controls")).toHaveCount(0);
+  await expect(page.getByLabel("Graph controls")).toBeVisible();
+  await expect(page.getByLabel("Graph arrangement")).toBeVisible();
+  await expect(page.getByLabel("Graph level")).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Find application" }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Graph filters")).toHaveCount(0);
   await page.getByRole("button", { name: "Show controls" }).click();
   await expect(page.getByLabel("Graph controls")).toBeVisible();
 });
@@ -596,5 +711,18 @@ test("reflows the supported desktop experience at effective 200 percent zoom", a
   await expect(
     page.getByRole("button", { name: "Import landscape" }).first(),
   ).toBeVisible();
+  await expectNoPageOverflow();
+
+  await page.goto("/");
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles("/work/examples/preliminary-hand-checkable.json");
+  await page.getByRole("button", { name: "Generate proposal" }).click();
+  const proposalPanel = page.getByLabel("TO-BE proposal");
+  await expect(proposalPanel).toContainText("Preliminary — not proven optimal");
+  const proposalBox = await proposalPanel.boundingBox();
+  expect(proposalBox).not.toBeNull();
+  expect(proposalBox!.x).toBeLessThanOrEqual(12);
+  expect(proposalBox!.width).toBeGreaterThanOrEqual(616);
   await expectNoPageOverflow();
 });

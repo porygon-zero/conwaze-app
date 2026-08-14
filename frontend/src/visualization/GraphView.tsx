@@ -6,7 +6,6 @@ import cytoscape, {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   PROTOCOLS,
-  semanticFingerprint,
   type LandscapeDocument,
   type Protocol,
 } from '../domain/model';
@@ -19,6 +18,10 @@ import {
   type ApplicationNodeData,
   type DependencyEdgeData,
 } from './applicationGraph';
+import {
+  graphProjectionInput,
+  type GraphArrangement,
+} from './arrangementProjection';
 import { planEdgeRoutes } from './edgeRouting';
 import { denseDependencyLayout } from './denseLayout';
 import {
@@ -42,7 +45,6 @@ interface Props {
 }
 
 type GraphLevel = 'applications' | 'teams';
-type GraphArrangement = 'as-is' | 'to-be';
 type TooltipKind =
   | 'application'
   | 'dependency'
@@ -66,6 +68,13 @@ interface CachedLayout {
   routes: Array<{ id: string; weights: number[]; distances: number[] }>;
 }
 
+interface ViewportState {
+  zoom: number;
+  pan: { x: number; y: number };
+  pinnedNodeId: string | null;
+  pinnedZoomMode: PinnedZoomMode;
+}
+
 const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
 
 export function ApplicationGraph({
@@ -79,6 +88,10 @@ export function ApplicationGraph({
   const cyRef = useRef<Core | null>(null);
   const tokenRef = useRef(0);
   const layoutCacheRef = useRef(new Map<string, CachedLayout>());
+  const viewportRef = useRef<ViewportState | null>(null);
+  const proposalRevisionRef = useRef(
+    document.optimization?.proposalRevision ?? null,
+  );
   const [controlsVisible, setControlsVisible] = useState(true);
   const [level, setLevel] = useState<GraphLevel>(initialLevel);
   const [arrangement, setArrangement] = useState<GraphArrangement>(
@@ -90,44 +103,41 @@ export function ApplicationGraph({
   const [error, setError] = useState('');
   const [layoutFingerprint, setLayoutFingerprint] = useState('');
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
-  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [selectedTeamsByArrangement, setSelectedTeamsByArrangement] = useState<
+    Record<GraphArrangement, string[]>
+  >({ 'as-is': [], 'to-be': [] });
   const [selectedProtocols, setSelectedProtocols] = useState<Protocol[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
-  const arrangementProjectionDocument = useMemo<LandscapeDocument>(() => {
-    if (arrangement !== 'to-be' || !document.toBe) return document;
-    return {
-      ...document,
-      landscape: { ...document.landscape, teams: document.toBe.teams },
-      asIs: { assignments: document.toBe.assignments },
-    };
+  const selectedTeams = selectedTeamsByArrangement[arrangement];
+  const projectionInput = useMemo(() => {
+    return graphProjectionInput(document, arrangement);
   }, [arrangement, document]);
   const projection = useMemo(
     () =>
       level === 'applications'
-        ? projectApplicationGraph(arrangementProjectionDocument, {
+        ? projectApplicationGraph(projectionInput, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           })
-        : projectTeamGraph(arrangementProjectionDocument, {
+        : projectTeamGraph(projectionInput, {
             teams: selectedTeams,
             protocols: selectedProtocols,
           }),
-    [arrangementProjectionDocument, level, selectedProtocols, selectedTeams],
+    [projectionInput, level, selectedProtocols, selectedTeams],
   );
   const documentFingerprint = useMemo(
-    () => semanticFingerprint(arrangementProjectionDocument),
-    [arrangementProjectionDocument],
+    () => JSON.stringify(projectionInput),
+    [projectionInput],
   );
   const filterFingerprint = `${selectedTeams.join('\u0001')}\u0000${selectedProtocols.join('\u0001')}`;
   const layoutCacheKey = `${documentFingerprint}\u0000${level}\u0000${filterFingerprint}`;
   const dense =
-    arrangementProjectionDocument.landscape.dependencies.length > 500 ||
+    projectionInput.dependencies.length > 500 ||
     projection.elements.filter((element) => element.group === 'edges').length >
       500;
-  const hasTeams = arrangementProjectionDocument.landscape.teams.length > 0;
-  const hasApplications =
-    arrangementProjectionDocument.landscape.applications.length > 0;
+  const hasTeams = projectionInput.teams.length > 0;
+  const hasApplications = projectionInput.applications.length > 0;
   const searchOptions = projection.elements.flatMap((element) => {
     if (element.group !== 'nodes') return [];
     return [
@@ -161,11 +171,12 @@ export function ApplicationGraph({
   };
   const toggleTeam = (team: string) => {
     clearSearchFocus();
-    setSelectedTeams((current) =>
-      current.includes(team)
-        ? current.filter((item) => item !== team)
-        : [...current, team],
-    );
+    setSelectedTeamsByArrangement((current) => ({
+      ...current,
+      [arrangement]: current[arrangement].includes(team)
+        ? current[arrangement].filter((item) => item !== team)
+        : [...current[arrangement], team],
+    }));
   };
   const toggleProtocol = (protocol: Protocol) => {
     clearSearchFocus();
@@ -192,6 +203,20 @@ export function ApplicationGraph({
     cy.animate({ fit: { eles: node, padding: 120 }, duration: 350 });
     setSearchStatus(`Focused ${match.label}.`);
   };
+
+  useEffect(() => {
+    const proposalRevision = document.optimization?.proposalRevision ?? null;
+    if (proposalRevision && proposalRevision !== proposalRevisionRef.current) {
+      proposalRevisionRef.current = proposalRevision;
+      const frame = requestAnimationFrame(() => {
+        setArrangement('to-be');
+        setSearchQuery('');
+        setSearchStatus('');
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    proposalRevisionRef.current = proposalRevision;
+  }, [document.optimization?.proposalRevision]);
 
   useEffect(() => {
     if (!hasTeams || !containerRef.current) return;
@@ -345,6 +370,16 @@ export function ApplicationGraph({
     cyRef.current = cy;
     let pinnedNodeId: string | null = null;
     let pinnedZoomMode: PinnedZoomMode = 'neighborhood';
+    let viewportCaptureTimer: number | null = null;
+
+    const captureViewport = () => {
+      viewportRef.current = {
+        zoom: cy.zoom(),
+        pan: { ...cy.pan() },
+        pinnedNodeId,
+        pinnedZoomMode,
+      };
+    };
 
     const showTooltip = (kind: TooltipKind) => (event: EventObject) => {
       const position =
@@ -363,6 +398,36 @@ export function ApplicationGraph({
       containerRef.current.dataset.zoom = cy.zoom().toFixed(4);
       containerRef.current.dataset.panX = pan.x.toFixed(2);
       containerRef.current.dataset.panY = pan.y.toFixed(2);
+    };
+    const restoreViewport = () => {
+      const viewport = viewportRef.current;
+      if (!viewport) {
+        exposeViewport();
+        return;
+      }
+      cy.viewport({ zoom: viewport.zoom, pan: viewport.pan });
+      const pinnedNode = viewport.pinnedNodeId
+        ? cy.getElementById(viewport.pinnedNodeId)
+        : null;
+      if (pinnedNode?.nonempty()) {
+        pinnedNodeId = pinnedNode.id();
+        pinnedZoomMode = viewport.pinnedZoomMode;
+        focusGraphNeighborhood(
+          cy,
+          pinnedNode,
+          containerRef.current ?? undefined,
+        );
+        containerRef.current?.setAttribute(
+          'data-viewport-focus',
+          pinnedNode.id(),
+        );
+        containerRef.current?.setAttribute('data-pinned-node', pinnedNode.id());
+        containerRef.current?.setAttribute(
+          'data-pinned-zoom-mode',
+          pinnedZoomMode,
+        );
+      }
+      exposeViewport();
     };
     cy.on('mouseover', 'node', (event) => {
       if (!pinnedNodeId)
@@ -423,6 +488,9 @@ export function ApplicationGraph({
         },
         duration: 350,
       });
+      if (viewportCaptureTimer !== null)
+        window.clearTimeout(viewportCaptureTimer);
+      viewportCaptureTimer = window.setTimeout(captureViewport, 400);
     });
     cy.on('tap', (event) => {
       if (event.target !== cy && event.target.isNode?.()) return;
@@ -493,6 +561,7 @@ export function ApplicationGraph({
             });
         });
         cy.fit(undefined, 42);
+        restoreViewport();
         layoutCacheRef.current.set(layoutCacheKey, { positions, routes });
         setLayoutFingerprint(
           JSON.stringify(
@@ -514,6 +583,7 @@ export function ApplicationGraph({
       };
     if (initialPositions) {
       cy.fit(undefined, 42);
+      restoreViewport();
       if (!cachedLayout)
         layoutCacheRef.current.set(layoutCacheKey, {
           positions: initialPositions,
@@ -543,6 +613,7 @@ export function ApplicationGraph({
           y: event.clientY - rect.top,
         },
       });
+      captureViewport();
     };
     let middleDrag: { x: number; y: number } | null = null;
     const onMouseDown = (event: MouseEvent) => {
@@ -556,6 +627,7 @@ export function ApplicationGraph({
         x: event.clientX - middleDrag.x,
         y: event.clientY - middleDrag.y,
       });
+      captureViewport();
       middleDrag = { x: event.clientX, y: event.clientY };
     };
     const onMouseUp = (event: MouseEvent) => {
@@ -571,6 +643,9 @@ export function ApplicationGraph({
     container.addEventListener('auxclick', preventAuxClick);
 
     return () => {
+      captureViewport();
+      if (viewportCaptureTimer !== null)
+        window.clearTimeout(viewportCaptureTimer);
       tokenRef.current += 1;
       if (statusFrame !== null) cancelAnimationFrame(statusFrame);
       container.removeEventListener('wheel', onWheel);
@@ -624,8 +699,8 @@ export function ApplicationGraph({
       data-layout-fingerprint={layoutFingerprint}
       data-proposal-revision={document.optimization?.proposalRevision}
       data-team-memberships={JSON.stringify(
-        [...arrangementProjectionDocument.asIs.assignments].sort(
-          (left, right) => left.application.localeCompare(right.application),
+        [...projectionInput.assignments].sort((left, right) =>
+          left.application.localeCompare(right.application),
         ),
       )}
     >
@@ -655,213 +730,205 @@ export function ApplicationGraph({
           <span>{error}</span>
         </div>
       )}
-      {controlsVisible ? (
-        <aside className="graph-controls" aria-label="Graph controls">
-          <button
-            type="button"
-            className="text-button graph-hide-controls"
-            onClick={() => setControlsVisible(false)}
-          >
-            Hide controls
-          </button>
-          <div className="graph-control-row">
-            <div className="graph-switch-with-help">
-              <div
-                className="graph-level-switch"
-                aria-label="Graph arrangement"
-              >
-                <button
-                  type="button"
-                  className={arrangement === 'as-is' ? 'active' : ''}
-                  aria-pressed={arrangement === 'as-is'}
-                  onClick={() => {
-                    setArrangement('as-is');
-                    setSelectedTeams([]);
-                    setSearchQuery('');
-                    setSearchStatus('');
-                  }}
-                >
-                  AS-IS
-                </button>
-                <button
-                  type="button"
-                  disabled={!document.toBe}
-                  className={arrangement === 'to-be' ? 'active' : ''}
-                  aria-pressed={arrangement === 'to-be'}
-                  onClick={() => {
-                    setArrangement('to-be');
-                    setSelectedTeams([]);
-                    setSearchQuery('');
-                    setSearchStatus('');
-                  }}
-                >
-                  TO-BE
-                </button>
-              </div>
-              <HelpTip label="About TO-BE arrangement">
-                {document.toBe
-                  ? 'Switch between the current and preliminary proposed arrangements.'
-                  : 'Generate a preliminary proposal from the proposal panel.'}
-              </HelpTip>
-            </div>
-            <div className="graph-level-switch" aria-label="Graph level">
-              <button
-                type="button"
-                className={level === 'applications' ? 'active' : ''}
-                aria-pressed={level === 'applications'}
-                onClick={() => {
-                  setLevel('applications');
-                  onLevelChange?.('applications');
-                  setSearchQuery('');
-                  setSearchStatus('');
-                }}
-              >
-                Applications
-              </button>
-              <button
-                type="button"
-                className={level === 'teams' ? 'active' : ''}
-                aria-pressed={level === 'teams'}
-                onClick={() => {
-                  setLevel('teams');
-                  onLevelChange?.('teams');
-                  setSearchQuery('');
-                  setSearchStatus('');
-                }}
-              >
-                Teams
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => zoomBy(0.83)}
-              aria-label="Zoom out"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => zoomBy(1.2)}
-              aria-label="Zoom in"
-            >
-              +
-            </button>
-            <button type="button" onClick={fit}>
-              Fit
-            </button>
-          </div>
-          <div className="graph-exploration-controls">
-            <div className="graph-search">
-              <SearchableChooser
-                id="graph-search"
-                label={`Find ${level === 'applications' ? 'application' : 'team'}`}
-                value={searchQuery}
-                options={searchOptions.map((option) => option.label)}
-                placeholder={`Choose ${level === 'applications' ? 'application' : 'team'}`}
-                listPlacement="up"
-                onChange={(value) => {
-                  setSearchQuery(value);
-                  focusSearchMatch(value);
-                }}
-              />
-              {searchStatus && (
-                <span className="graph-search-status" role="status">
-                  {searchStatus}
-                </span>
-              )}
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="text-button graph-clear-search"
-                  onClick={clearSearch}
-                >
-                  Clear find
-                </button>
-              )}
-            </div>
-          </div>
-          <section className="graph-filter-panel" aria-label="Graph filters">
-            <div className="graph-filter-heading">
-              <div>
-                <strong>Filters</strong>
-                <span>Selections combine to create a smaller subgraph.</span>
-              </div>
-              {selectedTeams.length + selectedProtocols.length > 0 && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    clearSearchFocus();
-                    setSelectedTeams([]);
-                    setSelectedProtocols([]);
-                  }}
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-            <div className="graph-filter-groups">
-              <fieldset>
-                <legend>
-                  Teams
-                  <span>
-                    {selectedTeams.length
-                      ? `${selectedTeams.length} selected`
-                      : 'All teams'}
-                  </span>
-                </legend>
-                <div>
-                  {teamLegend(arrangementProjectionDocument).map((team) => (
-                    <label key={team.name}>
-                      <input
-                        type="checkbox"
-                        checked={selectedTeams.includes(team.name)}
-                        onChange={() => toggleTeam(team.name)}
-                      />
-                      <i
-                        className="team-color"
-                        style={{ backgroundColor: team.color }}
-                        aria-hidden="true"
-                      />
-                      {team.name}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>
-                  Protocols
-                  <span>
-                    {selectedProtocols.length
-                      ? `${selectedProtocols.length} selected`
-                      : 'All protocols'}
-                  </span>
-                </legend>
-                <div>
-                  {PROTOCOLS.map((protocol) => (
-                    <label key={protocol}>
-                      <input
-                        type="checkbox"
-                        checked={selectedProtocols.includes(protocol)}
-                        onChange={() => toggleProtocol(protocol)}
-                      />
-                      {protocolLabel(protocol)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-          </section>
-        </aside>
-      ) : (
+      <aside className="graph-controls" aria-label="Graph controls">
         <button
           type="button"
-          className="show-graph-controls"
-          onClick={() => setControlsVisible(true)}
+          className="text-button graph-hide-controls"
+          onClick={() => setControlsVisible((visible) => !visible)}
         >
-          Show controls
+          {controlsVisible ? 'Hide controls' : 'Show controls'}
         </button>
-      )}
+        <div className="graph-control-row">
+          <div className="graph-switch-with-help">
+            <div className="graph-level-switch" aria-label="Graph arrangement">
+              <button
+                type="button"
+                className={arrangement === 'as-is' ? 'active' : ''}
+                aria-pressed={arrangement === 'as-is'}
+                onClick={() => {
+                  setArrangement('as-is');
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
+              >
+                AS-IS
+              </button>
+              <button
+                type="button"
+                disabled={!document.toBe}
+                className={arrangement === 'to-be' ? 'active' : ''}
+                aria-pressed={arrangement === 'to-be'}
+                onClick={() => {
+                  setArrangement('to-be');
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
+              >
+                TO-BE
+              </button>
+            </div>
+            <HelpTip label="About TO-BE arrangement">
+              {document.toBe
+                ? 'Switch between the current and preliminary proposed arrangements.'
+                : 'Generate a preliminary proposal from the proposal panel.'}
+            </HelpTip>
+          </div>
+          <div className="graph-level-switch" aria-label="Graph level">
+            <button
+              type="button"
+              className={level === 'applications' ? 'active' : ''}
+              aria-pressed={level === 'applications'}
+              onClick={() => {
+                setLevel('applications');
+                onLevelChange?.('applications');
+                setSearchQuery('');
+                setSearchStatus('');
+              }}
+            >
+              Applications
+            </button>
+            <button
+              type="button"
+              className={level === 'teams' ? 'active' : ''}
+              aria-pressed={level === 'teams'}
+              onClick={() => {
+                setLevel('teams');
+                onLevelChange?.('teams');
+                setSearchQuery('');
+                setSearchStatus('');
+              }}
+            >
+              Teams
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => zoomBy(0.83)}
+            aria-label="Zoom out"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={() => zoomBy(1.2)}
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+          <button type="button" onClick={fit}>
+            Fit
+          </button>
+        </div>
+        {controlsVisible && (
+          <>
+            <div className="graph-exploration-controls">
+              <div className="graph-search">
+                <SearchableChooser
+                  id="graph-search"
+                  label={`Find ${level === 'applications' ? 'application' : 'team'}`}
+                  value={searchQuery}
+                  options={searchOptions.map((option) => option.label)}
+                  placeholder={`Choose ${level === 'applications' ? 'application' : 'team'}`}
+                  listPlacement="up"
+                  onChange={(value) => {
+                    setSearchQuery(value);
+                    focusSearchMatch(value);
+                  }}
+                />
+                {searchStatus && (
+                  <span className="graph-search-status" role="status">
+                    {searchStatus}
+                  </span>
+                )}
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="text-button graph-clear-search"
+                    onClick={clearSearch}
+                  >
+                    Clear find
+                  </button>
+                )}
+              </div>
+            </div>
+            <section className="graph-filter-panel" aria-label="Graph filters">
+              <div className="graph-filter-heading">
+                <div>
+                  <strong>Filters</strong>
+                  <span>Selections combine to create a smaller subgraph.</span>
+                </div>
+                {selectedTeams.length + selectedProtocols.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      clearSearchFocus();
+                      setSelectedTeamsByArrangement((current) => ({
+                        ...current,
+                        [arrangement]: [],
+                      }));
+                      setSelectedProtocols([]);
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+              <div className="graph-filter-groups">
+                <fieldset>
+                  <legend>
+                    Teams
+                    <span>
+                      {selectedTeams.length
+                        ? `${selectedTeams.length} selected`
+                        : 'All teams'}
+                    </span>
+                  </legend>
+                  <div>
+                    {teamLegend(projectionInput).map((team) => (
+                      <label key={team.name}>
+                        <input
+                          type="checkbox"
+                          checked={selectedTeams.includes(team.name)}
+                          onChange={() => toggleTeam(team.name)}
+                        />
+                        <i
+                          className="team-color"
+                          style={{ backgroundColor: team.color }}
+                          aria-hidden="true"
+                        />
+                        {team.name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>
+                    Protocols
+                    <span>
+                      {selectedProtocols.length
+                        ? `${selectedProtocols.length} selected`
+                        : 'All protocols'}
+                    </span>
+                  </legend>
+                  <div>
+                    {PROTOCOLS.map((protocol) => (
+                      <label key={protocol}>
+                        <input
+                          type="checkbox"
+                          checked={selectedProtocols.includes(protocol)}
+                          onChange={() => toggleProtocol(protocol)}
+                        />
+                        {protocolLabel(protocol)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+          </>
+        )}
+      </aside>
       {tooltip && <GraphTooltip tooltip={tooltip} />}
     </section>
   );

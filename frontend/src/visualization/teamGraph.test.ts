@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PROTOCOLS, type LandscapeDocument } from '../domain/model';
+import { graphProjectionInput } from './arrangementProjection';
 import {
   projectTeamGraph,
   type AggregatedTeamEdgeData,
@@ -56,6 +57,7 @@ const landscape: LandscapeDocument = {
   toBe: null,
   optimization: null,
 };
+const projectionInput = graphProjectionInput(landscape, 'as-is');
 
 function node(projection: ReturnType<typeof projectTeamGraph>, id: string) {
   return projection.elements.find(
@@ -71,7 +73,7 @@ function edges(projection: ReturnType<typeof projectTeamGraph>) {
 
 describe('AS-IS team graph projection', () => {
   it('includes empty teams and counts internal and cross-team communication', () => {
-    const projection = projectTeamGraph(landscape);
+    const projection = projectTeamGraph(projectionInput);
 
     expect(node(projection, 'team:Commerce')).toMatchObject({
       label: 'Commerce\n2 apps',
@@ -99,7 +101,7 @@ describe('AS-IS team graph projection', () => {
   });
 
   it('aggregates parallel records by direction and keeps reciprocal directions separate', () => {
-    const projectedEdges = edges(projectTeamGraph(landscape));
+    const projectedEdges = edges(projectTeamGraph(projectionInput));
 
     expect(projectedEdges).toHaveLength(2);
     expect(projectedEdges[0]).toMatchObject({
@@ -129,22 +131,27 @@ describe('AS-IS team graph projection', () => {
   });
 
   it('is deterministic for reordered canonical input', () => {
-    const first = projectTeamGraph(landscape);
-    const second = projectTeamGraph({
-      ...landscape,
-      landscape: {
-        teams: [...landscape.landscape.teams].reverse(),
-        applications: [...landscape.landscape.applications].reverse(),
-        dependencies: [...landscape.landscape.dependencies].reverse(),
-      },
-      asIs: { assignments: [...landscape.asIs.assignments].reverse() },
-    });
+    const first = projectTeamGraph(projectionInput);
+    const second = projectTeamGraph(
+      graphProjectionInput(
+        {
+          ...landscape,
+          landscape: {
+            teams: [...landscape.landscape.teams].reverse(),
+            applications: [...landscape.landscape.applications].reverse(),
+            dependencies: [...landscape.landscape.dependencies].reverse(),
+          },
+          asIs: { assignments: [...landscape.asIs.assignments].reverse() },
+        },
+        'as-is',
+      ),
+    );
 
     expect(second).toEqual(first);
   });
 
   it('recalculates aggregation from the selected protocols and teams', () => {
-    const protocolFiltered = projectTeamGraph(landscape, {
+    const protocolFiltered = projectTeamGraph(projectionInput, {
       teams: [],
       protocols: ['Kafka'],
     });
@@ -162,7 +169,7 @@ describe('AS-IS team graph projection', () => {
         .map((element) => element.data.team),
     ).toEqual(['Commerce', 'Platform']);
 
-    const teamFiltered = projectTeamGraph(landscape, {
+    const teamFiltered = projectTeamGraph(projectionInput, {
       teams: ['Commerce'],
       protocols: [],
     });
@@ -180,7 +187,7 @@ describe('AS-IS team graph projection', () => {
   });
 
   it('omits teams connected only by matching internal dependencies', () => {
-    const projection = projectTeamGraph(landscape, {
+    const projection = projectTeamGraph(projectionInput, {
       teams: ['Commerce'],
       protocols: ['HTTP/REST'],
     });
