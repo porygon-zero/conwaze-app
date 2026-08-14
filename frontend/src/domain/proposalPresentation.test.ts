@@ -12,6 +12,7 @@ describe('proposal comparison', () => {
       asIsCrossTeamDependencyCount: 8,
       toBeCrossTeamDependencyCount: 6,
       change: -2,
+      signedChange: '−2',
       changeDescription: '2 fewer cross-team dependencies (25% reduction)',
     });
   });
@@ -21,14 +22,22 @@ describe('proposal comparison', () => {
       asIsCrossTeamDependencyCount: 0,
       toBeCrossTeamDependencyCount: 3,
       change: 3,
+      signedChange: '+3',
       changeDescription:
         '3 more cross-team dependencies (percentage change: Not applicable)',
     });
   });
 
   it('does not describe an unchanged count as an increase or reduction', () => {
-    expect(proposalComparison(4, 4).changeDescription).toBe(
-      'No cross-team dependency change (0% change)',
+    expect(proposalComparison(4, 4)).toMatchObject({
+      signedChange: '0',
+      changeDescription: 'No cross-team dependency change (0% change)',
+    });
+  });
+
+  it('keeps percentage change not applicable when both zero-baseline counts are zero', () => {
+    expect(proposalComparison(0, 0).changeDescription).toBe(
+      'No cross-team dependency change (percentage change: Not applicable)',
     );
   });
 });

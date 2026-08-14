@@ -103,7 +103,10 @@ export function ProposalPanel({ document, onAccepted, onError }: Props) {
               </div>
               <div>
                 <dt>Cross-team dependency change</dt>
-                <dd>{comparison.changeDescription}</dd>
+                <dd>
+                  <strong>{comparison.signedChange}</strong>{' '}
+                  {comparison.changeDescription}
+                </dd>
               </div>
             </dl>
           )}

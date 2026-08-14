@@ -4,6 +4,7 @@ export interface ProposalComparison {
   asIsCrossTeamDependencyCount: number;
   toBeCrossTeamDependencyCount: number;
   change: number;
+  signedChange: string;
   changeDescription: string;
 }
 
@@ -22,7 +23,8 @@ export function proposalComparison(
       asIsCrossTeamDependencyCount,
       toBeCrossTeamDependencyCount,
       change,
-      changeDescription: 'No cross-team dependency change (0% change)',
+      signedChange: '0',
+      changeDescription: `No cross-team dependency change (${asIsCrossTeamDependencyCount === 0 ? 'percentage change: Not applicable' : '0% change'})`,
     };
   }
   const magnitude = Math.abs(change);
@@ -36,6 +38,7 @@ export function proposalComparison(
     asIsCrossTeamDependencyCount,
     toBeCrossTeamDependencyCount,
     change,
+    signedChange: change < 0 ? `−${magnitude}` : `+${magnitude}`,
     changeDescription: `${magnitude} ${direction} cross-team dependencies (${percentage})`,
   };
 }

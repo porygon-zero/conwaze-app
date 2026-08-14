@@ -332,7 +332,7 @@ export function App() {
         ) : (
           <>
             <ApplicationGraph
-              key={`${graphEntryRevision}-${session.document.optimization?.proposalRevision ?? 'as-is'}`}
+              key={graphEntryRevision}
               document={session.document}
               initialLevel={graphEntryLevel}
               onLevelChange={setGraphEntryLevel}

@@ -19,6 +19,10 @@ import {
   type ApplicationNodeData,
   type DependencyEdgeData,
 } from './applicationGraph';
+import {
+  projectArrangementDocument,
+  type GraphArrangement,
+} from './arrangementProjection';
 import { planEdgeRoutes } from './edgeRouting';
 import { denseDependencyLayout } from './denseLayout';
 import {
@@ -42,7 +46,6 @@ interface Props {
 }
 
 type GraphLevel = 'applications' | 'teams';
-type GraphArrangement = 'as-is' | 'to-be';
 type TooltipKind =
   | 'application'
   | 'dependency'
@@ -66,6 +69,13 @@ interface CachedLayout {
   routes: Array<{ id: string; weights: number[]; distances: number[] }>;
 }
 
+interface ViewportState {
+  zoom: number;
+  pan: { x: number; y: number };
+  pinnedNodeId: string | null;
+  pinnedZoomMode: PinnedZoomMode;
+}
+
 const clampZoom = (zoom: number) => Math.min(3, Math.max(0.15, zoom));
 
 export function ApplicationGraph({
@@ -79,6 +89,10 @@ export function ApplicationGraph({
   const cyRef = useRef<Core | null>(null);
   const tokenRef = useRef(0);
   const layoutCacheRef = useRef(new Map<string, CachedLayout>());
+  const viewportRef = useRef<ViewportState | null>(null);
+  const proposalRevisionRef = useRef(
+    document.optimization?.proposalRevision ?? null,
+  );
   const [controlsVisible, setControlsVisible] = useState(true);
   const [level, setLevel] = useState<GraphLevel>(initialLevel);
   const [arrangement, setArrangement] = useState<GraphArrangement>(
@@ -90,17 +104,15 @@ export function ApplicationGraph({
   const [error, setError] = useState('');
   const [layoutFingerprint, setLayoutFingerprint] = useState('');
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
-  const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+  const [selectedTeamsByArrangement, setSelectedTeamsByArrangement] = useState<
+    Record<GraphArrangement, string[]>
+  >({ 'as-is': [], 'to-be': [] });
   const [selectedProtocols, setSelectedProtocols] = useState<Protocol[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchStatus, setSearchStatus] = useState('');
+  const selectedTeams = selectedTeamsByArrangement[arrangement];
   const arrangementProjectionDocument = useMemo<LandscapeDocument>(() => {
-    if (arrangement !== 'to-be' || !document.toBe) return document;
-    return {
-      ...document,
-      landscape: { ...document.landscape, teams: document.toBe.teams },
-      asIs: { assignments: document.toBe.assignments },
-    };
+    return projectArrangementDocument(document, arrangement);
   }, [arrangement, document]);
   const projection = useMemo(
     () =>
@@ -161,11 +173,12 @@ export function ApplicationGraph({
   };
   const toggleTeam = (team: string) => {
     clearSearchFocus();
-    setSelectedTeams((current) =>
-      current.includes(team)
-        ? current.filter((item) => item !== team)
-        : [...current, team],
-    );
+    setSelectedTeamsByArrangement((current) => ({
+      ...current,
+      [arrangement]: current[arrangement].includes(team)
+        ? current[arrangement].filter((item) => item !== team)
+        : [...current[arrangement], team],
+    }));
   };
   const toggleProtocol = (protocol: Protocol) => {
     clearSearchFocus();
@@ -192,6 +205,20 @@ export function ApplicationGraph({
     cy.animate({ fit: { eles: node, padding: 120 }, duration: 350 });
     setSearchStatus(`Focused ${match.label}.`);
   };
+
+  useEffect(() => {
+    const proposalRevision = document.optimization?.proposalRevision ?? null;
+    if (proposalRevision && proposalRevision !== proposalRevisionRef.current) {
+      proposalRevisionRef.current = proposalRevision;
+      const frame = requestAnimationFrame(() => {
+        setArrangement('to-be');
+        setSearchQuery('');
+        setSearchStatus('');
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    proposalRevisionRef.current = proposalRevision;
+  }, [document.optimization?.proposalRevision]);
 
   useEffect(() => {
     if (!hasTeams || !containerRef.current) return;
@@ -345,6 +372,16 @@ export function ApplicationGraph({
     cyRef.current = cy;
     let pinnedNodeId: string | null = null;
     let pinnedZoomMode: PinnedZoomMode = 'neighborhood';
+    let viewportCaptureTimer: number | null = null;
+
+    const captureViewport = () => {
+      viewportRef.current = {
+        zoom: cy.zoom(),
+        pan: { ...cy.pan() },
+        pinnedNodeId,
+        pinnedZoomMode,
+      };
+    };
 
     const showTooltip = (kind: TooltipKind) => (event: EventObject) => {
       const position =
@@ -363,6 +400,36 @@ export function ApplicationGraph({
       containerRef.current.dataset.zoom = cy.zoom().toFixed(4);
       containerRef.current.dataset.panX = pan.x.toFixed(2);
       containerRef.current.dataset.panY = pan.y.toFixed(2);
+    };
+    const restoreViewport = () => {
+      const viewport = viewportRef.current;
+      if (!viewport) {
+        exposeViewport();
+        return;
+      }
+      cy.viewport({ zoom: viewport.zoom, pan: viewport.pan });
+      const pinnedNode = viewport.pinnedNodeId
+        ? cy.getElementById(viewport.pinnedNodeId)
+        : null;
+      if (pinnedNode?.nonempty()) {
+        pinnedNodeId = pinnedNode.id();
+        pinnedZoomMode = viewport.pinnedZoomMode;
+        focusGraphNeighborhood(
+          cy,
+          pinnedNode,
+          containerRef.current ?? undefined,
+        );
+        containerRef.current?.setAttribute(
+          'data-viewport-focus',
+          pinnedNode.id(),
+        );
+        containerRef.current?.setAttribute('data-pinned-node', pinnedNode.id());
+        containerRef.current?.setAttribute(
+          'data-pinned-zoom-mode',
+          pinnedZoomMode,
+        );
+      }
+      exposeViewport();
     };
     cy.on('mouseover', 'node', (event) => {
       if (!pinnedNodeId)
@@ -423,6 +490,9 @@ export function ApplicationGraph({
         },
         duration: 350,
       });
+      if (viewportCaptureTimer !== null)
+        window.clearTimeout(viewportCaptureTimer);
+      viewportCaptureTimer = window.setTimeout(captureViewport, 400);
     });
     cy.on('tap', (event) => {
       if (event.target !== cy && event.target.isNode?.()) return;
@@ -493,6 +563,7 @@ export function ApplicationGraph({
             });
         });
         cy.fit(undefined, 42);
+        restoreViewport();
         layoutCacheRef.current.set(layoutCacheKey, { positions, routes });
         setLayoutFingerprint(
           JSON.stringify(
@@ -514,6 +585,7 @@ export function ApplicationGraph({
       };
     if (initialPositions) {
       cy.fit(undefined, 42);
+      restoreViewport();
       if (!cachedLayout)
         layoutCacheRef.current.set(layoutCacheKey, {
           positions: initialPositions,
@@ -543,6 +615,7 @@ export function ApplicationGraph({
           y: event.clientY - rect.top,
         },
       });
+      captureViewport();
     };
     let middleDrag: { x: number; y: number } | null = null;
     const onMouseDown = (event: MouseEvent) => {
@@ -556,6 +629,7 @@ export function ApplicationGraph({
         x: event.clientX - middleDrag.x,
         y: event.clientY - middleDrag.y,
       });
+      captureViewport();
       middleDrag = { x: event.clientX, y: event.clientY };
     };
     const onMouseUp = (event: MouseEvent) => {
@@ -571,6 +645,9 @@ export function ApplicationGraph({
     container.addEventListener('auxclick', preventAuxClick);
 
     return () => {
+      if (!viewportRef.current) captureViewport();
+      if (viewportCaptureTimer !== null)
+        window.clearTimeout(viewportCaptureTimer);
       tokenRef.current += 1;
       if (statusFrame !== null) cancelAnimationFrame(statusFrame);
       container.removeEventListener('wheel', onWheel);
@@ -672,7 +749,6 @@ export function ApplicationGraph({
                 aria-pressed={arrangement === 'as-is'}
                 onClick={() => {
                   setArrangement('as-is');
-                  setSelectedTeams([]);
                   setSearchQuery('');
                   setSearchStatus('');
                 }}
@@ -686,7 +762,6 @@ export function ApplicationGraph({
                 aria-pressed={arrangement === 'to-be'}
                 onClick={() => {
                   setArrangement('to-be');
-                  setSelectedTeams([]);
                   setSearchQuery('');
                   setSearchStatus('');
                 }}
@@ -790,7 +865,10 @@ export function ApplicationGraph({
                     className="text-button"
                     onClick={() => {
                       clearSearchFocus();
-                      setSelectedTeams([]);
+                      setSelectedTeamsByArrangement((current) => ({
+                        ...current,
+                        [arrangement]: [],
+                      }));
                       setSelectedProtocols([]);
                     }}
                   >
