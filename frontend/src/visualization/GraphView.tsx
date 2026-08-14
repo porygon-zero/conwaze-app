@@ -655,213 +655,204 @@ export function ApplicationGraph({
           <span>{error}</span>
         </div>
       )}
-      {controlsVisible ? (
-        <aside className="graph-controls" aria-label="Graph controls">
-          <button
-            type="button"
-            className="text-button graph-hide-controls"
-            onClick={() => setControlsVisible(false)}
-          >
-            Hide controls
-          </button>
-          <div className="graph-control-row">
-            <div className="graph-switch-with-help">
-              <div
-                className="graph-level-switch"
-                aria-label="Graph arrangement"
-              >
-                <button
-                  type="button"
-                  className={arrangement === 'as-is' ? 'active' : ''}
-                  aria-pressed={arrangement === 'as-is'}
-                  onClick={() => {
-                    setArrangement('as-is');
-                    setSelectedTeams([]);
-                    setSearchQuery('');
-                    setSearchStatus('');
-                  }}
-                >
-                  AS-IS
-                </button>
-                <button
-                  type="button"
-                  disabled={!document.toBe}
-                  className={arrangement === 'to-be' ? 'active' : ''}
-                  aria-pressed={arrangement === 'to-be'}
-                  onClick={() => {
-                    setArrangement('to-be');
-                    setSelectedTeams([]);
-                    setSearchQuery('');
-                    setSearchStatus('');
-                  }}
-                >
-                  TO-BE
-                </button>
-              </div>
-              <HelpTip label="About TO-BE arrangement">
-                {document.toBe
-                  ? 'Switch between the current and preliminary proposed arrangements.'
-                  : 'Generate a preliminary proposal from the proposal panel.'}
-              </HelpTip>
-            </div>
-            <div className="graph-level-switch" aria-label="Graph level">
-              <button
-                type="button"
-                className={level === 'applications' ? 'active' : ''}
-                aria-pressed={level === 'applications'}
-                onClick={() => {
-                  setLevel('applications');
-                  onLevelChange?.('applications');
-                  setSearchQuery('');
-                  setSearchStatus('');
-                }}
-              >
-                Applications
-              </button>
-              <button
-                type="button"
-                className={level === 'teams' ? 'active' : ''}
-                aria-pressed={level === 'teams'}
-                onClick={() => {
-                  setLevel('teams');
-                  onLevelChange?.('teams');
-                  setSearchQuery('');
-                  setSearchStatus('');
-                }}
-              >
-                Teams
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => zoomBy(0.83)}
-              aria-label="Zoom out"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              onClick={() => zoomBy(1.2)}
-              aria-label="Zoom in"
-            >
-              +
-            </button>
-            <button type="button" onClick={fit}>
-              Fit
-            </button>
-          </div>
-          <div className="graph-exploration-controls">
-            <div className="graph-search">
-              <SearchableChooser
-                id="graph-search"
-                label={`Find ${level === 'applications' ? 'application' : 'team'}`}
-                value={searchQuery}
-                options={searchOptions.map((option) => option.label)}
-                placeholder={`Choose ${level === 'applications' ? 'application' : 'team'}`}
-                listPlacement="up"
-                onChange={(value) => {
-                  setSearchQuery(value);
-                  focusSearchMatch(value);
-                }}
-              />
-              {searchStatus && (
-                <span className="graph-search-status" role="status">
-                  {searchStatus}
-                </span>
-              )}
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="text-button graph-clear-search"
-                  onClick={clearSearch}
-                >
-                  Clear find
-                </button>
-              )}
-            </div>
-          </div>
-          <section className="graph-filter-panel" aria-label="Graph filters">
-            <div className="graph-filter-heading">
-              <div>
-                <strong>Filters</strong>
-                <span>Selections combine to create a smaller subgraph.</span>
-              </div>
-              {selectedTeams.length + selectedProtocols.length > 0 && (
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => {
-                    clearSearchFocus();
-                    setSelectedTeams([]);
-                    setSelectedProtocols([]);
-                  }}
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
-            <div className="graph-filter-groups">
-              <fieldset>
-                <legend>
-                  Teams
-                  <span>
-                    {selectedTeams.length
-                      ? `${selectedTeams.length} selected`
-                      : 'All teams'}
-                  </span>
-                </legend>
-                <div>
-                  {teamLegend(arrangementProjectionDocument).map((team) => (
-                    <label key={team.name}>
-                      <input
-                        type="checkbox"
-                        checked={selectedTeams.includes(team.name)}
-                        onChange={() => toggleTeam(team.name)}
-                      />
-                      <i
-                        className="team-color"
-                        style={{ backgroundColor: team.color }}
-                        aria-hidden="true"
-                      />
-                      {team.name}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend>
-                  Protocols
-                  <span>
-                    {selectedProtocols.length
-                      ? `${selectedProtocols.length} selected`
-                      : 'All protocols'}
-                  </span>
-                </legend>
-                <div>
-                  {PROTOCOLS.map((protocol) => (
-                    <label key={protocol}>
-                      <input
-                        type="checkbox"
-                        checked={selectedProtocols.includes(protocol)}
-                        onChange={() => toggleProtocol(protocol)}
-                      />
-                      {protocolLabel(protocol)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-          </section>
-        </aside>
-      ) : (
+      <aside className="graph-controls" aria-label="Graph controls">
         <button
           type="button"
-          className="show-graph-controls"
-          onClick={() => setControlsVisible(true)}
+          className="text-button graph-hide-controls"
+          onClick={() => setControlsVisible((visible) => !visible)}
         >
-          Show controls
+          {controlsVisible ? 'Hide controls' : 'Show controls'}
         </button>
-      )}
+        <div className="graph-control-row">
+          <div className="graph-switch-with-help">
+            <div className="graph-level-switch" aria-label="Graph arrangement">
+              <button
+                type="button"
+                className={arrangement === 'as-is' ? 'active' : ''}
+                aria-pressed={arrangement === 'as-is'}
+                onClick={() => {
+                  setArrangement('as-is');
+                  setSelectedTeams([]);
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
+              >
+                AS-IS
+              </button>
+              <button
+                type="button"
+                disabled={!document.toBe}
+                className={arrangement === 'to-be' ? 'active' : ''}
+                aria-pressed={arrangement === 'to-be'}
+                onClick={() => {
+                  setArrangement('to-be');
+                  setSelectedTeams([]);
+                  setSearchQuery('');
+                  setSearchStatus('');
+                }}
+              >
+                TO-BE
+              </button>
+            </div>
+            <HelpTip label="About TO-BE arrangement">
+              {document.toBe
+                ? 'Switch between the current and preliminary proposed arrangements.'
+                : 'Generate a preliminary proposal from the proposal panel.'}
+            </HelpTip>
+          </div>
+          <div className="graph-level-switch" aria-label="Graph level">
+            <button
+              type="button"
+              className={level === 'applications' ? 'active' : ''}
+              aria-pressed={level === 'applications'}
+              onClick={() => {
+                setLevel('applications');
+                onLevelChange?.('applications');
+                setSearchQuery('');
+                setSearchStatus('');
+              }}
+            >
+              Applications
+            </button>
+            <button
+              type="button"
+              className={level === 'teams' ? 'active' : ''}
+              aria-pressed={level === 'teams'}
+              onClick={() => {
+                setLevel('teams');
+                onLevelChange?.('teams');
+                setSearchQuery('');
+                setSearchStatus('');
+              }}
+            >
+              Teams
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => zoomBy(0.83)}
+            aria-label="Zoom out"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            onClick={() => zoomBy(1.2)}
+            aria-label="Zoom in"
+          >
+            +
+          </button>
+          <button type="button" onClick={fit}>
+            Fit
+          </button>
+        </div>
+        {controlsVisible && (
+          <>
+            <div className="graph-exploration-controls">
+              <div className="graph-search">
+                <SearchableChooser
+                  id="graph-search"
+                  label={`Find ${level === 'applications' ? 'application' : 'team'}`}
+                  value={searchQuery}
+                  options={searchOptions.map((option) => option.label)}
+                  placeholder={`Choose ${level === 'applications' ? 'application' : 'team'}`}
+                  listPlacement="up"
+                  onChange={(value) => {
+                    setSearchQuery(value);
+                    focusSearchMatch(value);
+                  }}
+                />
+                {searchStatus && (
+                  <span className="graph-search-status" role="status">
+                    {searchStatus}
+                  </span>
+                )}
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="text-button graph-clear-search"
+                    onClick={clearSearch}
+                  >
+                    Clear find
+                  </button>
+                )}
+              </div>
+            </div>
+            <section className="graph-filter-panel" aria-label="Graph filters">
+              <div className="graph-filter-heading">
+                <div>
+                  <strong>Filters</strong>
+                  <span>Selections combine to create a smaller subgraph.</span>
+                </div>
+                {selectedTeams.length + selectedProtocols.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      clearSearchFocus();
+                      setSelectedTeams([]);
+                      setSelectedProtocols([]);
+                    }}
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+              <div className="graph-filter-groups">
+                <fieldset>
+                  <legend>
+                    Teams
+                    <span>
+                      {selectedTeams.length
+                        ? `${selectedTeams.length} selected`
+                        : 'All teams'}
+                    </span>
+                  </legend>
+                  <div>
+                    {teamLegend(arrangementProjectionDocument).map((team) => (
+                      <label key={team.name}>
+                        <input
+                          type="checkbox"
+                          checked={selectedTeams.includes(team.name)}
+                          onChange={() => toggleTeam(team.name)}
+                        />
+                        <i
+                          className="team-color"
+                          style={{ backgroundColor: team.color }}
+                          aria-hidden="true"
+                        />
+                        {team.name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>
+                    Protocols
+                    <span>
+                      {selectedProtocols.length
+                        ? `${selectedProtocols.length} selected`
+                        : 'All protocols'}
+                    </span>
+                  </legend>
+                  <div>
+                    {PROTOCOLS.map((protocol) => (
+                      <label key={protocol}>
+                        <input
+                          type="checkbox"
+                          checked={selectedProtocols.includes(protocol)}
+                          onChange={() => toggleProtocol(protocol)}
+                        />
+                        {protocolLabel(protocol)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+            </section>
+          </>
+        )}
+      </aside>
       {tooltip && <GraphTooltip tooltip={tooltip} />}
     </section>
   );

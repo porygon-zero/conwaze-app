@@ -133,6 +133,17 @@ test("generates and opens a verified preliminary TO-BE proposal", async ({
   await expect(
     page.getByText("Preliminary — not proven optimal"),
   ).toBeVisible();
+  const comparison = page.getByLabel("Proposal comparison");
+  await expect(comparison).toContainText("AS-IS cross-team dependencies");
+  await expect(comparison).toContainText("TO-BE cross-team dependencies");
+  await expect(comparison).toContainText("Cross-team dependency change");
+  const memberships = page.getByRole("region", {
+    name: "Proposed-team memberships",
+  });
+  await expect(memberships.getByRole("group")).toHaveCount(2);
+  await page.getByRole("button", { name: "Expand all" }).click();
+  await expect(memberships).toContainText("Catalog API, Shipping API");
+  await expect(memberships).toContainText("Order API, Payment API");
   await expect(
     page.getByRole("button", { name: "TO-BE", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -471,7 +482,13 @@ test("explores the AS-IS application graph and hides its overlays", async ({
   await page.mouse.up({ button: "middle" });
   await expect(canvas).not.toHaveAttribute("data-pan-x", panBeforeDrag!);
   await page.getByRole("button", { name: "Hide controls" }).click();
-  await expect(page.getByLabel("Graph controls")).toHaveCount(0);
+  await expect(page.getByLabel("Graph controls")).toBeVisible();
+  await expect(page.getByLabel("Graph arrangement")).toBeVisible();
+  await expect(page.getByLabel("Graph level")).toBeVisible();
+  await expect(
+    page.getByRole("combobox", { name: "Find application" }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel("Graph filters")).toHaveCount(0);
   await page.getByRole("button", { name: "Show controls" }).click();
   await expect(page.getByLabel("Graph controls")).toBeVisible();
 });
